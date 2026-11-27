@@ -1,0 +1,551 @@
+# Perencanaan implementasi HOTELINS
+
+Tanggal keputusan: 25 November 2026 (Asia/Makassar). Status: keputusan teknis, restrukturisasi sprint, dan pembagian kerja final; aplikasi web belum diimplementasikan; alat QA A1 mulai tersedia. Dokumen ini melanjutkan audit yang telah diterima, bukan hasil eksperimen baru.
+
+**Sprint aktif: Sprint 0 (berjalan sejak 26 November 2026; gate belum terpenuhi).** Tanggal mulai dan pemetaan hari kerja ke kalender kuliah ditetapkan pada AC0.1. Ganti baris ini setiap kali gate sprint terpenuhi.
+
+## 1. Tujuan, sumber, dan batas pekerjaan
+
+HOTELINS adalah aplikasi satu hotel untuk informasi properti, pengumpulan/manajemen ulasan berbahasa Indonesia, dan analitik tujuh aspek. Produk akhir mencakup aplikasi web Python yang berfungsi, perbandingan TF-IDF + Logistic Regression dengan IndoBERT, evaluasi perangkat lunak, deployment, bukti kontribusi lima anggota, dan artikel IEEE A4 DOCX/PDF yang ditulis anggota.
+
+Sumber proyek yang dipertahankan:
+
+- `Tugas Kelompok 1/2408561012_Kelompok 3_HOTEL MANAGEMENT AND GUEST REVIEW ANALYTICS SYSTEM.docx` dan PDF-nya.
+- `Tugas Kelompok 1/RTM PS Informatika - PjBL_ProyekAwal tugas 1.pdf`.
+- `Tugas Kelompok 2/RTM PS Informatika - PjBL_ProyekFinal (1).pdf`.
+- `Tugas Kelompok 1/Diagram/`, `Tugas Kelompok 1/UI/`, dan `Datasets/`.
+
+Scope tidak mencakup booking, pembayaran, operasi inventori kamar, multi-hotel/multi-cabang, prediksi harga/okupansi, atau model generatif. Jenis kamar merupakan informasi publik. Semua FR-01 sampai FR-13 tetap masuk deliverable. Penyederhanaan implementasi tidak membatalkan kebutuhan RTM.
+
+`RULES.md` merupakan sumber tunggal kontrak data, API, aturan analitik, kepemilikan file, dan standar kolaborasi. `AGENTS.md` mengatur cara agent bekerja. Dokumen ini mengatur keputusan arsitektur, sprint, tugas, dependensi, dan bukti penyelesaiannya.
+
+## 2. Asumsi kerja
+
+1. Pembagian peran pada bagian 5 adalah keputusan final tim (25 November 2026) dan menggantikan penugasan awal berdasarkan urutan sampul. Kode A1–A5 tetap mengikuti urutan anggota. Penukaran pemilik dilakukan melalui PR dokumentasi tanpa mengubah output/dependensi.
+2. Seluruh laptop dapat menjalankan Docker Compose v2 dan Linux containers; asumsi minimum RAM host 8 GB dengan sekitar 4 GB tersedia untuk stack baseline. Ukur pemakaian aktual pada D1.
+3. Server final berupa satu host Linux atau platform container yang menyediakan HTTPS dan proses worker yang tetap hidup. Anggaran, domain, dan penyedia belum dipilih; tidak ada pembelian layanan dalam rencana ini.
+4. Training IndoBERT dapat memakai satu GPU bersama/notebook eksternal. Akses GPU belum terverifikasi; diperiksa pada M2.1 (Sprint 0) sebelum menjanjikan durasi.
+5. Tenggat kalender belum tersedia. Sprint memakai hari kerja relatif: Sprint 0 dua hari, Sprint 1–3 masing-masing empat hari, Sprint 4 tiga hari, ditambah dua hari buffer (total sekitar 19 hari kerja). RTM menyebut pelaksanaan minggu ke-14–15 dan evaluasi individu pertemuan ke-16. Jika kalender yang tersisa lebih pendek, AC0.1 mencatatnya sebagai blocker dan tim memutuskan penjadwalan ulang secara tertulis; jangan memotong FR/NFR diam-diam.
+6. Template IEEE yang disediakan dosen belum ditemukan. Pemerolehan template dan format peer-review dicatat sebagai pekerjaan AC0.1, bukan diasumsikan selesai.
+7. Angka statistik dan konten hotel pada mockup adalah ilustrasi. Data demo harus diberi penanda dan dipisahkan dari data hotel sebenarnya.
+8. Effort ditulis dalam hari-orang (HO); 1 HO setara sekitar 5–6 jam kerja fokus. Angka ini estimasi relatif untuk menyeimbangkan beban, bukan komitmen waktu training atau tenggat.
+
+## 3. Keputusan teknis final untuk implementasi
+
+| Area | Keputusan | Alasan |
+|---|---|---|
+| Backend | Python 3.12, Django 5.2 LTS, Django ORM, forms, session authentication | Autentikasi, validasi, migrasi, dan pengujian tersedia dalam satu framework; lebih sedikit integrasi untuk tim kecil |
+| Frontend | Django Templates, Bootstrap 5.3, CSS proyek, vanilla JavaScript, Chart.js 4 | Memenuhi mockup tanpa SPA, server Node, atau pipeline frontend terpisah; aset vendor disimpan lokal dan dipin |
+| Database | PostgreSQL 17 pada development, CI, dan deployment | Transaksi dan row locking mendukung worker; menghindari perbedaan SQLite vs PostgreSQL saat integrasi |
+| Struktur | Satu monolit modular Django dan paket Python `ml/` | Tidak perlu microservice, gateway, atau API ML melalui jaringan |
+| ABSA | Worker mengimpor adapter `ml.inference`; model dimuat sekali saat worker mulai | Web tidak menjalankan inference dalam request; kontrak model bisa dipakai kedua pendekatan |
+| Asinkron | Tabel job PostgreSQL + satu management-command worker | Menggunakan database yang sudah dibutuhkan; tidak menambah Redis/Celery. Protokol retry dan lease wajib diuji |
+| Model awal | TF-IDF bersama + tujuh Logistic Regression multiclass | Target deployment CPU sederhana, sekaligus baseline penelitian; belum ada klaim skor |
+| IndoBERT | `indobenchmark/indobert-base-p1`, satu encoder bersama dan tujuh head softmax 4 kelas | Tujuh output aspek tidak memerlukan tujuh encoder penuh; revisi istilah classifier independen pada rancangan |
+| Server aplikasi | Gunicorn di container Linux; WhiteNoise untuk static | Deployment sederhana; HTTPS melalui ingress/proxy platform host |
+| Docker | `db`, `web`, `worker`; `init` sekali jalan | Satu image aplikasi dipakai web/worker/init; training bukan layanan aplikasi |
+| Testing | Django test runner, `unittest`, PostgreSQL, Ruff; checklist browser/UAT | Satu jalur pengujian dasar; tidak menambah framework test sebelum ada kebutuhan |
+
+Keluarga versi di atas sudah dipilih; patch Python/dependensi, digest image, dan versi vendor yang persis harus dikunci dan dibuktikan kompatibel pada F1. Jangan menganggap lockfile sudah tersedia.
+
+### Penyelarasan hasil audit
+
+- Login menggunakan username melalui Django User bawaan; email opsional. Akun admin dibuat operator, bukan registrasi publik. Link daftar di mockup diganti petunjuk hubungi administrator; pemulihan password memakai operator/CLI. Catat penyelarasan ini dalam matriks kebutuhan, tanpa membuka registrasi admin.
+- Nama tamu opsional, default tampilan `Tamu anonim`. Tidak ada akun Guest atau `guest_id` untuk tamu publik.
+- Ulasan minimal 10 dan maksimal 5.000 karakter setelah trim. Batas 500 pada mockup direvisi agar cocok dengan data; panjang token model ditangani terpisah, tanpa memotong teks yang disimpan.
+- Form publik dan impor memakai service validasi/penyimpanan yang sama. JSONL ditambahkan sebagai format impor eksplisit selain CSV dan JSON array; tidak menyamakan JSONL dengan JSON biasa.
+- Simpan tujuh prediksi per hasil, termasuk `TIDAK_DISEBUT`. Tidak melatih atau menyimpan `overall_sentiment`; UI memakai jumlah aspek positif/negatif/netral. Ini menggantikan field ambigu pada ERD.
+- Keluhan: sekurangnya satu aspek negatif pada hasil terkini. Statistik memakai definisi penyebut pada RULES, tidak menghitung sentimen aspek seolah-olah jumlah ulasan.
+- Tren berdasarkan tanggal sumber `reviewed_at` yang diketahui. Tanggal impor `created_at` terpisah; tanggal tidak diketahui tidak direkayasa. Tidak ada tren historis dari dataset benchmark tanpa timestamp.
+- Konten galeri/kamar memakai aset static yang sumber penggunaannya dicatat. Admin memilih asset key yang sudah tersedia; upload foto umum tidak ditambahkan ke scope. Form edit tetap mendukung seluruh data properti/kamar/fasilitas.
+- Model dan dataset benchmark tidak otomatis mengisi database ulasan hotel. Dataset multi-hotel hanya untuk riset; impor operasional memerlukan kecocokan hotel.
+- Ekspor CSV/JSON hasil analisis disertakan untuk memenuhi tombol Unduh Hasil pada mockup; hanya admin dan mengikuti filter yang sama.
+- Tambahkan tampilan loading, kosong, pending, gagal, retry, validasi, dan responsif pada implementasi 14 halaman.
+
+### Target kinerja dan keputusan model
+
+Baseline adalah model deployment awal setelah berhasil dilatih dan dievaluasi. Model terlatih belum tersedia; mock predictor hanya boleh dipakai pada test/UI development dan diberi label jelas, tidak untuk demo final.
+
+Sebelum membuka hasil test, pilih kandidat deployment dengan rata-rata macro-F1 empat kelas pada tujuh aspek di validation. IndoBERT menggantikan baseline hanya bila peningkatan absolut minimal 0,02 dan lolos batas resource CPU target: p95 inference satu ulasan maksimal 2 detik dan RSS worker maksimal 2 GB. Ini adalah kriteria seleksi proyek, bukan hasil pengukuran. Bekukan model terpilih, lalu laporkan evaluasi test untuk kedua model; jangan mengganti pilihan berdasarkan test. Jika baseline sendiri gagal memenuhi kebutuhan, tugas tetap belum selesai.
+
+NFR-03 asli tetap dicatat: analisis dan visualisasi 1.000 ulasan maksimal 3 detik. Ukur terpisah waktu penerimaan impor, antrean, inference, penyimpanan, dan render, serta total end-to-end dari submit sampai hasil lengkap terlihat. Asinkron tidak membuktikan target 3 detik terpenuhi. Benchmark pada hardware yang dinyatakan, warm/cold model, dan panjang ulasan yang dilaporkan. Jika gagal, lampirkan bukti dan ajukan perubahan NFR kepada dosen; tidak boleh menandai lulus atau mengganti target diam-diam.
+
+Target tambahan engineering: p95 submit ulasan maksimal 1 detik dan p95 dashboard maksimal 2 detik untuk 1.000 ulasan pada host pengujian, tanpa menunggu inference. NFR uptime 99% diukur setiap 60 detik selama 7 hari menjelang demo; hitung seluruh kegagalan probe, laporkan periode sebenarnya jika lebih pendek. Target tambahan tidak menggantikan RTM/NFR asli.
+
+## 4. Struktur repository target
+
+Hanya tiga Markdown utama sudah dibuat pada tahap perencanaan. Path lain di bawah merupakan target implementasi; folder sumber awal tetap dipertahankan. Pemilik setiap path ditetapkan pada RULES bagian 3.
+
+```text
+hotelins/
+  PLANNING.md                     # keputusan, sprint, status
+  AGENTS.md                       # instruksi coding agent
+  RULES.md                        # standar, kontrak, kepemilikan file
+  README.md                       # quickstart setelah F1/D1
+  manage.py
+  config/                         # settings/base.py, dev.py, prod.py, build.py; urls.py/wsgi.py
+  apps/
+    accounts/                     # login/logout, akses admin; Django User bawaan
+    hotels/                       # profil, fasilitas, jenis kamar, galeri
+    reviews/                      # CRUD, impor/ekspor, service write, idempotensi
+    analysis/                     # schema job/hasil, enqueue, worker, status/retry
+    analytics/                    # query agregasi read-only dan JSON charts
+  ml/
+    schema.py                     # enum dan kontrak bebas Django
+    data.py                       # validasi/deduplikasi/manifest dataset
+    preprocessing.py              # preprocessing model dan target tujuh aspek
+    train_baseline.py
+    train_indobert.py
+    evaluate.py
+    inference.py                  # load_predictor, predict
+    configs/                      # konfigurasi eksperimen
+    tests/                        # unit dan contract tests
+  templates/
+    base.html
+    public/                       # halaman tamu
+    dashboard/                    # dashboard admin khusus HOTELINS
+    accounts/
+  static/
+    vendor/                       # Bootstrap/Chart.js dan manifest hash/lisensi
+    css/                          # tokens.css, public.css, dashboard.css
+    js/
+    images/                       # aset hotel dengan provenance
+  tests/integration/              # lintas aplikasi dan worker
+  Datasets/                       # sumber audit, tidak diubah
+  data/processed/                 # data turunan, diabaikan Git
+  data/manifests/                 # checksum dan daftar pengecualian, masuk Git
+  artifacts/models/<version>/    # model lokal, diabaikan Git
+  reports/data-quality.md         # laporan kualitas dataset
+  reports/experiments/            # configs, metrics, ringkasan; raw predictions tidak di Git
+  reports/testing/               # bukti FR/NFR/UAT/integrasi
+  docs/                          # matriks RTM, keputusan perubahan, panduan operator, kontribusi
+  requirements/                  # base.in/.txt, dev.in/.txt, train.in/.txt
+  docker/                         # entrypoint dan konfigurasi container
+  Dockerfile
+  compose.yaml                    # dasar, dapat dipakai demo lokal
+  compose.dev.yaml                # bind mount source dan runserver
+  .dockerignore
+  .env.example
+  .github/workflows/ci.yml
+  Tugas Kelompok 1/               # sumber laporan, RTM, diagram, UI
+  Tugas Kelompok 2/               # RTM final dan keluaran akademik
+```
+
+`apps/*/tests/` dan `apps/*/migrations/` berada bersama app terkait. Direktori baru memakai lowercase; nama sumber lama tidak diubah massal. Setiap app memisahkan route halaman (`urls.py`, `views.py`) dari route JSON (`api_urls.py`, `api.py`) agar frontend dan backend tidak mengedit file yang sama.
+
+## 5. Tim, peran, dan kepemilikan
+
+### Peran final
+
+| Kode | Anggota | Role | Pemilik utama | Bukan tanggung jawab utama |
+|---|---|---|---|---|
+| A1 | I Komang Guna Januarta (2408561012) | Data QA, software testing, dokumentasi, koordinasi proyek | Validasi dataset dan manifest, laporan kualitas data, test plan dan matriks RTM, fixture hitung manual, integration/black-box testing, UAT, bug tracking, laporan NFR, koordinasi sprint, literatur, artikel, paket pengumpulan | Training LR, fine-tuning IndoBERT, tuning, classifier, core ML, setup Docker, memperbaiki bug modul lain |
+| A2 | I Gusti Ngurah Agung Putra Hartayasa (2408561079) | Machine learning engineer | Kontrak ML, preprocessing model, TF-IDF + tujuh LR, IndoBERT, tuning, evaluator, perbandingan validation, seleksi/freeze, evaluasi test, confusion matrix, error analysis, ekspor bundle | Schema DB, worker, Docker, UI |
+| A3 | I Made Udhena Yurisaram (2408561092) | Backend engineer | Fondasi Django/CI, PostgreSQL dan migrations, auth, model hotel, CRUD/service ulasan, schema penyimpanan hasil prediksi dan `enqueue_review`, API JSON ulasan, impor/ekspor, test keamanan backend, backup/restore | Protokol worker, formula analitik, template/CSS |
+| A4 | I Gusti Ayu Agung Gek Suandewi (2408561126) | Frontend engineer | Base layout, 14 halaman, view halaman dan form UI hotel, login template, admin UI, dashboard Chart.js, responsivitas, usability | Validasi bisnis di server, perubahan label/polaritas di browser |
+| A5 | Komang Chokro Kresna Raindra (2408561143) | ML integration, analytics, DevOps | Worker dan protokol antrean, status/retry, integrasi bundle ke worker, agregasi analitik dan endpoint, Docker/Compose, benchmark resource, deployment, healthcheck, NFR operasional | Training model, schema review, UI dashboard |
+
+Detail kepemilikan per path dan aturan perubahan lintas modul ada di RULES bagian 3. Satu tugas dan satu subtugas hanya memiliki satu pemilik. Pemilik tugas induk bertanggung jawab atas DoD keseluruhan dan menagih subtugas yang dimiliki anggota lain.
+
+### Alur bug dan perbaikan
+
+A1 mencatat bug sebagai GitHub Issue (label `bug`, ID tugas, langkah reproduksi, hasil diharapkan/aktual, severity). Pemilik file terkait memperbaiki melalui PR yang menautkan issue. A1 menguji ulang dan menutup issue hanya setelah lulus. A1 tidak memperbaiki bug modul lain kecuali file miliknya sendiri.
+
+### Workflow GitHub ringkas
+
+Repository privat, `main` hanya berisi kode terintegrasi dan teruji. Branch pendek `feature/<ID>-<topik>`, misalnya `feature/M1.1-dataset-validation`, `fix/<ID>-<topik>`, `docs/<ID>-<topik>`. Semua perubahan melalui PR dengan minimal satu reviewer anggota lain sesuai kolom reviewer bagian 7; merge setelah CI dan pengujian relevan lulus. Aturan lengkap pada RULES bagian 9. A1 memantau progres, bukan reviewer semua PR.
+
+## 6. Struktur sprint dan checklist
+
+AC0.1 dan M1.1 mulai dikerjakan pada 26 November 2026; subtugas lain belum dimulai. Centang hanya bila DoD terpenuhi dan bukti tersedia; ganti `Bukti: belum ada` dengan PR/commit dan path hasil atau ringkasan command + exit code. Pekerjaan sebagian diberi catatan, tidak dicentang. Format baris: ID, pemilik, reviewer, effort, output dan kriteria terima. Spesifikasi dan DoD tugas induk ada di bagian 7.
+
+### Sprint 0: Project Foundation (hari 1–2)
+
+Tujuan: repository, dataset, kontrak integrasi, dan lingkungan pengembangan siap sehingga setiap anggota dapat memulai modulnya.
+
+- [ ] **AC0.1** A1 Guna, rev A4, 0,5 HO (koordinasi). Repository GitHub privat, undangan lima anggota, proteksi `main` (wajib PR, satu approval, CI wajib setelah F1), label sprint/ID, 24 issue induk + subtugas dengan owner/reviewer/DoD, `.github/pull_request_template.md`, `docs/contributions.md`, `docs/submission-checklist.md` berisi kalender kuliah, tenggat, dan status template IEEE. Terima bila semua anggota bisa clone dan membuka PR. Bukti parsial 2026-11-26: `.github/pull_request_template.md`, `docs/task-board.md` (24 issue lokal), `docs/submission-checklist.md`, `docs/contributions.md`; origin lokal terhubung. Belum ada issue online, undangan, proteksi, PR/review. Tetap belum selesai.
+- [ ] **F1** A3 Udhena, rev A5, 1,5 HO. PR bootstrap (`.gitignore`, `.gitattributes`, tiga dokumen) lalu skeleton Django lima app, lock requirements, CI PostgreSQL, `/health/live/` dan `/health/ready/`, README awal. Bukti: belum ada.
+- [ ] **F2** A2 Agung, rev A5, 1,0 HO. `ml/schema.py`, interface `ml/inference.py`, contract tests. Bukti: belum ada.
+- [ ] **M2.1** A2 Agung, rev A1, 0,25 HO. `reports/experiments/compute-plan.md`: akses GPU terverifikasi (jenis, VRAM, kuota, lokasi), versi CUDA/Torch, rencana penyimpanan checkpoint. Bila GPU tidak tersedia, catat sebagai blocker pada hari 2. Bukti: belum ada.
+- [ ] **M1.1** A1 Guna, rev A2, 1,0 HO. `ml/data.py` (CLI `--help`, exit code bukan nol saat gagal), `ml/tests/test_data.py`, `data/manifests/v1.json`: validasi schema, jumlah 2.480/100/400, label, missing value, duplikat ID/teks, overlap train dengan gold, exclusions beralasan, hash sumber/output. Raw tidak berubah. Memakai enum F2 setelah merge. Bukti parsial diperbarui 2026-11-27: validator, verifikasi integritas manifest, Ruff dan 10 test lulus; `data/manifests/v1.draft.json`, `reports/testing/data-qa.md`. QA 2480/100/400, retained train 2478. Menunggu F2, processed output/hash, manifest final dan review A2; bukan izin training.
+- [ ] **F3** A4 Gek, rev A3, 1,5 HO. `templates/base.html`, `static/css/tokens.css`, `static/vendor/` + manifest, `docs/ui-map.md` (14 halaman dan semua state). Bukti: belum ada.
+- [ ] **D1.1** A5 Chokro, rev A3, 1,0 HO. `Dockerfile` (target runtime/development), `compose.yaml` (db, init migrate, web), `compose.dev.yaml`, `.dockerignore`, `.env.example`. Terima bila clean build, init exit 0, `/health/ready/` 200, dan volume DB bertahan setelah down/up. Bukti: belum ada.
+- [ ] **I1.1** A5 Chokro, rev A2, 0,5 HO. Skeleton `run_absa_worker` dan `check_worker`; bundle dimuat sekali melalui interface F2; tanpa bundle worker hidup, backoff, not-ready `model_missing`, tidak ada fallback prediksi. Service worker ditambahkan ke Compose. Bukti: belum ada.
+
+**DoD Sprint 0 (gate G0):**
+
+1. Stack dev naik pada dua laptop anggota: db healthy, init exit 0, `/health/ready/` 200, worker melaporkan `model_missing`.
+2. CI hijau pada PR: `manage.py check`, `makemigrations --check`, migrate DB bersih PostgreSQL 17, test discovery, Ruff.
+3. Contract test `ml.schema` lulus tanpa Django.
+4. Manifest v1 merged dengan hitungan dan exclusions yang direview A2; hash raw tidak berubah.
+5. `base.html` dan tokens terbaca pada 360 px dan 1366 px dengan fixture berlabel demo.
+6. Repository terproteksi, 24 issue + subtugas tercatat, `docs/contributions.md` tersedia, status GPU dan kalender diketahui atau tercatat sebagai blocker.
+
+### Sprint 1: Core Implementation (hari 3–6)
+
+Tujuan: modul inti tiap anggota berfungsi dan dapat diuji tanpa menunggu seluruh fitur.
+
+- [ ] **M1.2** A1 Guna, rev A2, 0,5 HO. `reports/data-quality.md`: statistik per split, distribusi label per aspek × empat kelas termasuk support netral/zero, missing value, duplikat, kandidat near-duplicate untuk review manual, catatan lisensi/atribusi. Bukti: belum ada.
+- [ ] **Q1.1** A1 Guna, rev A4, 1,25 HO. `docs/rtm-matrix.md` dan `reports/testing/test-plan.md`: FR-01–13 dan NFR-01–08 ke route/modul, test case T-01–19 positif/negatif, skenario UAT-01–10, nilai hitung manual untuk fixture analitik I2.1. Terima bila setiap FR/NFR memiliki test case dan pemilik modul menyetujui. Bukti: belum ada.
+- [ ] **M3.2** A1 Guna, rev A2, 0,5 HO. `ml/tests/test_metrics.py` dengan nilai hitung manual independen: empat label eksplisit, label kosong, zero support. Bukti: belum ada.
+- [ ] **AC0.2** Pemilik A1 Guna, reviewer A4; koordinasi 0,25 HO, kontribusi setiap anggota 0,5 HO. `docs/literature-matrix.md`: minimal 10 artikel kredibel dengan DOI/link, metode, dataset, hasil, gap; setiap anggota membaca dan memverifikasi minimal dua artikel. Bukti: belum ada.
+- [ ] **M1.3** A2 Agung, rev A1, 2,0 HO. `ml/preprocessing.py` (jalur utama + ablation stopword/stemming), `ml/train_baseline.py`, `ml/configs/baseline.json`, grid pada validation, log. Terima bila vectorizer fit train saja, run ulang seed 42 reproducible, convergence warning ditangani, tidak ada evaluasi test. Bukti: belum ada.
+- [ ] **M3.1** A2 Agung, rev A1, 0,75 HO. `ml/evaluate.py` split validation: tujuh macro-F1 empat kelas, mean, support, confusion matrix; lulus `test_metrics.py`. Bukti: belum ada.
+- [ ] **M2.2** A2 Agung, rev A1, 0,75 HO. `ml/train_indobert.py`, `ml/configs/indobert.json`, `requirements/train.in`, smoke run subset train, revision hash dipin, truncation rate per split. Bukti: belum ada.
+- [ ] **B1.1** A3 Udhena, rev A5, 2,5 HO. Login/logout; Review, SubmissionReceipt; schema AnalysisJob/AnalysisResult/AspectSentiment + migrations; `enqueue_review`; service create/update/delete dengan version; `POST/GET /api/v1/reviews/`. Urutan PR: schema Review, schema analysis + enqueue, service write, API. Bukti: belum ada.
+- [ ] **B2.1** A3 Udhena, rev A4, 0,5 HO. Model hotel/fasilitas/jenis kamar/galeri + migrations, allowlist asset key, `seed_hotel` idempotent. Bukti: belum ada.
+- [ ] **U1** A4 Gek, rev A3, 2,0 HO. Beranda, Tentang, Jenis Kamar, Ulasan, Berikan Ulasan; submit via fetch dengan Idempotency-Key; membaca DB setelah B1.1/B2.1 merged (fixture berlabel sebelum itu). Bukti: belum ada.
+- [ ] **U3.1** A4 Gek, rev A5, 0,5 HO. Template dashboard analitik dan `static/js/charts.js` memakai fixture JSON berlabel DEMO sesuai field RULES bagian 6. Bukti: belum ada.
+- [ ] **I1.2** A5 Chokro, rev A3, 2,0 HO. `apps/analysis/jobs.py`: claim, lease, complete, fail, retry, penolakan hasil stale; worker loop; test `TransactionTestCase` dengan fake predictor khusus test. Bukti: belum ada.
+- [ ] **I2.1** A5 Chokro, rev A3, 1,0 HO. `apps/analytics/services.py` sesuai rumus RULES bagian 7; lulus fixture hitung manual dari Q1.1. Bukti: belum ada.
+
+**DoD Sprint 1 (gate G1):**
+
+1. Submit publik melalui UI menyimpan Review + job pending secara atomik; replay idempotent; test login/logout, CSRF, dan validasi lulus pada PostgreSQL.
+2. Worker lulus test concurrent claim, lease expiry, retry, dan stale completion dengan fake predictor yang hanya ada di test.
+3. Service analitik lulus fixture hitung manual.
+4. Grid baseline selesai pada validation dengan konfigurasi terpilih dan log; evaluator lulus `test_metrics.py`; smoke run IndoBERT berjalan atau blocker GPU tercatat dengan rencana.
+5. Lima halaman publik membaca DB; test plan dan matriks RTM disetujui.
+
+### Sprint 2: Integration & Feature Completion (hari 7–10)
+
+Tujuan: semua komponen terhubung. Target alur: tamu mengirim ulasan, data tersimpan, worker memproses dengan model ABSA nyata, tujuh aspek tersimpan, dashboard menampilkan hasil.
+
+- [ ] **M1.4** A2 Agung, rev A5, 0,5 HO, hari pertama Sprint 2 (memblokir I1.3). Bundle `baseline-v1` dengan manifest dan checksum, loader baseline di `ml/inference.py`, bundle hilang/rusak gagal jelas, prosedur distribusi melalui release privat atau folder bersama. Bukti: belum ada.
+- [ ] **M2.3** A2 Agung, rev A1, 1,25 HO. Grid IndoBERT (learning rate 2e-5/3e-5, early stopping), checkpoint terpilih via validation, bundle dapat dimuat offline. Bukti: belum ada.
+- [ ] **M3.3** A2 Agung, rev A1, 0,5 HO. `reports/experiments/validation-comparison.md` untuk kedua model; test belum dibuka. Bukti: belum ada.
+- [ ] **B1.2** A3 Udhena, rev A4, 0,5 HO. Admin API list/detail/PATCH (version, 409)/DELETE/retry (memanggil fungsi retry milik A5), field analisis dan status pada API publik/admin. Bukti: belum ada.
+- [ ] **B3** A3 Udhena, rev A4, 2,5 HO. Impor CSV/JSON/JSONL preview/commit, ImportBatch, ekspor CSV/JSON, filter bersama `apps/reviews/filters.py`. Bukti: belum ada.
+- [ ] **I3.1** A3 Udhena, rev A1, 0,5 HO. `tests/integration/test_review_flow.py`: submit, edit, hapus, impor, status job, konsistensi agregasi. Bukti: belum ada.
+- [ ] **U2** A4 Gek, rev A5, 1,5 HO. Login template, daftar/detail ulasan admin dengan status dan retry, layar impor upload/preview/progres/unduh. Bukti: belum ada.
+- [ ] **U3.2** A4 Gek, rev A5, 1,0 HO. Dashboard, Analisis Sentimen, Analisis Aspek, Indikasi Keluhan terhubung endpoint nyata dengan filter; fixture nonaktif di mode final. Bukti: belum ada.
+- [ ] **B2.2** A4 Gek, rev A3, 1,0 HO. Form, view, dan template dashboard hotel (profil, fasilitas, kamar, galeri asset key); perubahan tampil di halaman publik. Bukti: belum ada.
+- [ ] **I1.3** A5 Chokro, rev A2, 0,75 HO. Worker memakai bundle nyata, `check_worker` lengkap, `reanalyze_reviews`. Bukti: belum ada.
+- [ ] **I2.2** A5 Chokro, rev A4, 1,0 HO. Endpoint summary, aspects, trends, by-rating, filter bersama. Bukti: belum ada.
+- [ ] **D1.2** A5 Chokro, rev A3, 1,0 HO. Init menjalankan `seed_hotel`, model mount read-only, quickstart README Docker, uji dua laptop; A2 memverifikasi bundle termuat di container. Bukti: belum ada.
+- [ ] **I3.2** A5 Chokro, rev A3, 0,5 HO. `tests/integration/test_worker_flow.py` dan skrip smoke dengan bundle nyata di Docker. Bukti: belum ada.
+- [ ] **I3.3** A1 Guna, rev A4, 1,0 HO. `reports/testing/integration.md`: eksekusi skenario end-to-end pada stack Docker, 14 halaman terhubung, bug dicatat sebagai issue dan diuji ulang. Bukti: belum ada.
+- [ ] **Q1.2** A1 Guna, rev A4, 0,5 HO. Eksekusi test case FR pada build integrasi; status lulus/gagal/belum diuji dicatat apa adanya. Bukti: belum ada.
+
+**DoD Sprint 2 (gate G2):**
+
+1. Alur end-to-end berjalan di Docker dengan bundle baseline nyata, bukan mock: submit, DB, worker, tujuh aspek, dashboard.
+2. Edit, retry, dan hapus memperbarui agregasi; model version terlihat admin.
+3. 14 halaman terhubung tanpa fixture aktif.
+4. Perbandingan validation kedua model selesai, atau blocker IndoBERT terdokumentasi dengan keputusan tim.
+5. Bug blocking tercatat dengan pemilik perbaikan.
+
+### Sprint 3: Evaluation & Deployment (hari 11–14)
+
+Tujuan: model dan aplikasi diuji, sistem berjalan di lingkungan deployment. Urutan wajib: M4.1, lalu M4.2 (freeze), baru M5.
+
+- [ ] **M4.1** A5 Chokro, rev A2, 0,5 HO, hari 11. `reports/experiments/resource-benchmark.md`: p95 inference satu ulasan dan RSS worker untuk kedua bundle pada CPU, hardware dinyatakan. Bukti: belum ada.
+- [ ] **M4.2** A2 Agung, rev A5, 0,5 HO. `reports/experiments/model-selection.md` mengikuti kriteria bagian 3, tag freeze dengan hash config/bundle. Test hanya dibuka setelah PR ini merged. Bukti: belum ada.
+- [ ] **M5** A2 Agung, rev A1, 1,5 HO. Evaluasi test kedua model, tujuh confusion matrix per model, error analysis, laporan eksperimen. Bukti: belum ada.
+- [ ] **D2.1** A5 Chokro, rev A3, 1,0 HO. Deployment HTTPS, settings produksi, probe uptime mulai hari 11 dengan kandidat baseline; jika model terpilih berubah, rilis terkontrol + `reanalyze_reviews --all`. Bukti: belum ada.
+- [ ] **D2.2** A3 Udhena, rev A5, 0,5 HO. Prosedur backup `pg_dump` dan restore pada database uji, terdokumentasi dan diuji. Bukti: belum ada.
+- [ ] **D2.3** A5 Chokro, rev A2, 0,75 HO. Benchmark NFR-03 1.000 ulasan per tahap dan end-to-end, p95 submit/dashboard. Bukti: belum ada.
+- [ ] **D2.4** A1 Guna, rev A3, 0,25 HO. `reports/testing/nonfunctional.md`: NFR-01–08 dengan bukti dari D2.1–D2.3, hasil gagal ditulis gagal. Bukti: belum ada.
+- [ ] **Q1.3** A1 Guna, rev A4, 0,5 HO. Black-box final, retest semua perbaikan, daftar regresi. Bukti: belum ada.
+- [ ] **Q1.4** A3 Udhena, rev A1, 0,75 HO. Regresi backend: auth, CSRF, XSS, akses admin, constraint DB, impor edge case. Bukti: belum ada.
+- [ ] **Q2.1** A1 Guna, rev A4, 1,0 HO. `reports/testing/uat.md`: UAT-01–10 dengan persetujuan responden dan keterbatasan. Bukti: belum ada.
+- [ ] **Q2.2** A4 Gek, rev A1, 1,5 HO. Uji responsif 360/1366 px, keyboard, usability, perbaikan UI dan bukti screenshot. Bukti: belum ada.
+
+A2–A5 menyisakan sekitar 1 HO pada Sprint 3 untuk memperbaiki bug modulnya. A1 memakai cadangan setara untuk triase/retest dan memperbaiki hanya alat QA miliknya.
+
+**DoD Sprint 3 (gate G3):**
+
+1. Model dibekukan berdasarkan validation dan benchmark sebelum test dibuka; metrik test kedua model valid dan dapat ditelusuri ke hash/config.
+2. Hasil FR, UAT, dan usability terdokumentasi; bug blocking ditutup dan diuji ulang.
+3. Deployment HTTPS terverifikasi dari luar host; backup/restore teruji; NFR terukur dan dilaporkan jujur.
+
+### Sprint 4: Paper & Final Delivery (hari 15–17, buffer 2 hari)
+
+Tujuan: artikel, dokumentasi, dan paket pengumpulan lengkap. Bahan dikumpulkan sejak Sprint 0 melalui AC1.1, bukan dimulai dari nol.
+
+- [ ] **AC1.1** Pemilik A1, reviewer A3; kontribusi semua anggota, berjalan sejak Sprint 0. `docs/contributions.md` per PR: tanggal, ID, output, pengujian, reviewer; literatur dan eksperimen tercatat saat dikerjakan. Bukti: belum ada.
+- [ ] **AC1.2** Pemilik A1, reviewer A4; penulis semua anggota sesuai tabel, sekitar 1,5 HO per anggota. Bagian artikel sesuai tabel di bawah, ditulis sendiri oleh anggota. Bukti: belum ada.
+- [ ] **AC1.3** A1 Guna, review semua, 0,5 HO (koordinasi). Peer-review internal, evaluasi diri tim (IK2b), format template IEEE A4, PUEBI, verifikasi referensi, pemeriksaan similarity/AI melalui jalur resmi. Bukti: belum ada.
+- [ ] **R1.1** A3 Udhena, rev A2, 0,5 HO. README final dan uji jalan dari clean checkout termasuk pengambilan bundle. Bukti: belum ada.
+- [ ] **R1.2** A1 Guna, rev A4, 0,5 HO (koordinasi). ZIP `NIM_Kelompok_Judul Tugas`, checklist pengumpulan, artikel DOCX/PDF, bukti kontribusi. Bukti: belum ada.
+- [ ] **R1.3** Pemilik A1, reviewer A5; peserta semua anggota. Rehearsal demo; setiap anggota menjelaskan modul dan kontribusinya; regresi pada perbaikan terakhir. Probe uptime 7 hari (A5) selesai dan dilaporkan. Bukti: belum ada.
+
+| Bagian artikel | Penulis |
+|---|---|
+| Introduction, sintesis Literature Review dari matriks AC0.2 | A1 Guna (setiap anggota menyumbang ringkasan dua artikel yang dibacanya) |
+| Methodology: dataset, kualitas data; Results: evaluasi perangkat lunak (FR/UAT/NFR) | A1 Guna |
+| Methodology: preprocessing, TF-IDF + LR, IndoBERT, skenario eksperimen, metrik; Results: hasil dan error analysis model | A2 Agung |
+| Methodology: arsitektur sistem, backend, database | A3 Udhena |
+| Methodology: mockup/UI dan alur pengguna; Results: usability; Conclusion and Further Works (dari temuan semua bagian) | A4 Gek |
+| Methodology: integrasi ML, worker, analitik, deployment; Results: benchmark resource dan operasional | A5 Chokro |
+| References | Dikelola A1 di reference manager; setiap penulis bertanggung jawab atas rujukan di bagiannya |
+
+**DoD Sprint 4 (gate G4):** artikel IEEE final DOCX/PDF dengan enam bagian, aplikasi berjalan dari clean checkout, hasil evaluasi, dokumentasi, bukti kontribusi, dan ZIP lengkap serta diverifikasi semua anggota.
+
+### Matriks anggota × sprint
+
+| Anggota | Sprint 0 | Sprint 1 | Sprint 2 | Sprint 3 | Sprint 4 | Total teknis |
+|---|---|---|---|---|---|---|
+| A1 Guna | M1.1 (1,0); AC0.1 koord (0,5) | M1.2, Q1.1, M3.2 (2,25); AC0.2 koord | I3.3, Q1.2 (1,5) | Q1.3, Q2.1, D2.4 (1,75) | AC1.3, R1.2 koord; tulis artikel | 6,5 HO + 3,0 koordinasi |
+| A2 Agung | F2, M2.1 (1,25) | M1.3, M3.1, M2.2 (3,5) | M1.4, M2.3, M3.3 (2,25) | M4.2, M5 (2,0) | Tulis artikel | 9,0 HO + waktu tunggu GPU |
+| A3 Udhena | F1 (1,5) | B1.1, B2.1 (3,0) | B1.2, B3, I3.1 (3,5) | Q1.4, D2.2 (1,25) | R1.1 (0,5); tulis artikel | 9,75 HO |
+| A4 Gek | F3 (1,5) | U1, U3.1 (2,5) | U2, U3.2, B2.2 (3,5) | Q2.2 (1,5) | Tulis artikel | 9,0 HO |
+| A5 Chokro | D1.1, I1.1 (1,5) | I1.2, I2.1 (3,0) | I1.3, I2.2, D1.2, I3.2 (3,25) | M4.1, D2.1, D2.3 (2,25) | Uptime; tulis artikel | 10,0 HO |
+
+Semua anggota juga mengerjakan AC0.2 (0,5 HO), AC1.2 (sekitar 1,5 HO), review PR (0,5–1 HO), dan cadangan Sprint 3 (sekitar 1 HO; A1 triase/retest, A2–A5 perbaikan modul).
+
+## 7. Katalog 24 tugas asli
+
+`DoD umum`: memenuhi kontrak RULES, pengujian relevan lulus, tidak ada secret/data mentah baru di commit, reviewer menyetujui, dan bukti dicatat pada checklist bagian 6. Tugas induk selesai hanya bila seluruh subtugasnya selesai. Kesulitan: R rendah, S sedang, T tinggi.
+
+| ID | Tugas | Pemilik induk (subtugas lain) | Reviewer utama | Sprint | Kesulitan | Effort | Dependensi |
+|---|---|---|---|---|---|---|---|
+| F1 | Fondasi repository dan Django | A3 | A5 | S0 | S | 1,5 | AC0.1 (repo kosong) |
+| F2 | Kontrak ML executable | A2 | A5 | S0 | S | 1,0 | - |
+| F3 | Komponen UI bersama | A4 | A3 | S0 | S | 1,5 | - |
+| D1 | Lingkungan Docker | A5 | A3 | S0, S2 | T | 2,0 | D1.1: F1; D1.2: B2.1, I1.2, M1.4 |
+| M1 | Dataset bersih dan baseline | A2 (M1.1, M1.2: A1) | A1 (M1.1, M1.2: A2; M1.4: A5) | S0–S2 | T | 4,0 | F2, lock F1 |
+| M2 | Eksperimen IndoBERT | A2 | A1 | S0–S2 | T + GPU | 2,25 | F2, M1.1 |
+| M3 | Evaluator dan perbandingan validation | A2 (M3.2: A1) | A1 (M3.2: A2) | S1–S2 | S | 1,75 | F2; M3.3: M1.3, M2.3 |
+| M4 | Bundle, benchmark resource, seleksi | A2 (M4.1: A5) | A5 (M4.1: A2) | S3 | S | 1,0 | M1.4, M2.3, M3.3, D1.2 |
+| M5 | Evaluasi test final | A2 | A1 | S3 | S | 1,5 | M4.2 |
+| B1 | Akun, penyimpanan ulasan, schema hasil | A3 | A5 (B1.2: A4) | S1–S2 | T | 3,0 | F1, F2, B2.1; B1.2: I1.2 |
+| B2 | Model dan pengelolaan hotel | A3 (B2.2: A4) | A4 (B2.2: A3) | S1–S2 | R | 1,5 | B2.1: F1; B2.2: B2.1, F3, B1.1 |
+| B3 | Impor, ekspor, pencarian | A3 | A4 | S2 | T | 2,5 | B1.1, B2.1, F2 |
+| U1 | Halaman publik | A4 | A3 | S1 | S | 2,0 | F3, B1.1, B2.1 |
+| U2 | Layar admin pendukung | A4 | A5 | S2 | S | 1,5 | F3, B1.2, B3, I1.2 |
+| U3 | UI analitik admin | A4 | A5 | S1–S2 | S | 1,5 | F3; U3.2: I2.2 |
+| I1 | Eksekusi worker | A5 | A3 (I1.1, I1.3: A2) | S0–S2 | T | 3,25 | F1, F2; I1.2: B1.1; I1.3: M1.4 |
+| I2 | Agregasi dashboard | A5 | A3 (I2.2: A4) | S1–S2 | S | 2,0 | F2, B1.1, fixture Q1.1; I2.2: I1.2 |
+| I3 | Integrasi alur penuh | A1 (I3.1: A3; I3.2: A5) | A4 (I3.1: A1; I3.2: A3) | S2 | T | 2,0 | B1–B3, U1–U3, I1, I2, M1.4, D1.2 |
+| Q1 | Matriks kebutuhan dan regresi | A1 (Q1.4: A3) | A4 (Q1.4: A1) | S1–S3 | S | 3,0 | Q1.2: I3; Q1.3: Q1.2 dan perbaikan |
+| Q2 | UAT dan usability | A1 (Q2.2: A4) | A4 (Q2.2: A1) | S3 | S | 2,5 | I3 |
+| D2 | NFR dan deployment | A5 (D2.2: A3; D2.4: A1) | A3 (D2.2: A5; D2.3: A2) | S3–S4 | T | 2,5 | D1, I3; rilis final: M4.2 |
+| AC0 | Referensi, template, kalender, repository | A1 | A4 | S0–S1 | R | 0,75 + 0,5/anggota | - |
+| AC1 | Artikel dan bukti kontribusi | A1 (penulis semua anggota) | Semua anggota | S0–S4 | S | 0,75 koord + 1,5/anggota | AC0, M5, Q1, Q2, D2 |
+| R1 | Rilis dan paket pengumpulan | A1 (R1.1: A3) | A5 (R1.1: A2; R1.2: A4) | S4 | R | 1,0 | Q1, Q2, D2, AC1 |
+
+### Spesifikasi, output, dan DoD per tugas
+
+**Fondasi dan kontrak**
+
+- **F1.** File: `manage.py`, `config/`, `apps/*/__init__.py`, `requirements/base.*`, `requirements/dev.*`, `.gitignore`, `.gitattributes`, `.github/workflows/ci.yml`, `README.md`. Output: skeleton lima app, lock dependencies, CI PostgreSQL, routes namespace, health web. DoD: Django check dan test discovery berhasil pada clean environment; Ruff lulus; CI memakai PostgreSQL; folder app tersedia bagi seluruh anggota; `.gitignore` mengecualikan dataset, model, `.env`, data turunan.
+- **F2.** File: `ml/schema.py`, `ml/inference.py` (interface), `ml/tests/test_contract.py`. Output: enum tujuh aspek/empat kelas, interface predictor, fixture tujuh hasil. DoD: keluaran kurang/lebih/duplikat aspek atau polaritas asing ditolak; paket dapat diimpor tanpa Django; fake predictor hanya di tests.
+- **F3.** File: `templates/base.html`, `static/css/tokens.css`, `static/vendor/`, `docs/ui-map.md`. Output: layout publik/admin, warna dengan teks, daftar 14 halaman dan semua state. DoD: desktop 1366 px serta seluler 360 px terbaca; keyboard/form label diuji; angka fixture diberi label demo.
+- **D1.** File: `Dockerfile`, `compose.yaml`, `compose.dev.yaml`, `.dockerignore`, `.env.example`, `docker/`, bagian quickstart README. Output: stack sesuai bagian 9. DoD: clean build, migrasi satu kali, seed idempotent, web dapat diakses, volume DB bertahan setelah down/up, worker tanpa model melaporkan not-ready tanpa menghabiskan job, bundle nyata termuat read-only; diuji pada dua laptop anggota.
+
+**Data dan machine learning**
+
+- **M1.** File: `ml/data.py`, `ml/tests/test_data.py`, `data/manifests/`, `reports/data-quality.md` (A1); `ml/preprocessing.py`, `ml/train_baseline.py`, `ml/configs/baseline.json`, loader baseline di `ml/inference.py` (A2). Output: hash sumber, exclusions, data turunan, laporan kualitas, baseline bundle dan adapter siap integrasi. DoD: raw tidak berubah; duplikat internal dan overlap train–gold dikeluarkan sesuai RULES; train identik yang diketahui menjadi 2.478 sebelum kebijakan normalized tambahan; vectorizer fit train saja; repeat run seed sama mereproduksi hasil pada environment yang sama; bundle dapat di-load dan menghasilkan tujuh output tanpa menunggu M4.
+- **M2.** File: `ml/train_indobert.py`, `ml/configs/indobert.json`, `requirements/train.*`, adapter IndoBERT, `reports/experiments/compute-plan.md`. Output: satu encoder/tujuh head, konfigurasi, learning logs, checkpoint terpilih via validation. DoD: split sama dengan baseline; loss empat kelas termasuk tidak disebut; tokenizer/max_length/revision tercatat; truncation rate dilaporkan; bundle dapat dimuat offline.
+- **M3.** File: `ml/evaluate.py` (A2), `ml/tests/test_metrics.py` (A1), `reports/experiments/`. Output: evaluator tunggal untuk kedua model, konfigurasi terbaik tiap model menurut validation, perbandingan validation. DoD: tujuh macro-F1 empat kelas, mean antar-aspek, support dan confusion matrix; label kosong/zero support diuji dengan nilai hitung manual; belum menjalankan evaluasi test; raw validation predictions tersedia sebagai artefak privat.
+- **M4.** File: `ml/inference.py`, `artifacts/models/<version>/`, `reports/experiments/resource-benchmark.md` (A5), `reports/experiments/model-selection.md` (A2). Output: checksum bundle, manifest, latensi/RAM CPU, model terpilih. DoD: output kontrak valid, missing/corrupt bundle gagal jelas, tidak download/train saat request/startup, keputusan mengikuti kriteria bagian 3 dan dibekukan sebelum M5.
+- **M5.** File: `reports/experiments/test-results.*`, artefak predictions privat. Output: metrik test kedua model, pembahasan error/keterbatasan. DoD: hash/config sesuai kandidat beku, tujuh confusion matrix per model, support/zero-support dilaporkan, tidak tuning atau memilih ulang model dari test.
+
+**Backend, konten, dan UI**
+
+- **B1.** File: `apps/accounts/`, `apps/reviews/models.py`, `services.py`, `api.py`, `api_urls.py`, `apps/analysis/models.py`, `apps/analysis/services.py` (`enqueue_review`), migrations/tests. Output: login/logout, CRUD, validasi, idempotensi, versioning, schema penyimpanan hasil, enqueue atomik, API ulasan. DoD: password hashed, publik dilarang menulis admin API, CSRF diuji, double submit tidak menggandakan review, edit invalidasi hasil dan mengganti job, PATCH konflik version 409. Tidak menunggu worker I1.
+- **B2.** File: `apps/hotels/models.py`, migrations, `management/commands/seed_hotel.py` (A3); `apps/hotels/forms.py`, `views.py`, `urls.py`, `templates/dashboard/hotel*` (A4). Output: profil satu hotel, fasilitas, jenis kamar, galeri asset key, seed. DoD: seed idempotent; perubahan admin tampil di publik; data detail mockup terwakili; tidak ada booking; aset memiliki sumber.
+- **B3.** File: `apps/reviews/imports.py`, `exports.py`, `filters.py`, API/tests. Output: importer CSV/JSON/JSONL dengan preview/commit, ImportBatch, ekspor dan filter. DoD: batas ukuran/baris, hotel mismatch, duplikasi dan baris invalid ditangani; ekspor aman dari formula spreadsheet; tidak mengimpor label sebagai prediksi; hitungan batch konsisten.
+- **U1.** File: `templates/public/`, `static/css/public.css`, `static/js/reviews.js`, view halaman publik/tests. Output: Beranda, Tentang, Jenis Kamar, Ulasan, Berikan Ulasan. DoD: data dari DB, semua filter sesuai kontrak, validasi client/server, submit tidak menunggu model, nama anonim dan tanggal tidak diketahui benar; responsif/keyboard lulus.
+- **U2.** File: `templates/accounts/`, `templates/dashboard/reviews/`, `templates/dashboard/imports/`, view halaman dan JS terkait. Output: login, manajemen/detail ulasan, upload/preview/progres/unduh. DoD: CRUD lengkap, tujuh aspek dan pending/failed terlihat, pagination/filter benar, retry hanya untuk admin.
+- **U3.** File: `templates/dashboard/analytics/`, `apps/analytics/views.py`, `urls.py`, `static/css/dashboard.css`, `static/js/charts.js`. Output: Dashboard, Analisis Sentimen, Analisis Aspek, Indikasi Keluhan. DoD: tujuh aspek lengkap, satuan/penyebut jelas, filter konsisten, empty/error/loading states, angka berasal dari endpoint; tidak ada grafik tren palsu.
+
+**Integrasi dan analitik**
+
+- **I1.** File: `apps/analysis/jobs.py`, `worker.py`, management commands `run_absa_worker`, `check_worker`, `reanalyze_reviews`, tests. Output: lease/retry, tujuh hasil atomik, reanalysis versi aktif. DoD: claim concurrent aman; crash/restart recover; stale completion setelah edit ditolak; delete saat inference aman; tidak ada row lock selama inference; fake predictor hanya di test.
+- **I2.** File: `apps/analytics/services.py`, `api.py`, `api_urls.py`, tests. Output: summary, aspects, sentiment-by-rating, trends, complaints. DoD: rumus RULES terbukti pada fixture hitung manual, rating tidak terduplikasi akibat JOIN tujuh aspek, null denominator, unknown date, pending, dan model version teruji.
+- **I3.** File: `tests/integration/test_review_flow.py` (A3), `test_worker_flow.py` dan skrip smoke (A5), `reports/testing/integration.md` (A1). Output: submit/impor, DB, worker nyata, hasil, dashboard. DoD: edit/retry/delete memperbarui agregasi, semua 14 halaman terhubung, model version terlihat admin, tidak ada fixture aktif di mode final; bug blocking diperbaiki pemilik modul dan diuji ulang A1; rerun targeted setelah M4.2.
+
+**Verifikasi, deployment, dan akademik**
+
+- **Q1.** File: `docs/rtm-matrix.md`, `reports/testing/test-plan.md`, `reports/testing/functional.md` (A1); test regresi backend (A3). Output: FR-01–13 ke route/modul ke T-01–19 ke hasil/bukti. DoD: semua kebutuhan memiliki uji positif/negatif relevan; status gagal/tidak diuji tidak ditulis lulus.
+- **Q2.** File: `reports/testing/uat.md` (A1), `reports/testing/usability.md` dan `docs/ui-map.md` (A4). Output: UAT-01–10, uji mobile/keyboard, catatan responden dan temuan. DoD: minimal satu pengguna per peran sasaran (asumsi proyek), persetujuan dan keterbatasan representativitas dicatat; masalah blocking diperbaiki dan diuji ulang; tidak mengarang jawaban.
+- **D2.** File: `docs/deployment.md`, konfigurasi produksi, `reports/testing/benchmarks/` (A5), `docs/backup-restore.md` (A3), `reports/testing/nonfunctional.md` (A1). Output: URL HTTPS, bukti NFR-01–08, benchmark 1.000 ulasan, backup/restore dan uptime. DoD: DEBUG off, DB tidak publik, worker survive restart, restore diuji, missing model gagal jelas, hasil NFR-03 dilaporkan jujur; gagal target harus diselesaikan atau memperoleh revisi resmi.
+- **AC0.** File: `docs/literature-matrix.md`, `docs/submission-checklist.md`, `docs/contributions.md`, `.github/pull_request_template.md`. Output: repository dan papan kerja, template resmi, deadline kalender, minimal 10 artikel kredibel dengan DOI/link serta gap, koreksi lima referensi lama. DoD: setiap anggota membaca minimal dua artikel dan memeriksa metadata/klaim; izin penggunaan dataset dicatat; template sesuai dosen.
+- **AC1.** File: `Tugas Kelompok 2/`, `docs/contributions.md`, `reports/`. Output: artikel IEEE A4 DOCX/PDF berbahasa Indonesia sesuai PUEBI, peer-review anggota, evaluasi diri tim, catatan presentasi. DoD: enam bagian RTM lengkap, hasil dapat ditelusuri ke eksperimen, format/similarity/aturan AI dipenuhi sesuai pemeriksaan resmi, semua anggota dapat menjelaskan pekerjaannya.
+- **R1.** File: README final, release manifest, arsip final. Output: tag rilis, paket `NIM_Kelompok_Judul Tugas.zip` (NIM pengumpul dikonfirmasi pada AC0.1), instruksi run/model, artikel dan bukti kontribusi. DoD: orang lain berhasil menjalankan dari clean checkout; secret tidak ikut; model/data distribusi mengikuti izin; seluruh anggota memverifikasi demo.
+
+## 8. Beban kerja, dependensi, dan pemetaan RTM
+
+### Evaluasi keseimbangan beban
+
+| Anggota | Teknis | Koordinasi | Tugas induk | Review PR (perkiraan) | Kompleksitas dan risiko |
+|---|---|---|---|---|---|
+| A1 Guna | 6,5 HO | 3,0 HO | 6 (I3, Q1, Q2, AC0, AC1, R1) | 8 | Rendah–sedang; bergantung pada build integrasi tepat waktu |
+| A2 Agung | 9,0 HO | - | 6 (F2, M1–M5) | 8 | Tinggi; GPU, waktu training, freeze sebelum test |
+| A3 Udhena | 9,75 HO | - | 4 (F1, B1, B2, B3) | 10 | Tinggi; transaksi, migrations, impor |
+| A4 Gek | 9,0 HO | - | 4 (F3, U1, U2, U3) | 8 | Sedang; 14 halaman, banyak state UI |
+| A5 Chokro | 10,0 HO | - | 4 (D1, D2, I1, I2) | 9 | Tinggi; konkurensi worker, deployment, NFR |
+
+Jumlah tugas induk tidak mencerminkan beban: enam tugas A1 sebagian besar berupa QA dan koordinasi, sedangkan empat tugas A5 memuat konkurensi dan operasi. Beban teknis A2–A5 berada pada rentang 9,0–10,0 HO (selisih sekitar 10%). A1 memiliki 6,5 HO teknis nyata (`ml/data.py` + tests, fixture metrik, test plan, eksekusi integrasi/black-box/UAT) ditambah 3,0 HO koordinasi (1,5 HO task terjadwal dan 1,5 HO cadangan monitoring), sesuai peran QA dan koordinator.
+
+Pengalihan yang dilakukan untuk menyeimbangkan beban:
+
+- Dari A2: validasi dataset/manifest (ke A1, termasuk data quality, bukan core ML), fixture uji metrik independen (A1), benchmark resource CPU (A5), integrasi bundle ke worker (A5). A2 tidak memegang UI, schema DB, atau Docker.
+- Dari A5: UI analitik dan layar admin (A4), schema penyimpanan hasil dan `enqueue_review` (A3), backup/restore (A3), penyusunan laporan NFR (A1). Docker dipecah: fondasi di Sprint 0, finalisasi di Sprint 2, deployment di Sprint 3.
+- Dari A3: form/view/template hotel (A4), verifikasi integrasi manual dan laporan (A1).
+
+Ketimpangan yang tersisa dan mitigasinya:
+
+1. A5 tertinggi (10,0 HO) dengan risiko operasional. Mitigasi: A3 membantu D1.2 bagian Django/DB melalui review; A2 memverifikasi bundle di container. Jika pada pertengahan Sprint 2 D1.2 tertinggal, bagian quickstart README dan skrip init dipindah ke A3 melalui PR dokumentasi.
+2. A2 memiliki risiko waktu tunggu GPU di luar HO. Mitigasi: M2.1 memeriksa GPU di Sprint 0; training berjalan paralel dengan pekerjaan lain; jika M3.3 tertinggal, A1 boleh menyusun tabel dan visual laporan dari output evaluator yang sudah ada (bukan training, tuning, atau memilih model).
+3. A3 memegang jumlah review tertinggi. Mitigasi: reviewer kedua dari A4/A1 untuk PR UI dan test; review PR kecil diprioritaskan sesuai urutan dependensi.
+
+Evaluasi ulang beban pada setiap gate sprint. Tugas yang belum dimulai boleh dipindah bila seorang anggota menjadi bottleneck, kecuali core ML tidak dipindah ke A1.
+
+### Dependensi dan jalur kritis
+
+- Jalur kritis aplikasi: AC0.1 (repository siap) → F1 → B2.1 → B1.1 → I1.2; cabang F2 → M1.1 → M1.3 → M1.4 bergabung di I1.3/D1.2 → I3 → Q1.3/Q2/D2 → R1.
+- Jalur penelitian: F2 → M1.1 → M1.3/M2.2 → M2.3/M3.3 → M4.1 → M4.2 (freeze) → M5 → AC1 → R1.
+- Yang boleh paralel sebelum dependensi siap: template dengan fixture berlabel, evaluator dengan target buatan, adapter dengan fixture kontrak, query agregasi dengan test DB, skeleton worker tanpa job.
+- Yang harus menunggu: migrasi FK antar-app, write review+job, pemakaian model nyata, agregasi hasil nyata, pengujian end-to-end, klaim performa, evaluasi test, penulisan hasil akhir.
+- Dependensi diselesaikan pada tingkat subtugas. Q1.1 tidak menunggu I3; AC1.1 dimulai sejak awal, sedangkan finalisasi AC1 menunggu evaluasi. D2.4 laporan awal diperbarui setelah uptime tujuh hari tersedia sebelum AC1/R1 selesai.
+- A1 menyediakan repository dengan commit pembuka minimal melalui antarmuka GitHub dan mengaktifkan aturan PR; seluruh file proyek masuk melalui PR F1. AC0.1 bagian required CI difinalisasi setelah F1. F1 hanya menunggu repository tersedia, bukan seluruh AC0.1.
+- Dependensi internal: M1.3 menunggu M1.1/F2; M1.4 menunggu M1.3; M2.2 menunggu M1.1/F2, M2.3 menunggu M2.2; M3.1 dan M3.2 dapat paralel dari kontrak metrik, M3.3 menunggu keduanya serta M1.3/M2.3; M4.2 menunggu M4.1/M3.3; M5 menunggu M4.2. I3.3 menunggu I3.1/I3.2 dan seluruh UI/API nyata. Tidak ada ketergantungan balik dari subtugas awal ke finalisasi induknya.
+
+### Risiko integrasi
+
+| Titik integrasi | Penyedia → pengguna | Risiko | Mitigasi |
+|---|---|---|---|
+| Enum dan interface predictor | A2 → A1, A3, A5 | Definisi label berbeda | F2 merged lebih dulu; perubahan hanya via RULES + contract test |
+| Schema analysis | A3 → A5, A4 | Worker menulis kolom yang tidak sesuai | B1.1 direview A5; perubahan schema dibuat A3 sebagai migration baru |
+| Bundle model | A2 → A5 | Bundle tidak termuat di container | M1.4 di hari pertama Sprint 2; A2 verifikasi di D1.2 |
+| Field API/analitik | A3, A5 → A4 | UI memakai field fiktif | Fixture mengikuti RULES bagian 6; B1.2/I2.2 direview A4 |
+| Route halaman vs API | A4 ↔ A3/A5 | Konflik edit `urls.py` | Pemisahan `urls.py`/`views.py` dan `api_urls.py`/`api.py` |
+| Base layout dan tokens | A4 → semua UI | Konflik layout | Hanya A4 mengubah `base.html`/tokens; permintaan lain via issue |
+| Compose dan env | A5 ↔ A3 | Settings tidak cocok env | `.env.example` direview A3 |
+| Freeze model | A5, A2 → M5 | Test dibuka sebelum seleksi | M4.2 merged menjadi syarat M5 |
+
+## 9. Rencana Docker dan operasi
+
+Bagian ini spesifikasi untuk D1/D2. Dockerfile, Compose, environment example, dan command Django di bawah belum diimplementasikan pada saat dokumen ini dibuat. Pemilik utama A5; A3 membantu integrasi Django/DB; A2 memastikan bundle dapat dimuat worker.
+
+### Layanan dan startup
+
+| Service | Proses | Dependensi | Penyimpanan/port |
+|---|---|---|---|
+| `db` | PostgreSQL 17 | Tidak ada | Named volume `postgres_data:/var/lib/postgresql/data`; tanpa host port default |
+| `init` | `migrate --noinput`, lalu `seed_hotel` idempotent | db healthy | Satu image aplikasi; sekali jalan, exit 0; tidak membuat admin/default password |
+| `web` | Gunicorn `config.wsgi:application` | init sukses | Host `127.0.0.1:8000`; static dibangun dalam image; tidak memuat model |
+| `worker` | `python manage.py run_absa_worker` | init sukses | Model bind mount read-only `/models`; tanpa host port |
+
+Gunakan dependency `service_healthy` untuk DB dan `service_completed_successfully` untuk init. web/worker restart `unless-stopped`, init tidak restart terus-menerus. Pada deployment tiap rilis, jalankan init/migration secara eksplisit sebelum mengganti proses web/worker; jangan berasumsi container init lama otomatis berjalan ulang.
+
+Healthcheck DB: `pg_isready`. Web `/health/live/` hanya proses hidup; `/health/ready/` memeriksa koneksi DB dan schema siap, tidak memerlukan model. Worker `check_worker` memeriksa heartbeat lokal baru, koneksi DB, manifest/model berhasil dimuat. Missing model membuat worker menunggu dengan backoff dan not-ready, tidak claim job; UI menunjukkan antrean menunggu. Setelah memasang bundle, restart worker dan verifikasi healthy. Tidak ada fallback prediksi palsu.
+
+Gunakan satu worker, batch satu review terlebih dahulu. Pengoptimalan batch hanya jika benchmark membuktikan perlu, tanpa mengubah kontrak publik.
+
+### Volume, build, dan dependensi
+
+- `postgres_data` satu-satunya named volume wajib. `docker compose down` mempertahankannya; `down -v` menghapus data dan bukan prosedur rutin.
+- `${MODEL_HOST_DIR}` default `./artifacts/models`, mounted read-only ke `/models`; `MODEL_VERSION` memilih subfolder immutable. Tidak memount dataset ke web/worker.
+- Training lokal/offline membaca `Datasets/`, menulis `data/processed/` dan `artifacts/`; GPU training di luar stack aplikasi. Tidak ada GPU requirement bagi laptop anggota lain.
+- `compose.dev.yaml` memilih Dockerfile target `development` (base+dev requirements), me-mount source ke `/app`, dan menjalankan Django runserver; worker direstart setelah perubahan Python karena tidak ada hot reload worker. Base `compose.yaml` memakai target `runtime`. Dependencies diinstal di `/opt/venv`, sehingga source mount tidak menutupnya.
+- Build context mengecualikan `.git`, `.env`, dataset, laporan awal/final, processed data, model, notebook output, cache, dan test artifacts. Salin kode, lockfile, static vendor, dan template yang diperlukan saja.
+- Compile static saat image build dengan settings build yang tidak mengakses DB/secret produksi; serve via WhiteNoise. Tidak ada media upload runtime atau media volume pada scope awal.
+- Base image Python 3.12 slim dan PostgreSQL 17 dipin digest pada D1. Image aplikasi menjalankan user non-root. Train requirements terpisah agar Torch tidak masuk image baseline; bila IndoBERT dipilih, image inference tambahan memakai lock subset inference yang dicatat, tetap satu image aplikasi untuk web/worker/init pada rilis itu.
+- Konfigurasi dev/CI/prod harus memakai schema PostgreSQL sama. SQLite tidak menjadi pengganti test concurrency.
+
+### Environment variables target
+
+| Variabel | Default contoh development | Aturan |
+|---|---|---|
+| `DJANGO_SETTINGS_MODULE` | `config.settings.dev` | Produksi wajib `config.settings.prod` |
+| `DJANGO_SECRET_KEY` | placeholder kosong | Dibuat lokal, tidak masuk Git; produksi gagal start bila kosong |
+| `DJANGO_DEBUG` | `1` | Produksi wajib `0` |
+| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Produksi hostname eksplisit |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | `http://localhost:8000,http://127.0.0.1:8000` | Produksi origin HTTPS eksplisit |
+| `POSTGRES_DB` | `hotelins` | Nama DB |
+| `POSTGRES_USER` | `hotelins` | Role aplikasi dev; produksi privilege terbatas |
+| `POSTGRES_PASSWORD` | placeholder kosong | Dibuat lokal; Compose menolak kosong |
+| `DB_HOST`, `DB_PORT` | `db`, `5432` | Internal network Compose |
+| `MODEL_HOST_DIR`, `MODEL_DIR` | `./artifacts/models`, `/models` | Host path vs container path |
+| `MODEL_VERSION` | `baseline-v1` | Harus cocok manifest; contoh nama, bukan model tersedia |
+| `ABSA_POLL_SECONDS` | `2` | Worker idle polling |
+| `ABSA_LEASE_SECONDS` | `300` | Recovery processing job kedaluwarsa |
+| `ABSA_MAX_ATTEMPTS` | `3` | Batas retry otomatis per versi ulasan |
+| `IMPORT_MAX_BYTES`, `IMPORT_MAX_ROWS` | `10485760`, `10000` | Validasi server dan UI |
+| `LOG_LEVEL` | `INFO` | Jangan log raw text/password/token |
+
+Settings menetapkan `USE_TZ=True`, simpan UTC, tampilkan Asia/Makassar. Proxy HTTPS hanya dipercaya dari ingress terkonfigurasi. `.env.example` menjelaskan cara menghasilkan secret; tidak berisi kredensial yang bisa dipakai masuk.
+
+### Command target setelah D1 dan command terkait tersedia
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Isi secret, password DB, dan versi/path model sesuai README.
+docker compose -f compose.yaml -f compose.dev.yaml up --build -d
+docker compose -f compose.yaml -f compose.dev.yaml exec web python manage.py createsuperuser
+docker compose -f compose.yaml -f compose.dev.yaml ps
+docker compose -f compose.yaml -f compose.dev.yaml logs --tail=100 web worker
+docker compose -f compose.yaml -f compose.dev.yaml exec web python manage.py check
+docker compose -f compose.yaml -f compose.dev.yaml exec web python manage.py test apps ml.tests tests.integration
+docker compose -f compose.yaml -f compose.dev.yaml exec web python manage.py makemigrations --check --dry-run
+docker compose -f compose.yaml -f compose.dev.yaml exec web python -m ruff check .
+docker compose -f compose.yaml -f compose.dev.yaml exec web python -m ruff format --check .
+# Setelah perubahan Python worker:
+docker compose -f compose.yaml -f compose.dev.yaml restart worker
+docker compose -f compose.yaml -f compose.dev.yaml down
+# Demo dengan image runtime dan tanpa bind mount source:
+docker compose up --build -d
+```
+
+Command Ruff/test di atas memakai override development; tooling dev tidak wajib ada di image produksi. `createsuperuser` hanya dijalankan bila akun belum ada. README D1 harus membuktikan perintah ini setelah implementasi, termasuk bootstrap model. Command training/evaluation ditentukan pada RULES; eksekusinya tidak menjadi bagian startup Compose.
+
+D2 mendokumentasikan backup `pg_dump`, restore pada database uji, penggantian versi model, rollback image+model, dan penanganan migration yang tidak backward-compatible. Backup disimpan di luar volume DB. Tidak perlu Redis, Celery, MinIO, server frontend, atau container training yang selalu hidup.
+
+## 10. Pemetaan RTM, risiko, dan pekerjaan pertama
+
+### Pemetaan RTM final
+
+| Deliverable RTM | Task/bukti |
+|---|---|
+| Aplikasi Python web dan seluruh fitur laporan progres | F1, B1–B3, U1–U3, I1–I3; Q1 memetakan FR-01–13 |
+| Preprocessing, feature engineering, skenario eksperimen/hyperparameter | M1–M3; manifest/config/log reproducible |
+| Evaluasi model dan pembahasan | M3/M4/M5; macro-F1 per aspek, confusion matrices, error analysis, resource benchmark |
+| Evaluasi perangkat lunak (IK7c) | Q1 T-01–19, Q2 UAT-01–10 dan usability, D2 NFR-01–08 |
+| Deployment | D2; URL dan smoke test dari luar host, backup/restore, uptime |
+| IEEE A4 DOCX/PDF, bahasa Indonesia PUEBI, minimal 10 artikel | AC0/AC1; Introduction, Literature Review, Methodology, Results and Discussion, Conclusion and Further Works, References |
+| Etika dataset dan akademik, AI/similarity <15% | AC0 (izin dataset), AC1.3 (pemeriksaan resmi), RULES bagian 8 dan 11 |
+| Peran dan kontribusi tiap anggota, evaluasi diri tim, peer-review (IK2a/IK2b) | AC1.1 `docs/contributions.md`, AC1.3, semua PR |
+| Presentasi dan pemahaman individu (IK7b, IK9b, pertemuan 16) | R1.3 rehearsal; setiap anggota memiliki modul teknis sendiri |
+| Arsip akhir `NIM_Kelompok_Judul Tugas` | R1.2 |
+
+Tidak ada target skor ML hasil rekaan. Keberhasilan penelitian berarti eksperimen sah, perbandingan adil, keterbatasan kelas langka dijelaskan, dan hasil dapat direproduksi; IndoBERT tidak wajib mengalahkan baseline. Keberhasilan produk memerlukan FR berfungsi, pengujian tercatat, dan NFR dipenuhi atau revisinya memperoleh persetujuan resmi yang dicatat.
+
+### Risiko proyek
+
+| Risiko | Pemilik | Mitigasi |
+|---|---|---|
+| Data leakage/label silver | A1 (data), A2 (training) | Immutable source, hash/exclusions, pipeline fit train saja |
+| Netral sangat langka/zero support | A2 | Empat kelas tetap, laporkan support, jangan ubah test demi skor |
+| GPU tidak tersedia | A2 | Cek di M2.1; gunakan resource bersama; jangan mengklaim eksperimen selesai |
+| Worker crash atau stale result | A5 | Job transaksi, lease/token/version, concurrency tests |
+| Target NFR-03 tidak tercapai | A5 | Benchmark awal; optimasi berdasarkan bukti; perubahan resmi bila perlu |
+| Konflik migration/layout | A3/A4 | Satu pemilik per file, PR kecil, review lintas pemilik |
+| Integrasi terlambat sehingga QA menumpuk | A1 | Gate G1/G2 dipantau harian; test case disiapkan di Sprint 1 |
+| Deadline/template/hosting belum pasti | A1 (kalender/template), A5 (hosting) | Dicatat pada AC0.1/D2; gunakan roadmap relatif |
+| Artikel tidak memenuhi RTM | Semua, koordinasi A1 | Minimal 10 sumber terverifikasi, penulisan anggota, bukti evaluasi nyata |
+
+### Pekerjaan pertama masing-masing anggota
+
+- **A1 Guna:** AC0.1 (repository privat, proteksi, 24 issue, kalender, permintaan template IEEE), lalu M1.1 validasi dataset dan manifest.
+- **A2 Agung:** F2 kontrak `ml/schema.py` dan contract test, lalu M2.1 pemeriksaan GPU.
+- **A3 Udhena:** PR bootstrap, lalu F1 skeleton Django, lockfile, dan CI PostgreSQL.
+- **A4 Gek:** F3 `base.html`, tokens, vendor Bootstrap/Chart.js, dan `docs/ui-map.md`.
+- **A5 Chokro:** D1.1 Dockerfile dan Compose dasar, lalu I1.1 skeleton worker setelah F1/F2 merged.
+
+Semua dapat mulai bersamaan pada hari 1; merge F1 dan F2 lebih dulu sebelum modul saling terhubung.
+
+## 11. Rujukan keputusan teknis
+
+Rujukan diperiksa 25 November 2026; versi patch dikunci saat implementasi, bukan mengikuti `latest`.
+
+- [Django release support](https://www.djangoproject.com/download/).
+- [Django installation dan dukungan Python/database](https://docs.djangoproject.com/en/5.2/faq/install/).
+- [Django row locking](https://docs.djangoproject.com/en/5.2/ref/models/querysets/#select-for-update).
+- [PostgreSQL versioning](https://www.postgresql.org/support/versioning/).
+- [Compose startup dependencies](https://docs.docker.com/compose/how-tos/startup-order/).
+- [scikit-learn leakage dan pipeline](https://scikit-learn.org/stable/common_pitfalls.html).
+- [IndoBERT model card](https://huggingface.co/indobenchmark/indobert-base-p1).
