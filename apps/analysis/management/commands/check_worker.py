@@ -1,4 +1,3 @@
-
 from django.core.management.base import BaseCommand
 
 from apps.analysis.worker import load_worker_predictor

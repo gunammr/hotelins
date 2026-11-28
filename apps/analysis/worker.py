@@ -1,4 +1,3 @@
-
 import logging
 import os
 import time
@@ -26,7 +25,7 @@ def run_worker() -> None:
 
     while True:
         try:
-            predictor = load_worker_predictor()
+            _predictor = load_worker_predictor()
             logger.info("ABSA worker ready. Model loaded successfully.")
             break
 
