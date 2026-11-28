@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!--
+  F3 — static/preview/f3-base-preview.html | Pemilik: A4 Gek
+  Tujuan: salinan STATIS dari layout base (tanpa Django) untuk presentasi & uji visual.
+  Cara pakai: buka file ini di browser → DevTools → set lebar 360 px dan 1366 px.
+  Bukan halaman produksi; setelah F1, verifikasi ulang lewat templates/base.html.
+-->
+<html lang="id">
+<head>
+  <!-- Encoding & viewport sama seperti base.html agar uji responsif valid. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>HOTELINS — F3 preview</title>
+  <!-- Path relatif (bukan {% static %}) karena file dibuka langsung dari disk. -->
+  <link rel="stylesheet" href="../vendor/bootstrap/5.3.3/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+</head>
+<body class="hi-shell">
+  <!-- Skip link: demonstrasi aksesibilitas keyboard (Tab sekali dari atas). -->
+  <a class="hi-skip-link" href="#main">Lewati ke konten utama</a>
+
+  <!-- Header + navbar Bootstrap; di 360 px hamburger muncul (collapse). -->
+  <header class="hi-navbar navbar navbar-expand-lg sticky-top" role="banner">
+    <div class="container-xl">
+      <!-- Brand: di preview href="#" agar tidak navigasi keluar file lokal. -->
+      <a class="navbar-brand hi-brand" href="#">HOTELINS</a>
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#hiPrimaryNav"
+        aria-controls="hiPrimaryNav"
+        aria-expanded="false"
+        aria-label="Buka menu navigasi"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="hiPrimaryNav">
+        <!-- Lima menu publik (halaman 1–5). aria-current menandai halaman aktif. -->
+        <nav class="navbar-nav me-auto" aria-label="Navigasi publik">
+          <a class="nav-link active" href="#" aria-current="page">Beranda</a>
+          <a class="nav-link" href="#">Tentang</a>
+          <a class="nav-link" href="#">Jenis Kamar</a>
+          <a class="nav-link" href="#">Ulasan</a>
+          <a class="nav-link" href="#">Berikan Ulasan</a>
+        </nav>
+        <!-- Mode tamu: hanya "Masuk admin" (tanpa cabang staff). -->
+        <div class="navbar-nav ms-lg-auto">
+          <a class="nav-link" href="#">Masuk admin</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten utama: contoh state UI + form berlabel untuk demo presentasi. -->
+  <main id="main" class="hi-main" tabindex="-1">
+    <section aria-labelledby="f3-scaffold-heading">
+      <h1 id="f3-scaffold-heading" class="h3 mb-3">Fondasi UI HOTELINS</h1>
+      <p class="text-secondary mb-4">
+      </p>
+
+      <!-- Angka contoh berlabel DEMO (DoD F3). -->
+      <div class="hi-demo-banner mb-4 rounded" role="note">
+        rating rata-rata 4,2 · cakupan analisis 86,0% · bukan data produksi
+      </div>
+
+      <!-- Tiga kolom: loading / empty / error — pola state wajib 14 halaman. -->
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+          <div class="hi-loading" role="status" aria-live="polite">Memuat ringkasan…</div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="hi-empty" role="status">Belum ada data. Filter tidak menghasilkan ulasan.</div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="hi-error" role="alert">Gagal memuat analitik. Coba lagi nanti.</div>
+        </div>
+      </div>
+
+      <!-- Badge polaritas + status job untuk ditunjukkan saat presentasi. -->
+      <p class="mb-2">
+        <span class="hi-status hi-status--positif">POSITIF</span>
+        <span class="hi-status hi-status--negatif">NEGATIF</span>
+        <span class="hi-status hi-status--netral">NETRAL</span>
+        <span class="hi-status hi-status--tidak-disebut">TIDAK DISEBUT</span>
+        <span class="hi-status hi-status--pending">pending</span>
+        <span class="hi-status hi-status--failed">failed</span>
+      </p>
+
+      <!-- Form demo: label for= terhubung id= (bukti aksesibilitas F3).
+           method=get agar submit lokal tidak error CSRF. -->
+      <form class="mt-4" action="#" method="get">
+        <div class="mb-3">
+          <label class="form-label" for="id_guest_name">Nama tamu (opsional)</label>
+          <input class="form-control" type="text" id="id_guest_name" name="guest_name" maxlength="100" autocomplete="name">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="id_rating">Rating</label>
+          <select class="form-select" id="id_rating" name="rating" required>
+            <option value="">Pilih 1–5</option>
+            <option value="5">5</option>
+            <option value="4">4</option>
+            <option value="3">3</option>
+            <option value="2">2</option>
+            <option value="1">1</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="id_text">Ulasan</label>
+          <textarea class="form-control" id="id_text" name="text" rows="4" minlength="10" maxlength="5000" required></textarea>
+          <div class="form-text">Minimal 10 dan maksimal 5.000 karakter setelah trim.</div>
+        </div>
+        <button type="submit" class="btn hi-btn-primary btn-primary">Kirim ulasan</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="hi-footer" role="contentinfo">
+    <div class="container-xl d-flex flex-column flex-md-row justify-content-between gap-2">
+      <span>HOTELINS — manajemen ulasan dan analitik aspek</span>
+      <span>Zona waktu tampilan: Asia/Makassar</span>
+    </div>
+  </footer>
+
+  <!-- Bundle Bootstrap lokal: mengaktifkan collapse navbar di preview. -->
+  <script src="../vendor/bootstrap/5.3.3/bootstrap.bundle.min.js"></script>
+</body>
+</html>

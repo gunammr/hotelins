@@ -1,0 +1,312 @@
+/* =============================================================================
+   F3 — static/css/tokens.css | Pemilik: A4 Gek
+   Tujuan: satu sumber variabel desain (warna, tipografi, spacing, status UI).
+   Dipakai base.html dan nanti public.css / dashboard.css (U1/U3).
+   Prefiks --hi- = HOTELINS agar tidak bentrok dengan variabel Bootstrap --bs-*.
+   ============================================================================= */
+
+/* ---------- Variabel global (:root) ---------- */
+:root {
+  /* Latar & permukaan: latar halaman, kartu/surface, teks, border. */
+  --hi-color-bg: #f7f4ef;              /* Latar body */
+  --hi-color-surface: #ffffff;         /* Panel / navbar / kartu */
+  --hi-color-surface-muted: #efeae2; /* Surface sekunder */
+  --hi-color-ink: #1c2a32;             /* Teks utama (kontras tinggi) */
+  --hi-color-ink-muted: #5a6b75;       /* Teks sekunder / footer */
+  --hi-color-border: #d7cfc4;          /* Garis pemisah lembut */
+
+  /* Brand hotel: tombol primer, tautan aktif, skip link. */
+  --hi-color-brand: #0f5c4c;           /* Hijau teal utama */
+  --hi-color-brand-strong: #0a4338;    /* Hover / active brand */
+  --hi-color-brand-soft: #d8ebe6;      /* Latar soft brand */
+  --hi-color-accent: #b45309;          /* Aksen sekunder (hemat pemakaian) */
+  --hi-color-focus: #1d4ed8;           /* Outline fokus keyboard */
+
+  /* Polaritas ABSA (RULES): warna teks + latar badge. */
+  --hi-color-positif: #157a3a;
+  --hi-color-positif-bg: #e7f6ec;
+  --hi-color-negatif: #b42318;
+  --hi-color-negatif-bg: #fdecea;
+  --hi-color-netral: #6b7280;
+  --hi-color-netral-bg: #f3f4f6;
+  /* TIDAK_DISEBUT ≠ NETRAL — token terpisah wajib. */
+  --hi-color-tidak-disebut: #9ca3af;
+  --hi-color-tidak-disebut-bg: #f9fafb;
+
+  /* Status analisis / umpan balik form. */
+  --hi-color-pending: #a16207;         /* Job menunggu worker */
+  --hi-color-pending-bg: #fef3c7;
+  --hi-color-processing: #1d4ed8;      /* Job sedang diproses */
+  --hi-color-processing-bg: #dbeafe;
+  --hi-color-failed: #b42318;          /* Job gagal / error UI */
+  --hi-color-failed-bg: #fee4e2;
+  --hi-color-success: #157a3a;         /* Sukses / done */
+  --hi-color-success-bg: #e7f6ec;
+  --hi-color-demo: #7c2d12;            /* Banner angka DEMO */
+  --hi-color-demo-bg: #ffedd5;
+
+  /* Tipografi: hanya font sistem (offline, tanpa CDN font). */
+  --hi-font-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --hi-font-display: Georgia, "Times New Roman", serif; /* Nama brand */
+  --hi-fs-xs: 0.75rem;
+  --hi-fs-sm: 0.875rem;
+  --hi-fs-base: 1rem;
+  --hi-fs-lg: 1.125rem;
+  --hi-fs-xl: 1.5rem;
+  --hi-fs-2xl: 2rem;
+  --hi-lh-tight: 1.25;
+  --hi-lh-base: 1.5;
+
+  /* Skala spasi & radius untuk konsistensi antar halaman. */
+  --hi-space-1: 0.25rem;
+  --hi-space-2: 0.5rem;
+  --hi-space-3: 0.75rem;
+  --hi-space-4: 1rem;
+  --hi-space-5: 1.5rem;
+  --hi-space-6: 2rem;
+  --hi-space-7: 3rem;
+  --hi-radius-sm: 0.25rem;
+  --hi-radius-md: 0.5rem;
+  --hi-radius-lg: 0.75rem;
+  --hi-shadow-sm: 0 1px 2px rgba(28, 42, 50, 0.08);
+  --hi-shadow-md: 0 8px 24px rgba(28, 42, 50, 0.08);
+
+  /* Target uji F3/Q2 (dokumentasi); media query memakai breakpoint Bootstrap. */
+  --hi-bp-mobile: 360px;
+  --hi-bp-desktop: 1366px;
+  --hi-container-max: 72rem; /* Lebar baca nyaman di desktop */
+  --hi-nav-height: 3.5rem;
+
+  /* Teks di atas warna brand/aksen (kontras). */
+  --hi-color-on-brand: #ffffff;
+  --hi-color-on-accent: #ffffff;
+}
+
+/* Hormati preferensi gerak berkurang (persiapan animasi nanti). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --hi-motion: 0;
+  }
+}
+
+/* ---------- Dasar dokumen ---------- */
+body {
+  margin: 0;
+  font-family: var(--hi-font-sans);
+  font-size: var(--hi-fs-base);
+  line-height: var(--hi-lh-base);
+  color: var(--hi-color-ink);
+  background: var(--hi-color-bg);
+}
+
+/* Skip link: tersembunyi sampai difokus keyboard, lalu muncul di atas. */
+.hi-skip-link {
+  position: absolute;
+  left: var(--hi-space-4);
+  top: -3rem;                 /* Di luar viewport sampai :focus */
+  z-index: 1080;
+  padding: var(--hi-space-2) var(--hi-space-3);
+  background: var(--hi-color-brand);
+  color: var(--hi-color-on-brand);
+  border-radius: var(--hi-radius-sm);
+  text-decoration: none;
+}
+
+.hi-skip-link:focus {
+  top: var(--hi-space-2);     /* Tampil saat Tab pertama */
+  outline: 3px solid var(--hi-color-focus);
+  outline-offset: 2px;
+}
+
+/* Nama produk di navbar. */
+.hi-brand {
+  font-family: var(--hi-font-display);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--hi-color-brand);
+  text-decoration: none;
+}
+
+.hi-brand:hover,
+.hi-brand:focus-visible {
+  color: var(--hi-color-brand-strong);
+}
+
+/* Kerangka halaman: kolom flex agar footer menempel bawah. */
+.hi-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Area konten: melebar, terpusat, padding nyaman. */
+.hi-main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: var(--hi-container-max);
+  margin-inline: auto;
+  padding: var(--hi-space-5) var(--hi-space-4);
+}
+
+/* Footer info produk + zona waktu. */
+.hi-footer {
+  border-top: 1px solid var(--hi-color-border);
+  background: var(--hi-color-surface);
+  color: var(--hi-color-ink-muted);
+  font-size: var(--hi-fs-sm);
+  padding: var(--hi-space-4);
+}
+
+/* Pita peringatan data DEMO / fixture. */
+.hi-demo-banner {
+  background: var(--hi-color-demo-bg);
+  color: var(--hi-color-demo);
+  border-bottom: 1px solid #fdba74;
+  font-size: var(--hi-fs-sm);
+  padding: var(--hi-space-2) var(--hi-space-4);
+  text-align: center;
+}
+
+/* ---------- Badge status generik ---------- */
+.hi-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hi-space-1);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: var(--hi-fs-xs);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Varian polaritas & job — dipasangkan dengan class di base.html / halaman nanti. */
+.hi-status--positif {
+  background: var(--hi-color-positif-bg);
+  color: var(--hi-color-positif);
+}
+
+.hi-status--negatif {
+  background: var(--hi-color-negatif-bg);
+  color: var(--hi-color-negatif);
+}
+
+.hi-status--netral {
+  background: var(--hi-color-netral-bg);
+  color: var(--hi-color-netral);
+}
+
+.hi-status--tidak-disebut {
+  background: var(--hi-color-tidak-disebut-bg);
+  color: var(--hi-color-tidak-disebut);
+}
+
+.hi-status--pending {
+  background: var(--hi-color-pending-bg);
+  color: var(--hi-color-pending);
+}
+
+.hi-status--processing {
+  background: var(--hi-color-processing-bg);
+  color: var(--hi-color-processing);
+}
+
+.hi-status--failed {
+  background: var(--hi-color-failed-bg);
+  color: var(--hi-color-failed);
+}
+
+.hi-status--success {
+  background: var(--hi-color-success-bg);
+  color: var(--hi-color-success);
+}
+
+/* ---------- State blok: kosong / error / loading ---------- */
+.hi-empty,
+.hi-error,
+.hi-loading {
+  border: 1px dashed var(--hi-color-border);
+  border-radius: var(--hi-radius-md);
+  background: var(--hi-color-surface);
+  padding: var(--hi-space-5);
+  color: var(--hi-color-ink-muted);
+}
+
+/* Error: border solid + warna gagal. */
+.hi-error {
+  border-style: solid;
+  border-color: #fecdca;
+  background: var(--hi-color-failed-bg);
+  color: var(--hi-color-failed);
+}
+
+/* Loading: gaya “sedang proses”. */
+.hi-loading {
+  border-style: solid;
+  border-color: #bfdbfe;
+  background: var(--hi-color-processing-bg);
+  color: var(--hi-color-processing);
+}
+
+/* ---------- Navbar brand HOTELINS di atas Bootstrap ---------- */
+.hi-navbar {
+  background: var(--hi-color-surface);
+  border-bottom: 1px solid var(--hi-color-border);
+  box-shadow: var(--hi-shadow-sm);
+}
+
+.hi-navbar .nav-link {
+  color: var(--hi-color-ink);
+}
+
+.hi-navbar .nav-link:hover,
+.hi-navbar .nav-link:focus-visible,
+.hi-navbar .nav-link.active {
+  color: var(--hi-color-brand);
+}
+
+/* Fokus jelas pada tombol hamburger mobile. */
+.hi-navbar .navbar-toggler:focus {
+  box-shadow: 0 0 0 0.2rem rgba(29, 78, 216, 0.35);
+}
+
+/* Tombol primer: timpa variabel Bootstrap agar selaras brand. */
+.hi-btn-primary {
+  --bs-btn-bg: var(--hi-color-brand);
+  --bs-btn-border-color: var(--hi-color-brand);
+  --bs-btn-hover-bg: var(--hi-color-brand-strong);
+  --bs-btn-hover-border-color: var(--hi-color-brand-strong);
+  --bs-btn-active-bg: var(--hi-color-brand-strong);
+  --bs-btn-active-border-color: var(--hi-color-brand-strong);
+  --bs-btn-color: var(--hi-color-on-brand);
+  --bs-btn-hover-color: var(--hi-color-on-brand);
+  --bs-btn-active-color: var(--hi-color-on-brand);
+}
+
+/* Fokus keyboard global pada kontrol interaktif (DoD F3). */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--hi-color-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Responsif: mendekati target 360 px ---------- */
+@media (max-width: 575.98px) {
+  .hi-main {
+    padding: var(--hi-space-4) var(--hi-space-3);
+  }
+
+  .hi-brand {
+    font-size: var(--hi-fs-lg);
+  }
+}
+
+/* ---------- Responsif: ruang lebih longgar mendekati 1366 px ---------- */
+@media (min-width: 1200px) {
+  .hi-main {
+    padding-inline: var(--hi-space-6);
+  }
+}
