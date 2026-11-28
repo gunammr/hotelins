@@ -1,6 +1,6 @@
 # Issue online HOTELINS
 
-Diterbitkan 28 November 2026. Role owner/reviewer tertulis di issue; assignee sudah dipasang pada 16 issue milik A1/A2/A5; delapan issue A3/A4 menunggu akses akun aktif. Tidak ada issue yang dinyatakan selesai otomatis.
+Diterbitkan 28 November 2026. Role owner/reviewer tertulis di issue; assignee sudah dipasang pada 20 issue milik A1/A2/A3/A5; empat issue A4 menunggu akses akun aktif. Tidak ada issue yang dinyatakan selesai otomatis.
 
 | Task | Owner | Issue |
 |---|---|---|

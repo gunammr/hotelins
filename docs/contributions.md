@@ -18,3 +18,5 @@ Bukti command dan batas pengujian: `reports/testing/data-qa.md`. Anggota wajib m
 Coding agent atas instruksi Guna: membuat main dari 7033481, mengaktifkan default/proteksi, draft PR integrasi #3, dan 24 issue dengan checklist/label. Assignee A1/A2/A5 dan review request A2/A5 dikirim; akses A3/A4 masih diperiksa. Tidak mengklaim review sudah disetujui.
 
 M1.1: memakai kontrak F2, ekspor deterministik tujuh target, manifest v1 dan hashes output; 17 test lulus, Ruff lulus, verifikasi manifest exit 0, raw hashes cocok. Output lokal tidak di Git. Reviewer A2 belum menyetujui, training_ready=false. Bukti pada reports/testing/data-qa.md; gate G0 tetap belum terpenuhi.
+
+Koreksi akun: pengguna mengonfirmasi A3 Udhena adalah Kaa-n, bukan Udna. Akses Kaa-n aktif, empat issue A3 ditetapkan dan review PR #3 diminta. Gunggek masih menunggu menerima undangan. Total 20/24 issue memiliki assignee akun. PR A1 #28 telah dibuat dan reviewer Turziiee diminta; CI pull_request commit 39c08a3 sukses (run 46155461386). Review dan merge belum dilakukan.
