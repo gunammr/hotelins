@@ -1,0 +1,32 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+
+__pycache__
+*.py[cod]
+*.pyo
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+
+.venv
+venv
+env
+
+Datasets/
+data/processed/
+artifacts/
+models/
+notebooks/
+.ipynb_checkpoints/
+
+reports/
+Tugas Kelompok 1/
+Tugas Kelompok 2/
+
+*.log
+.DS_Store
+Thumbs.db
