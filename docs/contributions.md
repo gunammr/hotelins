@@ -12,3 +12,9 @@ Catatan ini membedakan owner task dari pelaksana dan bukti review. Jangan mengkl
 | 2026-11-28 | G0 audit / A3 Udhena | Coding agent atas instruksi pengguna dan izin audit lintas anggota | Perbaikan lint worker A5, formatting management command, label DEMO pada preview F3; commit `cfb4baa` pada `sprint-0` | `.\.venv\Scripts\python.exe -B manage.py check` exit 0; `.\.venv\Scripts\python.exe -B manage.py test tests.test_health.HealthEndpointTests` 4/4 exit 0; `.\.venv\Scripts\python.exe -B -S -m unittest discover -s ml/tests -p "test_*.py"` 14/14 exit 0; Ruff check/format dan Compose config exit 0; `check_worker` melaporkan `model_missing` (exit 1) tanpa bundle. CI push di `32e940f` sukses, [run #3](https://github.com/gunammr/hotelins/actions/runs/46152550231); seluruh langkah workflow lulus. Preview statis diinspeksi pada 360 px dan 1366 px. | `sprint-0` dipush dan sinkron dengan origin; PR/review ke `main` masih tertunda karena `main` belum ada; review formal A5/A3/A2 belum tercatat | Audit parsial; gate G0 belum terpenuhi |
 
 Bukti command dan batas pengujian: `reports/testing/data-qa.md`. Anggota wajib membaca, menjalankan, dan mampu menjelaskan hasil sebelum mengklaim pemahaman individu pada presentasi.
+
+## Pembaruan A1 28 November 2026
+
+Coding agent atas instruksi Guna: membuat main dari 7033481, mengaktifkan default/proteksi, draft PR integrasi #3, dan 24 issue dengan checklist/label. Assignee A1/A2/A5 dan review request A2/A5 dikirim; akses A3/A4 masih diperiksa. Tidak mengklaim review sudah disetujui.
+
+M1.1: memakai kontrak F2, ekspor deterministik tujuh target, manifest v1 dan hashes output; 17 test lulus, Ruff lulus, verifikasi manifest exit 0, raw hashes cocok. Output lokal tidak di Git. Reviewer A2 belum menyetujui, training_ready=false. Bukti pada reports/testing/data-qa.md; gate G0 tetap belum terpenuhi.
