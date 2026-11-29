@@ -30,6 +30,15 @@ class AccountAuthenticationTests(TestCase):
             is_staff=True,
         )
 
+    def test_login_get_renders_accessible_form(self):
+        response = self.client.get(reverse("accounts:login"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "accounts/login.html")
+        self.assertContains(response, 'for="id_username"')
+        self.assertContains(response, 'for="id_password"')
+        self.assertContains(response, "Tidak ada pendaftaran publik.")
+
     def test_login_uses_django_session_and_redirects_to_dashboard(self):
         response = self.client.post(
             reverse("accounts:login"),
@@ -42,6 +51,32 @@ class AccountAuthenticationTests(TestCase):
             self.client.session["_auth_user_id"],
             str(self.user.pk),
         )
+
+    def test_non_staff_user_cannot_login(self):
+        user_model = get_user_model()
+        user_model.objects.create_user(
+            username="guest",
+            password="secure-test-password",
+        )
+
+        response = self.client.post(
+            reverse("accounts:login"),
+            {"username": "guest", "password": "secure-test-password"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].non_field_errors())
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_login_requires_csrf(self):
+        csrf_client = Client(enforce_csrf_checks=True)
+
+        response = csrf_client.post(
+            reverse("accounts:login"),
+            {"username": "operator", "password": "secure-test-password"},
+        )
+
+        self.assertEqual(response.status_code, 403)
 
     def test_logout_is_post_only_and_ends_session(self):
         self.client.force_login(self.user)

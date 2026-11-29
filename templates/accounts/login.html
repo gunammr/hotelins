@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Masuk admin | HOTELINS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-5">
+      <h1 class="h2 mb-3">Masuk admin</h1>
+      <p class="text-secondary">
+        Gunakan akun operator hotel untuk mengelola HOTELINS.
+        Tidak ada pendaftaran publik.
+      </p>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          {% if form.non_field_errors %}
+          <div class="alert alert-danger" role="alert" aria-live="assertive">
+            {% for error in form.non_field_errors %}
+            <p class="mb-0">{{ error }}</p>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <form method="post">
+            {% csrf_token %}
+            {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            <div class="mb-3">
+              <label class="form-label" for="{{ form.username.id_for_label }}">
+                Username
+              </label>
+              <input
+                class="form-control{% if form.username.errors %} is-invalid{% endif %}"
+                type="text"
+                name="{{ form.username.html_name }}"
+                id="{{ form.username.id_for_label }}"
+                value="{{ form.username.value|default_if_none:'' }}"
+                autocomplete="username"
+                required
+                autofocus
+                {% if form.username.errors %}aria-invalid="true" aria-describedby="username-errors"{% endif %}
+              >
+              {% if form.username.errors %}
+              <div class="invalid-feedback d-block" id="username-errors">
+                {% for error in form.username.errors %}
+                <p class="mb-0">{{ error }}</p>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="{{ form.password.id_for_label }}">
+                Password
+              </label>
+              <input
+                class="form-control{% if form.password.errors %} is-invalid{% endif %}"
+                type="password"
+                name="{{ form.password.html_name }}"
+                id="{{ form.password.id_for_label }}"
+                autocomplete="current-password"
+                required
+                {% if form.password.errors %}aria-invalid="true" aria-describedby="password-errors"{% endif %}
+              >
+              {% if form.password.errors %}
+              <div class="invalid-feedback d-block" id="password-errors">
+                {% for error in form.password.errors %}
+                <p class="mb-0">{{ error }}</p>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+
+            <button type="submit" class="btn hi-btn-primary btn-primary">
+              Masuk
+            </button>
+          </form>
+
+          <p class="small text-secondary mt-3 mb-0">
+            Hubungi administrator hotel jika Anda memerlukan akun operator.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
