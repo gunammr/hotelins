@@ -82,65 +82,78 @@
       </div>
     </header>
 
-    <div class="hi-content-wrap">
+    <div class="hi-content-wrap" id="hi-dashboard-root">
       <section aria-labelledby="dashboard-heading">
         <div class="hi-page-head">
           <h2 id="dashboard-heading">Dashboard</h2>
           <p class="hi-page-sub">
-            Ringkasan analitik · angka di bawah berlabel DEMO sampai endpoint I2/U3.2 siap.
+            Ringkasan analitik ulasan dan aspek layanan hotel.
           </p>
         </div>
 
+        <div class="hi-loading mb-3" role="status">Memuat ringkasan…</div>
+
         <div class="hi-kpi-5">
           <div class="hi-kpi-card">
-            <div class="hi-kpi-top"><span>Total Sentimen</span></div>
-            <div class="hi-kpi-val">1.200</div>
-            <div class="hi-kpi-meta">DEMO</div>
+            <div class="hi-kpi-top"><span>Total Ulasan</span></div>
+            <div class="hi-kpi-val" id="kpi-total">—</div>
+            <div class="hi-kpi-meta" id="kpi-coverage">Coverage analisis</div>
           </div>
           <div class="hi-kpi-card">
             <div class="hi-kpi-top"><span>Rating Rata-rata</span></div>
-            <div class="hi-kpi-val">4,3</div>
-            <div class="hi-kpi-meta">DEMO · dari 5</div>
+            <div class="hi-kpi-val" id="kpi-rating">—</div>
+            <div class="hi-kpi-meta">dari 5</div>
           </div>
           <div class="hi-kpi-card">
             <div class="hi-kpi-top"><span>Positif</span></div>
-            <div class="hi-kpi-val">62%</div>
-            <div class="hi-kpi-meta">DEMO</div>
+            <div class="hi-kpi-val" id="kpi-pos">—</div>
+            <div class="hi-kpi-meta">% penyebutan</div>
           </div>
           <div class="hi-kpi-card">
             <div class="hi-kpi-top"><span>Negatif</span></div>
-            <div class="hi-kpi-val">31%</div>
-            <div class="hi-kpi-meta">DEMO</div>
+            <div class="hi-kpi-val" id="kpi-neg">—</div>
+            <div class="hi-kpi-meta">% penyebutan</div>
           </div>
           <div class="hi-kpi-card">
             <div class="hi-kpi-top"><span>Netral</span></div>
-            <div class="hi-kpi-val">7%</div>
-            <div class="hi-kpi-meta">DEMO</div>
+            <div class="hi-kpi-val" id="kpi-neu">—</div>
+            <div class="hi-kpi-meta">TIDAK_DISEBUT terpisah</div>
           </div>
         </div>
 
         <div class="hi-grid-2">
           <div class="hi-card">
             <h3 class="hi-card-title">Distribusi Rating</h3>
-            <p class="hi-card-sub">DEMO — jumlah ulasan per bintang</p>
-            <div class="hi-bar-row"><span>5 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:82%;"></div></div><span>680</span></div>
-            <div class="hi-bar-row"><span>4 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:52%;"></div></div><span>310</span></div>
-            <div class="hi-bar-row"><span>3 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:28%;"></div></div><span>120</span></div>
-            <div class="hi-bar-row"><span>2 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:16%;"></div></div><span>55</span></div>
-            <div class="hi-bar-row" style="margin-bottom:0;"><span>1 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:11%;"></div></div><span>35</span></div>
+            <p class="hi-card-sub">Jumlah ulasan per bintang</p>
+            <div class="hi-chart-wrap">
+              <canvas id="hi-chart-rating" aria-label="Grafik distribusi rating"></canvas>
+            </div>
           </div>
           <div class="hi-card">
             <h3 class="hi-card-title">Aspek Paling Dibicarakan</h3>
-            <p class="hi-card-sub">DEMO — penyebutan per aspek</p>
-            <div class="hi-bar-row"><span>Kamar</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:92%;"></div></div><span>960</span></div>
-            <div class="hi-bar-row"><span>Pelayanan</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:84%;"></div></div><span>880</span></div>
-            <div class="hi-bar-row"><span>Kebersihan</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:70%;"></div></div><span>740</span></div>
-            <div class="hi-bar-row"><span>Harga</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:48%;"></div></div><span>480</span></div>
-            <div class="hi-bar-row" style="margin-bottom:0;"><span>Lokasi</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:42%;"></div></div><span>420</span></div>
+            <p class="hi-card-sub">Penyebutan per aspek</p>
+            <div class="hi-chart-wrap">
+              <canvas id="hi-chart-aspects" aria-label="Grafik aspek"></canvas>
+            </div>
           </div>
         </div>
       </section>
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block chart_js %}
+<script src="{% static 'vendor/chart.js/4.4.6/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.HotelinsCharts) {
+      HotelinsCharts.mountDashboard(
+        document.getElementById("hi-dashboard-root"),
+        HotelinsCharts.DEMO_SUMMARY
+      );
+    }
+  });
+</script>
 {% endblock %}

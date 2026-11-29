@@ -13,6 +13,6 @@ def dashboard_home(request):
         request,
         "dashboard/analytics/home.html",
         {
-            "demo_banner": True,
+            "demo_banner": False,
         },
     )

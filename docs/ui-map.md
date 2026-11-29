@@ -143,7 +143,7 @@ Slot `{% block dashboard_nav %}` di `base.html` diisi pada U2/U3.
 - `charts.js` penuh dan endpoint analytics nyata (U3.2 / I2.2)
 - Mengubah models, API, Compose, atau `ml/`
 
-Catatan 2026-11-29: scaffold U1 (route + template publik) dan kerangka dashboard admin DEMO sudah mulai di branch follow-up A4; bukan klaim DoD U1/U3 selesai.
+Catatan 2026-11-30: U1 form `reviews.js` + filter DB; U3.1 `charts.js` fixture; bukti keyboard/overflow 360/1366 di `reports/testing/a4-ui-evidence.json` (exit 0). Owner A4 siap review; DoD F3/U1/U3.1 belum dicentang sampai approval A3/A5.
 
 ## Panduan membaca kode (presentasi A4)
 

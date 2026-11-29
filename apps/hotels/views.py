@@ -1,29 +1,30 @@
 from django.shortcuts import render
 
 from apps.hotels.models import Facility, Hotel, RoomType
+from apps.hotels.presentation import is_placeholder_hotel, public_hotel_copy
 
 
 def _hotel_context() -> dict:
     hotel = Hotel.objects.filter(singleton_key=1).first()
-    if hotel is None:
-        return {
-            "hotel": None,
-            "facilities": [],
-            "room_types": [],
-            "demo_banner": True,
-            "using_demo": True,
-        }
-    facilities = list(
-        Facility.objects.filter(hotel=hotel, active=True).order_by("sort_order", "name")
-    )
-    room_types = list(RoomType.objects.filter(hotel=hotel).order_by("sort_order", "name"))
-    using_demo = "DEMO" in (hotel.name or "").upper()
+    facilities: list[Facility] = []
+    room_types: list[RoomType] = []
+    if hotel is not None:
+        facilities = list(
+            Facility.objects.filter(hotel=hotel, active=True).order_by(
+                "sort_order", "name"
+            )
+        )
+        room_types = list(
+            RoomType.objects.filter(hotel=hotel).order_by("sort_order", "name")
+        )
+
     return {
         "hotel": hotel,
         "facilities": facilities,
         "room_types": room_types,
-        "demo_banner": using_demo,
-        "using_demo": using_demo,
+        "using_demo": is_placeholder_hotel(hotel),
+        "demo_banner": False,
+        **public_hotel_copy(hotel),
     }
 
 
