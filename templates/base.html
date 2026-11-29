@@ -1,11 +1,12 @@
 {# =============================================================================
    F3 — templates/base.html | Pemilik: A4 Gek
    Tujuan: layout HTML bersama untuk 14 halaman HOTELINS (publik + admin).
-   Halaman anak (U1/U2/U3/B2.2) akan {% extends "base.html" %} lalu mengisi block.
+   Halaman anak (U1/U2/U3/B2.2) memakai extends base.html lalu mengisi block.
    Kontrak route: RULES bagian 6. Vendor lokal: RULES bagian 2 (tanpa CDN).
+   Catatan: jangan tulis tag template di dalam komentar; lexer Django tetap mem-parse.
    ============================================================================= #}
 
-{# Memuat tag {% static %} agar path CSS/JS mengarah ke folder static/ Django. #}
+{# Memuat tag static agar path CSS/JS mengarah ke folder static/ Django. #}
 {% load static %}
 <!DOCTYPE html>
 {# lang="id": deklarasi bahasa halaman untuk aksesibilitas & SEO lokal. #}
@@ -17,7 +18,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {# Paksa skema warna terang agar token kontras konsisten. #}
   <meta name="color-scheme" content="light">
-  {# Judul default; halaman anak menimpa lewat {% block title %}. #}
+  {# Judul default; halaman anak menimpa lewat block title. #}
   <title>{% block title %}HOTELINS{% endblock %}</title>
   {# Bootstrap 5.3.3 lokal (grid, navbar, form) — bukan CDN. #}
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/5.3.3/bootstrap.min.css' %}">
