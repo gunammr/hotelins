@@ -1,130 +1,2947 @@
 <!DOCTYPE html>
-<!--
-  F3 — static/preview/f3-base-preview.html | Pemilik: A4 Gek
-  Tujuan: salinan STATIS dari layout base (tanpa Django) untuk presentasi & uji visual.
-  Cara pakai: buka file ini di browser → DevTools → set lebar 360 px dan 1366 px.
-  Bukan halaman produksi; setelah F1, verifikasi ulang lewat templates/base.html.
--->
 <html lang="id">
 <head>
-  <!-- Encoding & viewport sama seperti base.html agar uji responsif valid. -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>HOTELINS — F3 preview</title>
-  <!-- Path relatif (bukan {% static %}) karena file dibuka langsung dari disk. -->
-  <link rel="stylesheet" href="../vendor/bootstrap/5.3.3/bootstrap.min.css">
-  <link rel="stylesheet" href="../css/tokens.css">
+  <title>HOTELINS</title>
+  <style>
+    :root {
+      --hi-bg: #faf8f4;
+      --hi-page-bg: #f6f4ef;
+      --hi-surface: #ffffff;
+      --hi-surface-muted: #ece7dc;
+      --hi-navy: #0f2342;
+      --hi-navy-dark: #081529;
+      --hi-gold: #9a6b19;
+      --hi-gold-bright: #c8963e;
+      --hi-ink: #10203a;
+      --hi-ink-muted: #4b586c;
+      --hi-border: #dfd8ca;
+      --hi-input-border: #d5cebe;
+      --hi-focus: #1d4ed8;
+      --hi-pos: #166534;
+      --hi-pos-bg: #dcfce7;
+      --hi-neu: #854d0e;
+      --hi-neu-bg: #fef9c3;
+      --hi-neg: #b42318;
+      --hi-neg-bg: #fdecea;
+      --hi-font-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --hi-font-serif: Georgia, "Times New Roman", serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--hi-font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--hi-ink);
+      background: var(--hi-bg);
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--hi-focus);
+      outline-offset: 2px;
+    }
+
+    /* ==================== HALAMAN LOGIN ==================== */
+    .hi-login-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .hi-login-left {
+      background:
+        linear-gradient(180deg, rgba(11, 27, 52, 0.82) 0%, rgba(9, 22, 43, 0.90) 100%),
+        linear-gradient(135deg, #1a3358 0%, #2c3f5a 55%, #11223b 100%);
+      color: #ffffff;
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .hi-login-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      width: fit-content;
+    }
+
+    .hi-login-brand-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #f3cf8b;
+      font-family: var(--hi-font-serif);
+      font-weight: 700;
+    }
+
+    .hi-login-hero-copy h1 {
+      margin: 0;
+      font-family: var(--hi-font-serif);
+      font-size: 46px;
+      line-height: 1.15;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .hi-login-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .hi-login-stat-card {
+      background: rgba(15, 29, 52, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .hi-login-stat-num {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .hi-login-stat-lbl {
+      font-size: 12px;
+      color: #d6dde8;
+      margin-top: 2px;
+    }
+
+    .hi-login-right {
+      background: var(--hi-bg);
+      padding: 40px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hi-login-form-box {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .hi-login-title {
+      margin: 0;
+      font-family: var(--hi-font-serif);
+      font-size: 28px;
+      color: var(--hi-navy);
+      line-height: 1.25;
+    }
+
+    .hi-login-sub {
+      margin: 6px 0 22px;
+      font-size: 13px;
+      color: var(--hi-ink-muted);
+    }
+
+    .hi-field {
+      margin-bottom: 14px;
+    }
+
+    .hi-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--hi-navy);
+    }
+
+    .hi-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--hi-input-border);
+      border-radius: 7px;
+      background: var(--hi-surface);
+      color: var(--hi-ink);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .hi-control::placeholder {
+      color: #9aa3b2;
+    }
+
+    .hi-pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .hi-pw-wrap .hi-control {
+      padding-right: 42px;
+    }
+
+    .hi-pw-toggle {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: 0;
+      color: var(--hi-ink-muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hi-pw-toggle:hover {
+      color: var(--hi-navy);
+      background: var(--hi-surface-muted);
+    }
+
+    .hi-login-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 4px 0 18px;
+      font-size: 12.5px;
+    }
+
+    .hi-login-link {
+      color: var(--hi-gold);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .hi-login-link:hover {
+      text-decoration: underline;
+    }
+
+    .hi-btn-navy {
+      width: 100%;
+      padding: 10px 16px;
+      background: var(--hi-navy);
+      border: 1px solid var(--hi-navy);
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .hi-btn-navy:hover {
+      background: var(--hi-navy-dark);
+    }
+
+    .hi-status-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .hi-status-err {
+      display: block;
+      background: var(--hi-neg-bg);
+      color: var(--hi-neg);
+      border: 1px solid #f5c2be;
+    }
+
+    .hi-login-footer-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--hi-ink-muted);
+    }
+
+    /* ==================== SHELL HALAMAN SETELAH LOGIN ==================== */
+    .hi-app-shell {
+      background: var(--hi-page-bg);
+      color: var(--hi-ink);
+      min-height: 100vh;
+    }
+
+    .hi-home-nav {
+      background: var(--hi-surface);
+      border-bottom: 1px solid var(--hi-border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .hi-home-nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hi-home-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+
+    .hi-home-links a {
+      color: var(--hi-ink);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-weight: 500;
+    }
+
+    .hi-home-links a:hover,
+    .hi-home-links a.is-active {
+      background: #e6ecf5;
+      color: var(--hi-navy);
+      font-weight: 700;
+    }
+
+    .hi-session-pill {
+      display: inline-block;
+      background: #eef2f7;
+      color: var(--hi-navy);
+      border: 1px solid #d5deea;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .hi-nav-login-btn {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      background: var(--hi-navy);
+      color: #fff !important;
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .hi-nav-login-btn:hover {
+      background: var(--hi-navy-dark, #081529);
+      color: #fff !important;
+    }
+
+    /* Menu Profil (legacy styles kept for safety) */
+    .hi-profile-wrap {
+      position: relative;
+      margin-left: auto;
+    }
+
+    .hi-profile-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #d5deea;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 4px 10px 4px 4px;
+      cursor: pointer;
+      color: var(--hi-navy);
+      font: inherit;
+    }
+
+    .hi-profile-btn:hover,
+    .hi-profile-btn[aria-expanded="true"] {
+      background: #eef2f7;
+      border-color: var(--hi-navy);
+    }
+
+    .hi-profile-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--hi-navy);
+      color: #e5b559;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .hi-profile-btn-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      max-width: 110px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hi-profile-btn-caret {
+      font-size: 10px;
+      color: var(--hi-ink-muted);
+    }
+
+    .hi-profile-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 230px;
+      background: #ffffff;
+      border: 1px solid var(--hi-border);
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(16, 32, 58, 0.12);
+      padding: 8px;
+      z-index: 70;
+      display: none;
+    }
+
+    .hi-profile-menu.is-open {
+      display: block;
+    }
+
+    .hi-profile-menu-head {
+      padding: 8px 10px 10px;
+      border-bottom: 1px solid var(--hi-border);
+      margin-bottom: 6px;
+    }
+
+    .hi-profile-menu-head strong {
+      display: block;
+      font-size: 13px;
+      color: var(--hi-navy);
+    }
+
+    .hi-profile-menu-head span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--hi-ink-muted);
+      margin-top: 3px;
+      word-break: break-all;
+    }
+
+    .hi-profile-menu button {
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      border-radius: 7px;
+      padding: 9px 10px;
+      font-size: 13px;
+      color: var(--hi-ink);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .hi-profile-menu button:hover {
+      background: #fdecea;
+      color: var(--hi-neg);
+    }
+
+    .hi-home-hero {
+      background:
+        linear-gradient(180deg, rgba(10, 24, 46, 0.72) 0%, rgba(8, 19, 36, 0.86) 100%),
+        linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+      color: #ffffff;
+      padding: 64px 16px;
+      text-align: center;
+    }
+
+    .hi-home-hero h1 {
+      margin: 0 0 10px;
+      font-family: var(--hi-font-serif);
+      font-size: 40px;
+      line-height: 1.18;
+    }
+
+    .hi-home-hero h1 span {
+      color: #e5b559;
+    }
+
+    .hi-home-hero p {
+      max-width: 600px;
+      margin: 0 auto 22px;
+      color: #e2e8f0;
+      font-size: 15px;
+    }
+
+    .hi-home-section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 44px 16px;
+    }
+
+    .hi-home-sec-head {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .hi-home-sec-head h2 {
+      margin: 0 0 6px;
+      font-family: var(--hi-font-serif);
+      font-size: 28px;
+      color: var(--hi-navy);
+    }
+
+    .hi-home-sec-head p {
+      margin: 0 auto;
+      max-width: 580px;
+      font-size: 14px;
+      color: var(--hi-ink-muted);
+    }
+
+    .hi-about-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hi-about-visual {
+      background: linear-gradient(135deg, #1e3354, #3b4d6b);
+      border-radius: 12px;
+      min-height: 240px;
+      padding: 20px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      border: 1px solid var(--hi-border);
+    }
+
+    .hi-about-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+      padding: 12px 0;
+      border-top: 1px solid var(--hi-border);
+      border-bottom: 1px solid var(--hi-border);
+    }
+
+    .hi-grid-4-home {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .hi-grid-3-home {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .hi-home-card {
+      background: var(--hi-surface);
+      border: 1px solid var(--hi-border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .hi-room-thumb {
+      height: 130px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #172a49, #334868);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-end;
+      padding: 10px;
+      color: #f3cf8b;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* ==================== HALAMAN TENTANG HOTEL ==================== */
+    .hi-info-hero {
+      background:
+        linear-gradient(180deg, rgba(10, 24, 46, 0.80) 0%, rgba(8, 19, 36, 0.90) 100%),
+        linear-gradient(135deg, #1e3354 0%, #10203a 100%);
+      color: #ffffff;
+      padding: 52px 16px;
+      text-align: center;
+    }
+
+    .hi-info-hero h1 {
+      margin: 0 0 8px;
+      font-family: var(--hi-font-serif);
+      font-size: 36px;
+      line-height: 1.2;
+    }
+
+    .hi-info-hero p {
+      margin: 0 auto;
+      max-width: 580px;
+      font-size: 14.5px;
+      color: #dbe3ef;
+    }
+
+    .hi-profile-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .hi-stat-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .hi-photo-collage {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .hi-photo-main {
+      grid-column: 1 / -1;
+      height: 170px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #273d5c, #4b5f7a);
+      color: #ffffff;
+      padding: 14px;
+      display: flex;
+      align-items: flex-end;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .hi-photo-sub {
+      height: 110px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #182c48, #354a67);
+      color: #f3cf8b;
+      padding: 12px;
+      display: flex;
+      align-items: flex-end;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .hi-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .hi-gallery-item {
+      height: 135px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1b3152, #384e6e);
+      color: #ffffff;
+      padding: 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .hi-loc-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 24px;
+      align-items: center;
+    }
+
+    .hi-map-box {
+      height: 240px;
+      border-radius: 12px;
+      background: #e9e5dc;
+      border: 1px solid var(--hi-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .hi-map-pin {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--hi-navy);
+      color: #e5b559;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .hi-contact-band {
+      background: var(--hi-navy);
+      color: #ffffff;
+      padding: 44px 16px;
+      text-align: center;
+    }
+
+    .hi-contact-cards {
+      max-width: 1200px;
+      margin: 22px auto 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .hi-contact-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    /* ==================== HALAMAN JENIS KAMAR ==================== */
+    .hi-room-hero {
+      background:
+        linear-gradient(180deg, rgba(10, 24, 46, 0.78) 0%, rgba(8, 19, 36, 0.90) 100%),
+        linear-gradient(135deg, #1b304f 0%, #0d1c33 100%);
+      color: #ffffff;
+      padding: 44px 16px 36px;
+    }
+
+    .hi-room-hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hi-back-link {
+      background: transparent;
+      border: 0;
+      color: #cbd5e1;
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+    }
+
+    .hi-back-link:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .hi-room-hero h1 {
+      margin: 0 0 6px;
+      font-family: var(--hi-font-serif);
+      font-size: 38px;
+      line-height: 1.15;
+    }
+
+    .hi-room-hero p {
+      margin: 0;
+      font-size: 14px;
+      color: #dbe3ef;
+    }
+
+    .hi-room-strip {
+      background: var(--hi-navy);
+      color: #ffffff;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px 16px;
+    }
+
+    .hi-room-strip-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      font-size: 12.5px;
+    }
+
+    .hi-room-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .hi-room-tab {
+      background: var(--hi-surface);
+      border: 1px solid var(--hi-border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: inherit;
+      color: var(--hi-ink);
+    }
+
+    .hi-room-tab.is-active {
+      background: var(--hi-navy);
+      border-color: var(--hi-navy);
+      color: #ffffff;
+    }
+
+    .hi-room-tab-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--hi-surface-muted);
+      color: var(--hi-navy);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hi-room-tab.is-active .hi-room-tab-num {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .hi-room-detail-card {
+      background: var(--hi-surface);
+      border: 1px solid var(--hi-border);
+      border-radius: 12px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .hi-room-main-photo {
+      height: 220px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #213758, #445875);
+      color: #ffffff;
+      padding: 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .hi-room-thumbs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .hi-room-thumb-btn {
+      height: 52px;
+      border-radius: 7px;
+      border: 1px solid var(--hi-border);
+      background: linear-gradient(135deg, #1b3152, #384e6e);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .hi-room-thumb-btn.is-selected {
+      border-color: var(--hi-gold);
+      box-shadow: 0 0 0 2px rgba(154, 107, 25, 0.25);
+    }
+
+    .hi-room-specs-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .hi-room-spec-box {
+      background: #faf8f4;
+      border: 1px solid #ece7dc;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+    }
+
+    .hi-room-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .hi-room-chip {
+      background: #faf8f4;
+      border: 1px solid #dfd8ca;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      color: var(--hi-ink);
+      font-weight: 500;
+    }
+
+    .hi-room-subgrid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .hi-room-feature-pill {
+      background: #faf8f4;
+      border: 1px solid #ece7dc;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--hi-ink);
+    }
+
+    .hi-room-sum-card {
+      background: var(--hi-surface);
+      border: 1px solid var(--hi-border);
+      border-radius: 10px;
+      padding: 16px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+      color: var(--hi-ink);
+    }
+
+    .hi-room-sum-card.is-current {
+      border-color: var(--hi-gold-bright);
+    }
+
+    .hi-room-note {
+      background: #eef3f9;
+      border: 1px solid #d5e0ee;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: var(--hi-ink-muted);
+      margin-top: 18px;
+    }
+
+    .hi-room-cta-band {
+      background: var(--hi-navy);
+      color: #ffffff;
+      padding: 42px 16px;
+      text-align: center;
+      margin-top: 24px;
+    }
+
+    /* ==================== HALAMAN ULASAN TAMU ==================== */
+    .hi-rev-hero {
+      background:
+        linear-gradient(180deg, rgba(10, 24, 46, 0.78) 0%, rgba(8, 19, 36, 0.90) 100%),
+        linear-gradient(135deg, #1b304f 0%, #0d1c33 100%);
+      color: #ffffff;
+      padding: 44px 16px 40px;
+    }
+
+    .hi-rev-hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hi-rev-hero h1 {
+      margin: 0 0 6px;
+      font-family: var(--hi-font-serif);
+      font-size: 38px;
+      line-height: 1.15;
+    }
+
+    .hi-rev-hero p {
+      margin: 0;
+      font-size: 14px;
+      color: #dbe3ef;
+    }
+
+    .hi-rev-summary-3 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.15fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .hi-rev-box {
+      background: var(--hi-surface);
+      border: 1px solid var(--hi-border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .hi-rev-score-big {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hi-rev-score-num {
+      font-size: 44px;
+      font-weight: 700;
+      color: var(--hi-navy);
+      line-height: 1.05;
+    }
+
+    .hi-rev-stars-gold {
+      color: #c8963e;
+      font-size: 15px;
+      letter-spacing: 2px;
+      margin: 6px 0 4px;
+    }
+
+    .hi-rev-dist-row {
+      display: grid;
+      grid-template-columns: 36px 1fr 34px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--hi-ink-muted);
+      margin-bottom: 7px;
+    }
+
+    .hi-rev-dist-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #ece7dc;
+      overflow: hidden;
+    }
+
+    .hi-rev-dist-fill {
+      height: 100%;
+      background: #c8963e;
+      border-radius: 999px;
+    }
+
+    .hi-rev-sent-row {
+      display: grid;
+      grid-template-columns: 82px 1fr 40px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+
+    .hi-rev-sent-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #ece7dc;
+      overflow: hidden;
+    }
+
+    .hi-rev-aspect-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .hi-rev-aspect-chip {
+      background: #faf8f4;
+      border: 1px solid #dfd8ca;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      color: var(--hi-ink);
+      font-weight: 500;
+    }
+
+    .hi-rev-toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .hi-rev-search-wrap {
+      flex: 1 1 280px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .hi-rev-search-input {
+      width: 100%;
+      padding: 9px 72px 9px 12px;
+      border: 1px solid var(--hi-input-border);
+      border-radius: 8px;
+      background: var(--hi-surface);
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--hi-ink);
+    }
+
+    .hi-rev-search-btn {
+      position: absolute;
+      right: 4px;
+      background: var(--hi-navy);
+      color: #ffffff;
+      border: 0;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hi-rev-star-btn {
+      background: var(--hi-surface);
+      border: 1px solid var(--hi-border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--hi-ink-muted);
+      cursor: pointer;
+    }
+
+    .hi-rev-star-btn.is-active {
+      background: var(--hi-navy);
+      border-color: var(--hi-navy);
+      color: #ffffff;
+    }
+
+    .hi-rev-filter-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .hi-rev-tab-btn {
+      background: var(--hi-surface);
+      border: 1px solid var(--hi-border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--hi-ink-muted);
+      cursor: pointer;
+    }
+
+    .hi-rev-tab-btn.is-active {
+      background: var(--hi-gold-bright);
+      border-color: var(--hi-gold-bright);
+      color: #ffffff;
+    }
+
+    .hi-rev-count-label {
+      font-size: 12px;
+      color: var(--hi-ink-muted);
+      margin-bottom: 14px;
+    }
+
+    .hi-rev-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .hi-rev-card {
+      background: var(--hi-surface);
+      border: 1px solid var(--hi-border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .hi-rev-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .hi-rev-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: #e6ecf5;
+      color: var(--hi-navy);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hi-badge-pos {
+      background: var(--hi-pos-bg);
+      color: var(--hi-pos);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .hi-badge-neu {
+      background: var(--hi-neu-bg);
+      color: var(--hi-neu);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .hi-badge-neg {
+      background: var(--hi-neg-bg);
+      color: var(--hi-neg);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .hi-rev-quote {
+      margin: 8px 0 12px;
+      font-size: 12.5px;
+      color: var(--hi-ink-muted);
+      line-height: 1.55;
+    }
+
+    .hi-rev-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      border-top: 1px solid #f0ece3;
+      padding-top: 10px;
+    }
+
+    .hi-rev-tag {
+      background: #faf8f4;
+      border: 1px solid #e6e0d4;
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-size: 11px;
+      color: var(--hi-ink-muted);
+    }
+
+    /* ==================== HALAMAN BERIKAN ULASAN ==================== */
+    .hi-form-hero {
+      background:
+        linear-gradient(180deg, rgba(10, 24, 46, 0.78) 0%, rgba(8, 19, 36, 0.90) 100%),
+        linear-gradient(135deg, #1b304f 0%, #0d1c33 100%);
+      color: #ffffff;
+      padding: 44px 16px 40px;
+    }
+
+    .hi-form-hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hi-form-hero h1 {
+      margin: 0 0 6px;
+      font-family: var(--hi-font-serif);
+      font-size: 38px;
+      line-height: 1.15;
+    }
+
+    .hi-form-hero p {
+      margin: 0;
+      font-size: 14px;
+      color: #dbe3ef;
+    }
+
+    .hi-form-stage {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 16px 56px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .hi-review-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--hi-surface);
+      border: 1px solid var(--hi-border);
+      border-radius: 12px;
+      padding: 28px 26px;
+      box-shadow: 0 2px 10px rgba(15, 35, 66, 0.04);
+    }
+
+    .hi-review-hotel-hdr {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #f0ece3;
+      margin-bottom: 20px;
+    }
+
+    .hi-review-hotel-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: var(--hi-navy);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--hi-font-serif);
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .hi-review-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--hi-navy);
+      margin-bottom: 8px;
+    }
+
+    .hi-review-label .req {
+      color: var(--hi-neg);
+    }
+
+    .hi-star-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .hi-star-pick-btn {
+      background: transparent;
+      border: 0;
+      padding: 2px;
+      cursor: pointer;
+      font-size: 28px;
+      line-height: 1;
+      color: #d6d0c4;
+      transition: transform 0.12s ease, color 0.12s ease;
+    }
+
+    .hi-star-pick-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .hi-star-pick-btn.is-lit {
+      color: #f4b41a;
+    }
+
+    .hi-star-hint {
+      font-size: 11.5px;
+      color: var(--hi-ink-muted);
+      margin-bottom: 18px;
+    }
+
+    .hi-review-textarea {
+      width: 100%;
+      min-height: 126px;
+      padding: 12px 14px;
+      border: 1px solid var(--hi-input-border);
+      border-radius: 8px;
+      background: var(--hi-surface);
+      color: var(--hi-ink);
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    .hi-review-textarea::placeholder {
+      color: #9aa3b2;
+    }
+
+    .hi-review-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      margin-bottom: 18px;
+      font-size: 11.5px;
+      color: var(--hi-ink-muted);
+    }
+
+    .hi-submit-review-btn {
+      width: 100%;
+      padding: 11px 16px;
+      background: var(--hi-navy);
+      border: 1px solid var(--hi-navy);
+      border-radius: 8px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hi-submit-review-btn:hover {
+      background: var(--hi-navy-dark);
+    }
+
+    .hi-submit-helper {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--hi-ink-muted);
+      margin-top: 8px;
+    }
+
+    .hi-review-feedback {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      display: none;
+    }
+
+    .hi-review-feedback.is-error {
+      display: block;
+      background: var(--hi-neg-bg);
+      color: var(--hi-neg);
+      border: 1px solid #f5c2be;
+    }
+
+    .hi-review-feedback.is-success {
+      display: block;
+      background: var(--hi-pos-bg);
+      color: var(--hi-pos);
+      border: 1px solid #bbf7d0;
+    }
+
+    .hi-guest-band {
+      background: var(--hi-navy);
+      color: #ffffff;
+      padding: 44px 16px;
+    }
+
+    .hi-guest-band-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hi-star-row {
+      display: grid;
+      grid-template-columns: 54px 1fr 32px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .hi-star-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .hi-star-fill {
+      height: 100%;
+      background: #e5b559;
+    }
+
+    .hi-home-footer {
+      background: var(--hi-navy-dark);
+      color: #cbd5e1;
+      padding: 36px 16px 20px;
+      font-size: 12.5px;
+    }
+
+    .hi-home-footer-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1.2fr;
+      gap: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hi-footer-bottom {
+      max-width: 1200px;
+      margin: 14px auto 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+
+    .hi-btn-gold-sm {
+      background: #b88428;
+      color: #ffffff;
+      border: 0;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .hi-btn-outline-light {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .hi-btn-navy-sm {
+      background: var(--hi-navy);
+      color: #ffffff;
+      border: 0;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1024px) {
+      .hi-login-split {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .hi-login-left {
+        padding: 28px 20px;
+      }
+      .hi-login-hero-copy h1 {
+        font-size: 34px;
+      }
+      .hi-contact-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .hi-room-detail-card,
+      .hi-rev-summary-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hi-about-grid,
+      .hi-profile-split,
+      .hi-loc-grid,
+      .hi-grid-4-home,
+      .hi-grid-3-home,
+      .hi-gallery-grid,
+      .hi-home-footer-grid,
+      .hi-room-tabs,
+      .hi-room-strip-inner,
+      .hi-rev-cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .hi-home-hero h1,
+      .hi-info-hero h1,
+      .hi-room-hero h1,
+      .hi-rev-hero h1,
+      .hi-form-hero h1 {
+        font-size: 30px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hi-login-stats,
+      .hi-contact-cards,
+      .hi-room-subgrid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
-<body class="hi-shell">
-  <!-- Skip link: demonstrasi aksesibilitas keyboard (Tab sekali dari atas). -->
-  <a class="hi-skip-link" href="#main">Lewati ke konten utama</a>
+<body>
+  <!-- ==================== HALAMAN LOGIN ==================== -->
+  <main id="view-login" aria-label="Halaman Masuk Admin" style="display:none;">
+    <div class="hi-login-split">
+      <div class="hi-login-left">
+        <div>
+          <a class="hi-login-brand" href="#beranda" onclick="event.preventDefault(); showPublicSite();">
+            <span class="hi-login-brand-box" aria-hidden="true">H</span>
+            <span>HOTELINS</span>
+          </a>
+        </div>
 
-  <!-- Header + navbar Bootstrap; di 360 px hamburger muncul (collapse). -->
-  <header class="hi-navbar navbar navbar-expand-lg sticky-top" role="banner">
-    <div class="container-xl">
-      <!-- Brand: di preview href="#" agar tidak navigasi keluar file lokal. -->
-      <a class="navbar-brand hi-brand" href="#">HOTELINS</a>
-      <button
-        class="navbar-toggler"
-        type="button"
-        data-bs-toggle="collapse"
-        data-bs-target="#hiPrimaryNav"
-        aria-controls="hiPrimaryNav"
-        aria-expanded="false"
-        aria-label="Buka menu navigasi"
-      >
-        <span class="navbar-toggler-icon"></span>
-      </button>
+        <div class="hi-login-hero-copy">
+          <h1>Selamat Datang<br>di HOTELINS</h1>
+        </div>
 
-      <div class="collapse navbar-collapse" id="hiPrimaryNav">
-        <!-- Lima menu publik (halaman 1–5). aria-current menandai halaman aktif. -->
-        <nav class="navbar-nav me-auto" aria-label="Navigasi publik">
-          <a class="nav-link active" href="#" aria-current="page">Beranda</a>
-          <a class="nav-link" href="#">Tentang</a>
-          <a class="nav-link" href="#">Jenis Kamar</a>
-          <a class="nav-link" href="#">Ulasan</a>
-          <a class="nav-link" href="#">Berikan Ulasan</a>
-        </nav>
-        <!-- Mode tamu: hanya "Masuk admin" (tanpa cabang staff). -->
-        <div class="navbar-nav ms-lg-auto">
-          <a class="nav-link" href="#">Masuk admin</a>
+        <div class="hi-login-stats">
+          <div class="hi-login-stat-card">
+            <div class="hi-login-stat-num">1.200</div>
+            <div class="hi-login-stat-lbl">Total Ulasan</div>
+          </div>
+          <div class="hi-login-stat-card">
+            <div class="hi-login-stat-num">4.3</div>
+            <div class="hi-login-stat-lbl">Rating Rata-rata</div>
+          </div>
+          <div class="hi-login-stat-card">
+            <div class="hi-login-stat-num">62%</div>
+            <div class="hi-login-stat-lbl">Sentimen Positif</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hi-login-right">
+        <div class="hi-login-form-box">
+          <h2 class="hi-login-title">Masuk Admin</h2>
+          <p class="hi-login-sub">Login khusus administrator HOTELINS</p>
+
+          <form id="temp-login-form" action="#" method="post" onsubmit="handleTempLogin(event)">
+            <div class="hi-field">
+              <label for="login_email">Alamat Email</label>
+              <input
+                id="login_email"
+                class="hi-control"
+                type="text"
+                value=""
+                placeholder="admin@hotelins.com"
+                autocomplete="username"
+              >
+            </div>
+
+            <div class="hi-field">
+              <label for="login_password">Kata Sandi</label>
+              <div class="hi-pw-wrap">
+                <input
+                  id="login_password"
+                  class="hi-control"
+                  type="password"
+                  value=""
+                  placeholder="••••••••"
+                  autocomplete="current-password"
+                >
+                <button
+                  type="button"
+                  class="hi-pw-toggle"
+                  id="toggle-pw-btn"
+                  aria-label="Tampilkan atau sembunyikan kata sandi"
+                  onclick="togglePasswordVisibility()"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="hi-login-meta-row">
+              <label style="display:inline-flex; align-items:center; gap:6px; color:var(--hi-ink-muted); cursor:pointer;">
+                <input type="checkbox" id="login_remember">
+                <span>Ingat saya</span>
+              </label>
+              <a
+                class="hi-login-link"
+                href="#lupa-sandi"
+                onclick="event.preventDefault(); showLoginError('Silakan isi email dan kata sandi lalu klik Masuk.');"
+              >
+                Lupa kata sandi?
+              </a>
+            </div>
+
+            <button type="submit" class="hi-btn-navy">Masuk</button>
+
+            <div id="login-status" class="hi-status-box" role="status" aria-live="polite"></div>
+
+            <div class="hi-login-footer-note">
+              Bukan admin?
+              <a
+                class="hi-login-link"
+                href="#beranda"
+                onclick="event.preventDefault(); showPublicSite();"
+              >
+                Kembali ke situs publik
+              </a>
+            </div>
+          </form>
         </div>
       </div>
     </div>
-  </header>
-
-  <!-- Konten utama: contoh state UI + form berlabel untuk demo presentasi. -->
-  <main id="main" class="hi-main" tabindex="-1">
-    <section aria-labelledby="f3-scaffold-heading">
-      <h1 id="f3-scaffold-heading" class="h3 mb-3">Fondasi UI HOTELINS</h1>
-      <p class="text-secondary mb-4">
-      </p>
-
-      <!-- Angka contoh berlabel DEMO (DoD F3). -->
-      <div class="hi-demo-banner mb-4 rounded" role="note">
-        DEMO — rating rata-rata 4,2 · cakupan analisis 86,0% · bukan data produksi
-      </div>
-
-      <!-- Tiga kolom: loading / empty / error — pola state wajib 14 halaman. -->
-      <div class="row g-3 mb-4">
-        <div class="col-12 col-md-4">
-          <div class="hi-loading" role="status" aria-live="polite">Memuat ringkasan…</div>
-        </div>
-        <div class="col-12 col-md-4">
-          <div class="hi-empty" role="status">Belum ada data. Filter tidak menghasilkan ulasan.</div>
-        </div>
-        <div class="col-12 col-md-4">
-          <div class="hi-error" role="alert">Gagal memuat analitik. Coba lagi nanti.</div>
-        </div>
-      </div>
-
-      <!-- Badge polaritas + status job untuk ditunjukkan saat presentasi. -->
-      <p class="mb-2">
-        <span class="hi-status hi-status--positif">POSITIF</span>
-        <span class="hi-status hi-status--negatif">NEGATIF</span>
-        <span class="hi-status hi-status--netral">NETRAL</span>
-        <span class="hi-status hi-status--tidak-disebut">TIDAK DISEBUT</span>
-        <span class="hi-status hi-status--pending">pending</span>
-        <span class="hi-status hi-status--failed">failed</span>
-      </p>
-
-      <!-- Form demo: label for= terhubung id= (bukti aksesibilitas F3).
-           method=get agar submit lokal tidak error CSRF. -->
-      <form class="mt-4" action="#" method="get">
-        <div class="mb-3">
-          <label class="form-label" for="id_guest_name">Nama tamu (opsional)</label>
-          <input class="form-control" type="text" id="id_guest_name" name="guest_name" maxlength="100" autocomplete="name">
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="id_rating">Rating</label>
-          <select class="form-select" id="id_rating" name="rating" required>
-            <option value="">Pilih 1–5</option>
-            <option value="5">5</option>
-            <option value="4">4</option>
-            <option value="3">3</option>
-            <option value="2">2</option>
-            <option value="1">1</option>
-          </select>
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="id_text">Ulasan</label>
-          <textarea class="form-control" id="id_text" name="text" rows="4" minlength="10" maxlength="5000" required></textarea>
-          <div class="form-text">Minimal 10 dan maksimal 5.000 karakter setelah trim.</div>
-        </div>
-        <button type="submit" class="btn hi-btn-primary btn-primary">Kirim ulasan</button>
-      </form>
-    </section>
   </main>
 
-  <footer class="hi-footer" role="contentinfo">
-    <div class="container-xl d-flex flex-column flex-md-row justify-content-between gap-2">
-      <span>HOTELINS — manajemen ulasan dan analitik aspek</span>
-      <span>Zona waktu tampilan: Asia/Makassar</span>
-    </div>
-  </footer>
+  <!-- ==================== SHELL HALAMAN UTAMA ==================== -->
+  <div id="view-authenticated" class="hi-app-shell">
+    <nav class="hi-home-nav" aria-label="Navigasi utama HOTELINS">
+      <div class="hi-home-nav-inner">
+        <a href="#beranda" onclick="event.preventDefault(); showAppPage('beranda');" style="display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:#0f2342; font-weight:700; font-family:Georgia,serif;">
+          <span style="width:28px; height:28px; border-radius:6px; background:#0f2342; color:#e5b559; display:inline-flex; align-items:center; justify-content:center; font-size:12px;">H</span>
+          <span>HOTELINS</span>
+        </a>
 
-  <!-- Bundle Bootstrap lokal: mengaktifkan collapse navbar di preview. -->
-  <script src="../vendor/bootstrap/5.3.3/bootstrap.bundle.min.js"></script>
+        <div class="hi-home-links" id="main-nav-links">
+          <a href="#beranda" id="nav-beranda" class="is-active" onclick="event.preventDefault(); showAppPage('beranda');">Beranda</a>
+          <a href="#tentang-hotel" id="nav-tentang" onclick="event.preventDefault(); showAppPage('tentang');">Tentang Hotel</a>
+          <a href="#jenis-kamar" id="nav-kamar" onclick="event.preventDefault(); showAppPage('kamar');">Jenis Kamar</a>
+          <a href="#ulasan" id="nav-ulasan" onclick="event.preventDefault(); showAppPage('ulasan');">Ulasan</a>
+          <a href="#berikan-ulasan" id="nav-berikan-ulasan" onclick="event.preventDefault(); showAppPage('berikan-ulasan');">Berikan Ulasan</a>
+        </div>
+
+        <button type="button" id="nav-login-btn" class="hi-nav-login-btn" onclick="showAdminLogin();">
+          Login
+        </button>
+      </div>
+    </nav>
+
+
+
+    
+
+    <!-- BERANDA -->
+    <div id="page-beranda">
+      <section id="sec-beranda" class="hi-home-hero">
+        <h1>Selamat Datang<br><span>di HOTELINS</span></h1>
+        <p>Pengalaman menginap berkelas dengan analisis ulasan tamu berbasis aspek untuk pelayanan yang terus berkembang.</p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="hi-btn-gold-sm" onclick="showAppPage('berikan-ulasan')">Berikan Ulasan</button>
+          <button type="button" class="hi-btn-outline-light" onclick="showAppPage('ulasan')">Lihat Ulasan</button>
+        </div>
+      </section>
+
+      <section class="hi-home-section">
+        <div class="hi-about-grid">
+          <div class="hi-about-visual">
+            <div style="font-family:Georgia,serif; font-size:20px; font-weight:700;">Lobi &amp; Area Tamu HOTELINS</div>
+            <div style="font-size:12.5px; color:#e2e8f0;">Suasana hangat dengan sentuhan klasik modern.</div>
+          </div>
+
+          <div>
+            <h2 style="margin:0 0 10px; font-family:Georgia,serif; font-size:28px; color:#0f2342;">Lebih dari Sekadar<br>Tempat Menginap</h2>
+            <p style="margin:0 0 10px; font-size:14px; color:#4b586c;">
+              HOTELINS menghadirkan kenyamanan kamar, keramahtamahan staf, serta pengelolaan masukan tamu yang terstruktur berdasarkan aspek layanan.
+            </p>
+            <p style="margin:0; font-size:14px; color:#4b586c;">
+              Setiap ulasan tamu dianalisis per aspek untuk membantu peningkatan kualitas fasilitas dan pengalaman menginap secara berkelanjutan.
+            </p>
+
+            <div class="hi-about-metrics">
+              <div><div style="font-weight:700; font-size:18px; color:#0f2342;">4.3</div><div style="font-size:12px; color:#4b586c;">Rating Tamu</div></div>
+              <div><div style="font-weight:700; font-size:18px; color:#0f2342;">1.200+</div><div style="font-size:12px; color:#4b586c;">Ulasan Tamu</div></div>
+              <div><div style="font-weight:700; font-size:18px; color:#0f2342;">62%</div><div style="font-size:12px; color:#4b586c;">Sentimen Positif</div></div>
+            </div>
+
+            <button type="button" class="hi-btn-navy-sm" onclick="showAppPage('tentang')">Pelajari Tentang Kami</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="hi-home-section" style="padding-top:12px;">
+        <div class="hi-home-sec-head">
+          <h2>Fasilitas Lengkap untuk Kenyamanan Anda</h2>
+          <p>Nikmati beragam fasilitas yang dirancang untuk mendukung kebutuhan istirahat maupun perjalanan bisnis Anda.</p>
+        </div>
+
+        <div class="hi-grid-4-home">
+          <div class="hi-home-card"><strong style="color:#0f2342; font-size:14px;">Wi-Fi Kecepatan Tinggi</strong><p style="margin:6px 0 0; font-size:12.5px; color:#4b586c;">Koneksi stabil di kamar dan area umum.</p></div>
+          <div class="hi-home-card"><strong style="color:#0f2342; font-size:14px;">Kolam Renang</strong><p style="margin:6px 0 0; font-size:12.5px; color:#4b586c;">Area bersantai dengan suasana tenang.</p></div>
+          <div class="hi-home-card"><strong style="color:#0f2342; font-size:14px;">Restoran</strong><p style="margin:6px 0 0; font-size:12.5px; color:#4b586c;">Pilihan menu sarapan dan hidangan harian.</p></div>
+          <div class="hi-home-card"><strong style="color:#0f2342; font-size:14px;">Resepsionis 24 Jam</strong><p style="margin:6px 0 0; font-size:12.5px; color:#4b586c;">Layanan check-in dan bantuan tamu kapan saja.</p></div>
+          <div class="hi-home-card"><strong style="color:#0f2342; font-size:14px;">AC &amp; Kamar Nyaman</strong><p style="margin:6px 0 0; font-size:12.5px; color:#4b586c;">Pengatur suhu ruangan dan tata ruang rapi.</p></div>
+          <div class="hi-home-card"><strong style="color:#0f2342; font-size:14px;">Pusat Kebugaran</strong><p style="margin:6px 0 0; font-size:12.5px; color:#4b586c;">Fasilitas olahraga ringan untuk tamu.</p></div>
+          <div class="hi-home-card"><strong style="color:#0f2342; font-size:14px;">Ruang Pertemuan</strong><p style="margin:6px 0 0; font-size:12.5px; color:#4b586c;">Ruang diskusi dan rapat yang tertata.</p></div>
+          <div class="hi-home-card"><strong style="color:#0f2342; font-size:14px;">Spa &amp; Relaksasi</strong><p style="margin:6px 0 0; font-size:12.5px; color:#4b586c;">Layanan relaksasi setelah beraktivitas.</p></div>
+        </div>
+      </section>
+
+      <section id="sec-jenis-kamar" class="hi-home-section" style="padding-top:12px;">
+        <div class="hi-home-sec-head">
+          <h2>Pilihan Kamar Kami</h2>
+          <p>Tipe kamar dengan tata ruang nyaman untuk berbagai kebutuhan menginap.</p>
+        </div>
+
+        <div class="hi-grid-3-home">
+          <div class="hi-home-card">
+            <div class="hi-room-thumb">STANDARD ROOM</div>
+            <strong style="color:#0f2342;">Standard Room</strong>
+            <p style="margin:6px 0 10px; font-size:12.5px; color:#4b586c;">Kamar praktis dan bersih untuk perjalanan singkat atau solo.</p>
+            <div style="font-size:12px; color:#4b586c; border-top:1px solid #eee9df; padding-top:8px;">2 Tamu · 24 m² · Wi-Fi</div>
+          </div>
+
+          <div class="hi-home-card">
+            <div class="hi-room-thumb">DELUXE ROOM</div>
+            <strong style="color:#0f2342;">Deluxe Room</strong>
+            <p style="margin:6px 0 10px; font-size:12.5px; color:#4b586c;">Ruang lebih luas dengan area duduk santai dan pencahayaan hangat.</p>
+            <div style="font-size:12px; color:#4b586c; border-top:1px solid #eee9df; padding-top:8px;">2–3 Tamu · 32 m² · Balkon</div>
+          </div>
+
+          <div class="hi-home-card">
+            <div class="hi-room-thumb">SUITE ROOM</div>
+            <strong style="color:#0f2342;">Suite Room</strong>
+            <p style="margin:6px 0 10px; font-size:12.5px; color:#4b586c;">Kamar premium dengan ruang tamu terpisah dan kenyamanan ekstra.</p>
+            <div style="font-size:12px; color:#4b586c; border-top:1px solid #eee9df; padding-top:8px;">4 Tamu · 48 m² · Ruang Tamu</div>
+          </div>
+        </div>
+
+        <div style="text-align:center; margin-top:20px;">
+          <button type="button" class="hi-btn-navy-sm" onclick="showAppPage('kamar')">Lihat Detail Semua Kamar</button>
+        </div>
+      </section>
+
+      <section id="sec-ulasan" class="hi-guest-band">
+        <div class="hi-guest-band-inner">
+          <div style="text-align:center; margin-bottom:22px;">
+            <h2 style="margin:0 0 4px; font-family:Georgia,serif; font-size:28px;">Apa Kata Tamu Kami</h2>
+            <p style="margin:0; font-size:13px; color:#cbd5e1;">Ringkasan rating dan sentimen ulasan tamu.</p>
+          </div>
+
+          <div class="hi-about-grid" style="margin-bottom:20px;">
+            <div>
+              <div style="font-size:38px; font-weight:700; color:#e5b559; line-height:1.1;">4.3 <span style="font-size:14px; color:#cbd5e1; font-weight:400;">dari 5.0</span></div>
+              <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:14px;">
+                <div style="background:rgba(255,255,255,0.08); border-radius:8px; padding:10px; font-size:12px;"><strong>Kebersihan</strong><br><span style="color:#86efac;">Positif</span></div>
+                <div style="background:rgba(255,255,255,0.08); border-radius:8px; padding:10px; font-size:12px;"><strong>Pelayanan</strong><br><span style="color:#fde68a;">Positif</span></div>
+                <div style="background:rgba(255,255,255,0.08); border-radius:8px; padding:10px; font-size:12px;"><strong>Fasilitas</strong><br><span style="color:#fca5a5;">Perhatian</span></div>
+              </div>
+              <div style="margin-top:14px;">
+                <button type="button" class="hi-btn-gold-sm" onclick="showAppPage('ulasan')">Buka Halaman Ulasan Tamu</button>
+              </div>
+            </div>
+
+            <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); border-radius:10px; padding:14px;">
+              <div class="hi-star-row"><span>5 bintang</span><div class="hi-star-track"><div class="hi-star-fill" style="width:76%;"></div></div><span>680</span></div>
+              <div class="hi-star-row"><span>4 bintang</span><div class="hi-star-track"><div class="hi-star-fill" style="width:45%;"></div></div><span>310</span></div>
+              <div class="hi-star-row"><span>3 bintang</span><div class="hi-star-track"><div class="hi-star-fill" style="width:22%;"></div></div><span>120</span></div>
+              <div class="hi-star-row"><span>2 bintang</span><div class="hi-star-track"><div class="hi-star-fill" style="width:12%;"></div></div><span>55</span></div>
+              <div class="hi-star-row" style="margin-bottom:0;"><span>1 bintang</span><div class="hi-star-track"><div class="hi-star-fill" style="width:8%;"></div></div><span>35</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-berikan-ulasan" class="hi-home-section">
+        <div class="hi-home-sec-head">
+          <h2>Cerita dari Tamu Kami</h2>
+          <p>Cuplikan pengalaman menginap tamu di HOTELINS.</p>
+        </div>
+
+        <div class="hi-grid-3-home">
+          <div class="hi-home-card">
+            <div style="margin-bottom:8px;"><strong style="font-size:13.5px; color:#0f2342;">Anisa Rahayu</strong></div>
+            <p style="margin:0; font-size:12.5px; color:#4b586c;">“Kamar sangat bersih dan rapi, staf ramah sejak awal tiba.”</p>
+          </div>
+
+          <div class="hi-home-card">
+            <div style="margin-bottom:8px;"><strong style="font-size:13.5px; color:#0f2342;">Budi Santoso</strong></div>
+            <p style="margin:0; font-size:12.5px; color:#4b586c;">“Lokasi mudah dijangkau dan suasana kamar tenang untuk beristirahat.”</p>
+          </div>
+
+          <div class="hi-home-card">
+            <div style="margin-bottom:8px;"><strong style="font-size:13.5px; color:#0f2342;">Dicky Prasetyo</strong></div>
+            <p style="margin:0; font-size:12.5px; color:#4b586c;">“Sarapan bervariasi dan proses check-out berjalan lancar.”</p>
+          </div>
+        </div>
+
+        <div style="text-align:center; margin-top:20px;">
+          <button type="button" class="hi-btn-gold-sm" onclick="showAppPage('berikan-ulasan')">Bagikan Pengalaman Anda</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- TENTANG HOTEL -->
+    <div id="page-tentang" style="display:none;" aria-label="Halaman Informasi Hotel">
+      <section class="hi-info-hero">
+        <h1>Informasi Hotel</h1>
+        <p>Mengenal lebih dekat HOTELINS, fasilitas, galeri, serta lokasi kami.</p>
+      </section>
+
+      <section class="hi-home-section">
+        <div class="hi-profile-split">
+          <div>
+            <h2 style="margin:0 0 10px; font-family:Georgia,serif; font-size:28px; color:#0f2342;">HOTELINS — Destinasi Menginap<br>Premium di Bali</h2>
+            <p style="margin:0 0 10px; font-size:13.5px; color:#4b586c;">
+              HOTELINS memadukan ketenangan desain interior modern dengan keramahan layanan khas Indonesia untuk menciptakan pengalaman menginap yang berkesan.
+            </p>
+            <p style="margin:0; font-size:13.5px; color:#4b586c;">
+              Setiap masukan tamu kami kelola dengan pendekatan berbasis aspek agar standar kebersihan, pelayanan, dan fasilitas terus terjaga.
+            </p>
+
+            <div class="hi-stat-2x2">
+              <div class="hi-home-card" style="padding:12px 14px;"><div style="font-size:18px; font-weight:700; color:#0f2342;">2018</div><div style="font-size:12px; color:#4b586c;">Beroperasi</div></div>
+              <div class="hi-home-card" style="padding:12px 14px;"><div style="font-size:18px; font-weight:700; color:#0f2342;">120 Kamar</div><div style="font-size:12px; color:#4b586c;">Tersedia</div></div>
+              <div class="hi-home-card" style="padding:12px 14px;"><div style="font-size:18px; font-weight:700; color:#0f2342;">4.3 / 5</div><div style="font-size:12px; color:#4b586c;">Rating Rata-rata</div></div>
+              <div class="hi-home-card" style="padding:12px 14px;"><div style="font-size:18px; font-weight:700; color:#0f2342;">1.200+</div><div style="font-size:12px; color:#4b586c;">Ulasan Tamu</div></div>
+            </div>
+          </div>
+
+          <div class="hi-photo-collage">
+            <div class="hi-photo-main"><span>Lobby &amp; Area Tamu HOTELINS</span></div>
+            <div class="hi-photo-sub"><span>Kamar Nyaman</span></div>
+            <div class="hi-photo-sub"><span>Suasana Santai</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="hi-home-section" style="padding-top:10px;">
+        <div class="hi-home-sec-head">
+          <h2>Galeri Hotel</h2>
+        </div>
+
+        <div class="hi-gallery-grid">
+          <div class="hi-gallery-item"><span>Lobi Utama</span></div>
+          <div class="hi-gallery-item"><span>Kamar Tamu</span></div>
+          <div class="hi-gallery-item"><span>Kolam Renang</span></div>
+          <div class="hi-gallery-item"><span>Restoran</span></div>
+          <div class="hi-gallery-item"><span>Kamar Deluxe</span></div>
+          <div class="hi-gallery-item"><span>Area Bersantai</span></div>
+        </div>
+      </section>
+
+      <section class="hi-home-section" style="padding-top:10px;">
+        <div class="hi-home-sec-head">
+          <h2>Fasilitas Lengkap untuk Kenyamanan Anda</h2>
+          <p>Beragam fasilitas pendukung kenyamanan selama menginap di HOTELINS.</p>
+        </div>
+
+        <div class="hi-grid-4-home">
+          <div class="hi-home-card"><strong style="color:#0f2342; font-size:13.5px;">Wi-Fi Kecepatan Tinggi</strong><p style="margin:6px 0 0; font-size:12px; color:#4b586c;">Akses internet cepat di seluruh area.</p></div>
+          <div class="hi-home-card"><strong style="color:#0f2342; font-size:13.5px;">Kolam Renang</strong><p style="margin:6px 0 0; font-size:12px; color:#4b586c;">Kolam renang bersih dan nyaman.</p></div>
+          <div class="hi-home-card"><strong style="color:#0f2342; font-size:13.5px;">Restoran</strong><p style="margin:6px 0 0; font-size:12px; color:#4b586c;">Sarapan dan menu pilihan harian.</p></div>
+          <div class="hi-home-card"><strong style="color:#0f2342; font-size:13.5px;">Resepsionis 24 Jam</strong><p style="margin:6px 0 0; font-size:12px; color:#4b586c;">Layanan bantuan tamu sepanjang hari.</p></div>
+          <div class="hi-home-card"><strong style="color:#0f2342; font-size:13.5px;">AC &amp; Kamar</strong><p style="margin:6px 0 0; font-size:12px; color:#4b586c;">Kamar sejuk dengan pencahayaan hangat.</p></div>
+          <div class="hi-home-card"><strong style="color:#0f2342; font-size:13.5px;">Pusat Kebugaran</strong><p style="margin:6px 0 0; font-size:12px; color:#4b586c;">Area latihan kebugaran tamu.</p></div>
+          <div class="hi-home-card"><strong style="color:#0f2342; font-size:13.5px;">Ruang Pertemuan</strong><p style="margin:6px 0 0; font-size:12px; color:#4b586c;">Ruang rapat untuk kebutuhan bisnis.</p></div>
+          <div class="hi-home-card"><strong style="color:#0f2342; font-size:13.5px;">Spa</strong><p style="margin:6px 0 0; font-size:12px; color:#4b586c;">Perawatan relaksasi untuk tamu.</p></div>
+        </div>
+      </section>
+
+      <section class="hi-home-section" style="padding-top:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+          <div>
+            <h2 style="margin:0; font-family:Georgia,serif; font-size:26px; color:#0f2342;">Pilihan Kamar HOTELINS</h2>
+          </div>
+          <button type="button" class="hi-btn-navy-sm" onclick="showAppPage('kamar')">Lihat Semua Kamar</button>
+        </div>
+
+        <div class="hi-grid-3-home">
+          <div class="hi-home-card">
+            <div class="hi-room-thumb">STANDARD ROOM</div>
+            <strong style="color:#0f2342;">Standard Room</strong>
+            <p style="margin:6px 0 10px; font-size:12.5px; color:#4b586c;">Kamar nyaman dengan fasilitas dasar lengkap.</p>
+            <div style="font-size:12px; color:#4b586c; border-top:1px solid #eee9df; padding-top:8px;">2 Tamu · 24 m² · Wi-Fi</div>
+          </div>
+          <div class="hi-home-card">
+            <div class="hi-room-thumb">DELUXE ROOM</div>
+            <strong style="color:#0f2342;">Deluxe Room</strong>
+            <p style="margin:6px 0 10px; font-size:12.5px; color:#4b586c;">Ruang lebih lega untuk istirahat optimal.</p>
+            <div style="font-size:12px; color:#4b586c; border-top:1px solid #eee9df; padding-top:8px;">2–3 Tamu · 32 m² · Balkon</div>
+          </div>
+          <div class="hi-home-card">
+            <div class="hi-room-thumb">SUITE ROOM</div>
+            <strong style="color:#0f2342;">Suite Room</strong>
+            <p style="margin:6px 0 10px; font-size:12.5px; color:#4b586c;">Kamar luas dengan area tamu terpisah.</p>
+            <div style="font-size:12px; color:#4b586c; border-top:1px solid #eee9df; padding-top:8px;">4 Tamu · 48 m² · Ruang Tamu</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="hi-home-section" style="padding-top:10px;">
+        <div class="hi-loc-grid">
+          <div>
+            <h2 style="margin:0 0 8px; font-family:Georgia,serif; font-size:26px; color:#0f2342;">Lokasi Strategis di Pusat Kota</h2>
+            <p style="margin:0 0 14px; font-size:13.5px; color:#4b586c;">
+              Terletak di kawasan yang mudah diakses dari pusat kuliner, perbelanjaan, dan jalur utama kota.
+            </p>
+            <div style="display:grid; gap:8px; font-size:13px; color:#10203a;">
+              <div>• Dekat area pusat kota dan kuliner</div>
+              <div>• Akses mudah menuju pusat perbelanjaan</div>
+              <div>• Lingkungan tenang untuk beristirahat</div>
+              <div>• Jarak tempuh nyaman dari jalur utama</div>
+            </div>
+          </div>
+
+          <div class="hi-map-box">
+            <div class="hi-map-pin" aria-hidden="true">H</div>
+            <strong style="color:#0f2342; font-size:14px;">HOTELINS</strong>
+            <span style="font-size:12.5px; color:#4b586c; margin-top:2px;">Kawasan Strategis · Bali</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="hi-contact-band">
+        <h2 style="margin:0 0 6px; font-family:Georgia,serif; font-size:28px;">Kontak HOTELINS</h2>
+        <p style="margin:0 auto; max-width:540px; font-size:13.5px; color:#cbd5e1;">Informasi kontak dan layanan bantuan tamu.</p>
+
+        <div class="hi-contact-cards">
+          <div class="hi-contact-card"><div style="font-weight:700; color:#e5b559; font-size:13px;">Telepon</div><div style="font-size:13px; margin-top:4px;">+62 21 5555 8888</div></div>
+          <div class="hi-contact-card"><div style="font-weight:700; color:#e5b559; font-size:13px;">Email</div><div style="font-size:13px; margin-top:4px;">info@hotelins.co.id</div></div>
+          <div class="hi-contact-card"><div style="font-weight:700; color:#e5b559; font-size:13px;">Jam Operasional</div><div style="font-size:13px; margin-top:4px;">24 Jam Setiap Hari</div></div>
+          <div class="hi-contact-card"><div style="font-weight:700; color:#e5b559; font-size:13px;">Lokasi</div><div style="font-size:13px; margin-top:4px;">Jl. Sudirman No. 88, Jakarta Pusat</div></div>
+        </div>
+
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:22px;">
+          <button type="button" class="hi-btn-gold-sm" onclick="showAppPage('berikan-ulasan')">Berikan Ulasan</button>
+          <button type="button" class="hi-btn-outline-light" onclick="showAppPage('beranda')">Kembali ke Beranda</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- JENIS KAMAR -->
+    <div id="page-kamar" style="display:none;" aria-label="Halaman Jenis Kamar">
+      <section class="hi-room-hero">
+        <div class="hi-room-hero-inner">
+          <button type="button" class="hi-back-link" onclick="showAppPage('beranda')">← Beranda</button>
+          <h1>Jenis Kamar</h1>
+          <p>Temukan kamar yang sempurna untuk pengalaman menginap Anda.</p>
+        </div>
+      </section>
+
+      <div class="hi-room-strip">
+        <div class="hi-room-strip-inner">
+          <div><strong style="display:block;">3 Tipe Kamar</strong><span style="color:#cbd5e1; font-size:11.5px;">Standard, Deluxe &amp; Suite</span></div>
+          <div><strong style="display:block;">2–4 Tamu</strong><span style="color:#cbd5e1; font-size:11.5px;">Kapasitas per kamar</span></div>
+          <div><strong style="display:block;">Garden, Ocean &amp; Sunset View</strong><span style="color:#cbd5e1; font-size:11.5px;">Pemandangan pilihan</span></div>
+        </div>
+      </div>
+
+      <section class="hi-home-section">
+        <div class="hi-room-tabs" role="tablist" aria-label="Pilih tipe kamar">
+          <button type="button" class="hi-room-tab is-active" id="room-tab-standard" onclick="selectRoomType('standard')">
+            <span style="display:flex; align-items:center; gap:10px;">
+              <span class="hi-room-tab-num">1</span>
+              <span><strong style="display:block; font-size:13.5px;">Standard Room</strong><span style="font-size:11px; opacity:0.8;">24 m² · 2 Tamu</span></span>
+            </span>
+            <span>›</span>
+          </button>
+
+          <button type="button" class="hi-room-tab" id="room-tab-deluxe" onclick="selectRoomType('deluxe')">
+            <span style="display:flex; align-items:center; gap:10px;">
+              <span class="hi-room-tab-num">2</span>
+              <span><strong style="display:block; font-size:13.5px;">Deluxe Room</strong><span style="font-size:11px; opacity:0.8;">32 m² · 3 Tamu</span></span>
+            </span>
+            <span>›</span>
+          </button>
+
+          <button type="button" class="hi-room-tab" id="room-tab-suite" onclick="selectRoomType('suite')">
+            <span style="display:flex; align-items:center; gap:10px;">
+              <span class="hi-room-tab-num">3</span>
+              <span><strong style="display:block; font-size:13.5px;">Suite Room</strong><span style="font-size:11px; opacity:0.8;">48 m² · 4 Tamu</span></span>
+            </span>
+            <span>›</span>
+          </button>
+        </div>
+
+        <div class="hi-room-detail-card">
+          <div>
+            <div class="hi-room-main-photo" id="room-main-photo">
+              <span id="room-photo-caption">Kamar Tidur</span>
+            </div>
+
+            <div class="hi-room-thumbs">
+              <button type="button" class="hi-room-thumb-btn is-selected" onclick="selectRoomPhoto(this, 'Kamar Tidur')">Kamar Tidur</button>
+              <button type="button" class="hi-room-thumb-btn" onclick="selectRoomPhoto(this, 'Area Santai')">Area Santai</button>
+              <button type="button" class="hi-room-thumb-btn" onclick="selectRoomPhoto(this, 'Kamar Mandi')">Kamar Mandi</button>
+              <button type="button" class="hi-room-thumb-btn" onclick="selectRoomPhoto(this, 'Pemandangan')">Pemandangan</button>
+            </div>
+
+            <div class="hi-room-specs-3">
+              <div class="hi-room-spec-box"><strong id="room-cap-val" style="display:block; color:#0f2342;">2 Tamu</strong><span style="color:#4b586c; font-size:11px;">Kapasitas</span></div>
+              <div class="hi-room-spec-box"><strong id="room-area-val" style="display:block; color:#0f2342;">24 m²</strong><span style="color:#4b586c; font-size:11px;">Luas Kamar</span></div>
+              <div class="hi-room-spec-box"><strong id="room-floor-val" style="display:block; color:#0f2342;">Lantai 1–2</strong><span style="color:#4b586c; font-size:11px;">Lantai</span></div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <span style="font-size:12px; color:#4b586c;" id="room-view-label">Garden View / Pool View</span>
+            </div>
+
+            <h2 id="room-detail-title" style="margin:0; font-family:Georgia,serif; font-size:26px; color:#0f2342;">Standard Room</h2>
+            <div id="room-detail-sub" style="font-size:12.5px; color:#9a6b19; font-weight:600; margin-bottom:10px;">Nyaman &amp; Fungsional</div>
+
+            <p id="room-detail-desc" style="margin:0; font-size:13px; color:#4b586c;">
+              Kamar Standard kami hadir dengan desain modern minimalis yang mengutamakan kenyamanan dan fungsi. Dilengkapi furnitur berkualitas tinggi, pencahayaan hangat, dan fasilitas lengkap untuk perjalanan bisnis maupun liburan singkat.
+            </p>
+
+            <div class="hi-room-chips">
+              <span class="hi-room-chip">✓ Check-in Fleksibel</span>
+              <span class="hi-room-chip">✓ Daily Housekeeping</span>
+              <span class="hi-room-chip">✓ Air Mineral Gratis</span>
+            </div>
+
+            <div class="hi-room-subgrid-2" style="margin-bottom:14px;">
+              <div class="hi-room-feature-pill"><strong style="display:block; font-size:10.5px; color:#4b586c;">TIPE RANJANG</strong><span id="room-bed-val" style="font-weight:600;">King Bed / Twin Bed</span></div>
+              <div class="hi-room-feature-pill"><strong style="display:block; font-size:10.5px; color:#4b586c;">PEMANDANGAN</strong><span id="room-view-box" style="font-weight:600;">Garden View / Pool View</span></div>
+            </div>
+
+            <div style="font-size:10.5px; font-weight:700; letter-spacing:0.04em; color:#4b586c; text-transform:uppercase;">Tempat Tidur &amp; Ruangan</div>
+            <div class="hi-room-subgrid-2" style="margin-bottom:12px;">
+              <div class="hi-room-feature-pill" id="room-feat-1">King Bed / Twin Bed</div>
+              <div class="hi-room-feature-pill" id="room-feat-2">Sofa &amp; Meja Kerja</div>
+              <div class="hi-room-feature-pill" id="room-feat-3">Lemari Pakaian Luas</div>
+              <div class="hi-room-feature-pill" id="room-feat-4">Jendela Lebar dengan Tirai Blackout</div>
+            </div>
+
+            <div style="font-size:10.5px; font-weight:700; letter-spacing:0.04em; color:#4b586c; text-transform:uppercase;">Kamar Mandi</div>
+            <div class="hi-room-subgrid-2">
+              <div class="hi-room-feature-pill" id="room-bath-1">Shower &amp; Bathub</div>
+              <div class="hi-room-feature-pill" id="room-bath-2">Perlengkapan Mandi Premium</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hi-grid-3-home" style="margin-top:20px;">
+          <button type="button" class="hi-room-sum-card is-current" id="sum-card-standard" onclick="selectRoomType('standard')">
+            <strong style="color:#0f2342;">Standard Room</strong>
+            <div style="font-size:12px; color:#9a6b19; margin:2px 0 8px;">Nyaman &amp; Fungsional</div>
+            <div style="font-size:11.5px; color:#4b586c;">24 m² · 2 Tamu · Lantai 1–2</div>
+          </button>
+
+          <button type="button" class="hi-room-sum-card" id="sum-card-deluxe" onclick="selectRoomType('deluxe')">
+            <strong style="color:#0f2342;">Deluxe Room</strong>
+            <div style="font-size:12px; color:#9a6b19; margin:2px 0 8px;">Lebih Luas &amp; Berkelas</div>
+            <div style="font-size:11.5px; color:#4b586c;">32 m² · 3 Tamu · Lantai 3–5</div>
+          </button>
+
+          <button type="button" class="hi-room-sum-card" id="sum-card-suite" onclick="selectRoomType('suite')">
+            <strong style="color:#0f2342;">Suite Room</strong>
+            <div style="font-size:12px; color:#9a6b19; margin:2px 0 8px;">Kemewahan Terpisah</div>
+            <div style="font-size:11.5px; color:#4b586c;">48 m² · 4 Tamu · Lantai 6–8</div>
+          </button>
+        </div>
+
+        <div class="hi-room-note">
+          ℹ Informasi kamar ditampilkan untuk keperluan katalog HOTELINS. Untuk keterangan lebih lanjut, hubungi resepsionis kami di <strong>+62 21 5555 8888</strong> atau email ke <strong>info@hotelins.co.id</strong>.
+        </div>
+      </section>
+
+      <section class="hi-room-cta-band">
+        <h2 style="margin:0 0 6px; font-family:Georgia,serif; font-size:28px;">Sudah Pernah Menginap?</h2>
+        <p style="margin:0 auto 18px; max-width:520px; font-size:13.5px; color:#cbd5e1;">
+          Bagikan pengalaman menginap Anda dan bantu tamu lain memilih kamar terbaik.
+        </p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="hi-btn-gold-sm" onclick="showAppPage('ulasan')">Lihat Ulasan Tamu</button>
+          <button type="button" class="hi-btn-outline-light" onclick="showAppPage('berikan-ulasan')">Berikan Ulasan</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ULASAN TAMU -->
+    <div id="page-ulasan" style="display:none;" aria-label="Halaman Ulasan Tamu">
+      <section class="hi-rev-hero">
+        <div class="hi-rev-hero-inner">
+          <button type="button" class="hi-back-link" onclick="showAppPage('beranda')">← Beranda</button>
+          <h1>Ulasan Tamu</h1>
+          <p>Pengalaman nyata dari tamu yang telah menginap di HOTELINS.</p>
+        </div>
+      </section>
+
+      <section class="hi-home-section">
+        <div class="hi-rev-summary-3">
+          <div class="hi-rev-box hi-rev-score-big">
+            <div class="hi-rev-score-num">4.3</div>
+            <div class="hi-rev-stars-gold" aria-hidden="true">★★★★☆</div>
+            <div style="font-size:12px; color:var(--hi-ink-muted);">dari 5 bintang</div>
+            <div style="font-size:11.5px; color:var(--hi-ink-muted); margin-top:2px;">1.200 ulasan</div>
+          </div>
+
+          <div class="hi-rev-box">
+            <div style="margin-bottom:10px;">
+              <strong style="font-size:13.5px; color:var(--hi-navy);">Distribusi Rating</strong>
+            </div>
+            <div class="hi-rev-dist-row"><span>5 ★</span><div class="hi-rev-dist-track"><div class="hi-rev-dist-fill" style="width:78%;"></div></div><span>680</span></div>
+            <div class="hi-rev-dist-row"><span>4 ★</span><div class="hi-rev-dist-track"><div class="hi-rev-dist-fill" style="width:45%;"></div></div><span>310</span></div>
+            <div class="hi-rev-dist-row"><span>3 ★</span><div class="hi-rev-dist-track"><div class="hi-rev-dist-fill" style="width:22%;"></div></div><span>120</span></div>
+            <div class="hi-rev-dist-row"><span>2 ★</span><div class="hi-rev-dist-track"><div class="hi-rev-dist-fill" style="width:12%;"></div></div><span>55</span></div>
+            <div class="hi-rev-dist-row" style="margin-bottom:0;"><span>1 ★</span><div class="hi-rev-dist-track"><div class="hi-rev-dist-fill" style="width:8%;"></div></div><span>35</span></div>
+          </div>
+
+          <div class="hi-rev-box">
+            <div style="margin-bottom:10px;">
+              <strong style="font-size:13.5px; color:var(--hi-navy);">Ringkasan Ulasan</strong>
+            </div>
+
+            <div class="hi-rev-sent-row">
+              <span style="color:var(--hi-pos); font-weight:600;">Ulasan Positif</span>
+              <div class="hi-rev-sent-track"><div style="width:62%; height:100%; background:#16a34a;"></div></div>
+              <strong style="color:var(--hi-pos); text-align:right;">62%</strong>
+            </div>
+
+            <div class="hi-rev-sent-row">
+              <span style="color:var(--hi-neu); font-weight:600;">Ulasan Netral</span>
+              <div class="hi-rev-sent-track"><div style="width:7%; height:100%; background:#ca8a04;"></div></div>
+              <strong style="color:var(--hi-neu); text-align:right;">7%</strong>
+            </div>
+
+            <div class="hi-rev-sent-row">
+              <span style="color:var(--hi-neg); font-weight:600;">Ulasan Negatif</span>
+              <div class="hi-rev-sent-track"><div style="width:31%; height:100%; background:#dc2626;"></div></div>
+              <strong style="color:var(--hi-neg); text-align:right;">31%</strong>
+            </div>
+
+            <div style="border-top:1px solid #f0ece3; padding-top:10px; margin-top:8px;">
+              <span style="font-size:10px; font-weight:700; letter-spacing:0.04em; color:var(--hi-ink-muted); text-transform:uppercase;">ASPEK YANG SERING DIBAHAS</span>
+              <div class="hi-rev-aspect-chips">
+                <span class="hi-rev-aspect-chip">Kamar &amp; Fasilitas</span>
+                <span class="hi-rev-aspect-chip">Pelayanan</span>
+                <span class="hi-rev-aspect-chip">Kebersihan</span>
+                <span class="hi-rev-aspect-chip">Lokasi</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hi-rev-toolbar">
+          <div class="hi-rev-search-wrap">
+            <input
+              type="text"
+              id="rev-search-input"
+              class="hi-rev-search-input"
+              placeholder="Cari ulasan atau nama tamu..."
+              oninput="renderReviewsList()"
+            >
+            <button type="button" class="hi-rev-search-btn" onclick="renderReviewsList()">Cari</button>
+          </div>
+
+          <div style="display:flex; gap:4px; flex-wrap:wrap;" role="group" aria-label="Filter bintang">
+            <button type="button" class="hi-rev-star-btn is-active" data-star="all" onclick="setReviewStarFilter('all', this)">Semua</button>
+            <button type="button" class="hi-rev-star-btn" data-star="5" onclick="setReviewStarFilter(5, this)">5 ★</button>
+            <button type="button" class="hi-rev-star-btn" data-star="4" onclick="setReviewStarFilter(4, this)">4 ★</button>
+            <button type="button" class="hi-rev-star-btn" data-star="3" onclick="setReviewStarFilter(3, this)">3 ★</button>
+            <button type="button" class="hi-rev-star-btn" data-star="2" onclick="setReviewStarFilter(2, this)">2 ★</button>
+            <button type="button" class="hi-rev-star-btn" data-star="1" onclick="setReviewStarFilter(1, this)">1 ★</button>
+          </div>
+        </div>
+
+        <div class="hi-rev-filter-tabs" role="tablist" aria-label="Filter aspek ulasan">
+          <button type="button" class="hi-rev-tab-btn is-active" onclick="setReviewAspectFilter('all', this)">Semua Aspek</button>
+          <button type="button" class="hi-rev-tab-btn" onclick="setReviewAspectFilter('Kamar & Fasilitas', this)">Kamar &amp; Fasilitas</button>
+          <button type="button" class="hi-rev-tab-btn" onclick="setReviewAspectFilter('Pelayanan', this)">Pelayanan</button>
+          <button type="button" class="hi-rev-tab-btn" onclick="setReviewAspectFilter('Kebersihan', this)">Kebersihan</button>
+          <button type="button" class="hi-rev-tab-btn" onclick="setReviewAspectFilter('Lokasi', this)">Lokasi</button>
+        </div>
+
+        <div class="hi-rev-count-label" id="rev-count-label">Menampilkan 12 ulasan</div>
+
+        <div class="hi-rev-cards-grid" id="rev-cards-grid"></div>
+      </section>
+
+      <section class="hi-room-cta-band">
+        <h2 style="margin:0 0 6px; font-family:Georgia,serif; font-size:28px;">Sudah Menginap di HOTELINS?</h2>
+        <p style="margin:0 auto 18px; max-width:520px; font-size:13.5px; color:#cbd5e1;">
+          Bagikan pengalaman menginap Anda dan bantu tamu lain membuat keputusan yang tepat.
+        </p>
+        <button type="button" class="hi-btn-gold-sm" onclick="showAppPage('berikan-ulasan')">Berikan Ulasan Anda</button>
+      </section>
+    </div>
+
+    <!-- BERIKAN ULASAN -->
+    <div id="page-berikan-ulasan" style="display:none;" aria-label="Halaman Berikan Ulasan">
+      <section class="hi-form-hero">
+        <div class="hi-form-hero-inner">
+          <button type="button" class="hi-back-link" onclick="showAppPage('ulasan')">← Ulasan Tamu</button>
+          <h1>Bagikan Pengalaman Anda</h1>
+          <p>Bagaimana pengalaman Anda selama menginap di HOTELINS?</p>
+        </div>
+      </section>
+
+      <section class="hi-form-stage">
+        <div class="hi-review-card">
+          <div class="hi-review-hotel-hdr">
+            <div class="hi-review-hotel-icon" aria-hidden="true">H</div>
+            <div>
+              <div style="font-weight:700; font-size:14px; color:var(--hi-navy); line-height:1.25;">HOTELINS</div>
+              <div style="font-size:12px; color:var(--hi-ink-muted);">Jl. Sudirman No. 88, Jakarta Pusat.</div>
+            </div>
+          </div>
+
+          <form id="guest-review-form" onsubmit="handleGuestReviewSubmit(event)" novalidate>
+            <span class="hi-review-label">Rating Anda <span class="req">*</span></span>
+
+            <div class="hi-star-picker" role="radiogroup" aria-label="Pilih rating 1 sampai 5 bintang" onmouseleave="resetStarHover()">
+              <button type="button" class="hi-star-pick-btn" data-value="1" aria-label="1 Bintang" onmouseenter="previewStarRating(1)" onclick="setGuestRating(1)">★</button>
+              <button type="button" class="hi-star-pick-btn" data-value="2" aria-label="2 Bintang" onmouseenter="previewStarRating(2)" onclick="setGuestRating(2)">★</button>
+              <button type="button" class="hi-star-pick-btn" data-value="3" aria-label="3 Bintang" onmouseenter="previewStarRating(3)" onclick="setGuestRating(3)">★</button>
+              <button type="button" class="hi-star-pick-btn" data-value="4" aria-label="4 Bintang" onmouseenter="previewStarRating(4)" onclick="setGuestRating(4)">★</button>
+              <button type="button" class="hi-star-pick-btn" data-value="5" aria-label="5 Bintang" onmouseenter="previewStarRating(5)" onclick="setGuestRating(5)">★</button>
+            </div>
+
+            <div class="hi-star-hint" id="star-rating-hint">Klik bintang untuk memberikan penilaian</div>
+
+            <label for="review_story" class="hi-review-label">Ceritakan Pengalaman Anda <span class="req">*</span></label>
+            <textarea
+              id="review_story"
+              class="hi-review-textarea"
+              maxlength="500"
+              placeholder="Pelayanan sangat memuaskan, lokasi strategis dan mudah dijangkau. Restoran hotelnya juga enak. Hanya saja AC di kamar sedikit berisik."
+              oninput="updateReviewCharCount()"
+            ></textarea>
+
+            <div class="hi-review-meta">
+              <span>Minimal 10 karakter</span>
+              <span id="review_char_count">0/500 karakter</span>
+            </div>
+
+            <button type="submit" class="hi-submit-review-btn">Kirim Ulasan</button>
+            <div class="hi-submit-helper" id="review_submit_helper">Pilih rating terlebih dahulu</div>
+
+            <div id="review_feedback" class="hi-review-feedback" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- FOOTER UTAMA -->
+    <footer class="hi-home-footer">
+      <div class="hi-home-footer-grid">
+        <div>
+          <div style="display:inline-flex; align-items:center; gap:8px; margin-bottom:8px;">
+            <span style="width:26px; height:26px; border-radius:6px; background:#b88428; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; font-weight:700; font-size:12px;">H</span>
+            <div>
+              <strong style="color:#ffffff; font-family:Georgia,serif; font-size:15px; display:block; line-height:1.1;">HOTELINS</strong>
+              <span style="font-size:10.5px; color:#cbd5e1;">Premium Hotel</span>
+            </div>
+          </div>
+          <p style="margin:6px 0 10px; font-size:12px; color:#cbd5e1; line-height:1.55;">
+            Pengalaman Menginap yang Nyaman dan Berkesan. Kami menyediakan pelayanan terbaik untuk memastikan setiap tamu merasa seperti di rumah sendiri.
+          </p>
+          <div style="font-size:11.5px; color:#e5b559;">★★★★☆ <span style="color:#cbd5e1;">4.3/5 · 248 Ulasan</span></div>
+        </div>
+
+        <div>
+          <strong style="color:#ffffff; display:block; margin-bottom:10px; font-size:11.5px; letter-spacing:0.05em; text-transform:uppercase;">NAVIGASI</strong>
+          <div style="display:grid; gap:6px; font-size:12px;">
+            <a href="#beranda" onclick="event.preventDefault(); showAppPage('beranda');" style="color:#cbd5e1; text-decoration:none;">Beranda</a>
+            <a href="#tentang-hotel" onclick="event.preventDefault(); showAppPage('tentang');" style="color:#cbd5e1; text-decoration:none;">Tentang Hotel</a>
+            <a href="#jenis-kamar" onclick="event.preventDefault(); showAppPage('kamar');" style="color:#cbd5e1; text-decoration:none;">Kamar</a>
+            <a href="#ulasan" onclick="event.preventDefault(); showAppPage('ulasan');" style="color:#cbd5e1; text-decoration:none;">Ulasan Tamu</a>
+            <a href="#berikan-ulasan" onclick="event.preventDefault(); showAppPage('berikan-ulasan');" style="color:#cbd5e1; text-decoration:none;">Berikan Ulasan</a>
+          </div>
+        </div>
+
+        <div>
+          <strong style="color:#ffffff; display:block; margin-bottom:10px; font-size:11.5px; letter-spacing:0.05em; text-transform:uppercase;">KONTAK</strong>
+          <div style="display:grid; gap:6px; font-size:12px; color:#cbd5e1;">
+            <span>Jl. Sudirman No. 88, Jakarta Pusat, DKI Jakarta 10220</span>
+            <span>+62 21 5555 8888</span>
+            <span>info@hotelins.co.id</span>
+            <span>Resepsionis 24 Jam</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hi-footer-bottom">
+        <span>© 2026 HOTELINS. Semua hak dilindungi.</span>
+        <span>Hotel Management &amp; Guest Review Analytics System</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    var selectedGuestRating = 0;
+    var ratingLabels = {
+      1: '1 Bintang — Kurang memuaskan',
+      2: '2 Bintang — Cukup',
+      3: '3 Bintang — Baik',
+      4: '4 Bintang — Sangat baik',
+      5: '5 Bintang — Luar biasa'
+    };
+
+    function paintStarButtons(activeCount) {
+      var btns = document.querySelectorAll('#guest-review-form .hi-star-pick-btn');
+      btns.forEach(function (btn) {
+        var val = Number(btn.getAttribute('data-value'));
+        btn.classList.toggle('is-lit', val <= activeCount);
+      });
+    }
+
+    function previewStarRating(val) {
+      paintStarButtons(val);
+      var hint = document.getElementById('star-rating-hint');
+      if (hint) {
+        hint.textContent = ratingLabels[val] || 'Klik bintang untuk memberikan penilaian';
+      }
+    }
+
+    function resetStarHover() {
+      paintStarButtons(selectedGuestRating);
+      var hint = document.getElementById('star-rating-hint');
+      var helper = document.getElementById('review_submit_helper');
+      if (hint) {
+        hint.textContent = selectedGuestRating > 0
+          ? ratingLabels[selectedGuestRating]
+          : 'Klik bintang untuk memberikan penilaian';
+      }
+      if (helper) {
+        helper.textContent = selectedGuestRating > 0
+          ? 'Rating terpilih: ' + selectedGuestRating + ' dari 5 bintang'
+          : 'Pilih rating terlebih dahulu';
+      }
+    }
+
+    function setGuestRating(val) {
+      selectedGuestRating = val;
+      resetStarHover();
+    }
+
+    function updateReviewCharCount() {
+      var ta = document.getElementById('review_story');
+      var counter = document.getElementById('review_char_count');
+      if (!ta || !counter) return;
+      counter.textContent = ta.value.length + '/500 karakter';
+    }
+
+    function detectReviewAspects(text) {
+      var lower = text.toLowerCase();
+      var found = [];
+      if (lower.indexOf('kamar') !== -1 || lower.indexOf('fasilitas') !== -1 || lower.indexOf('ac') !== -1 || lower.indexOf('kolam') !== -1 || lower.indexOf('restoran') !== -1) {
+        found.push('Kamar & Fasilitas');
+      }
+      if (lower.indexOf('staf') !== -1 || lower.indexOf('pelayanan') !== -1 || lower.indexOf('resepsionis') !== -1 || lower.indexOf('ramah') !== -1 || lower.indexOf('layanan') !== -1) {
+        found.push('Pelayanan');
+      }
+      if (lower.indexOf('bersih') !== -1 || lower.indexOf('kebersihan') !== -1 || lower.indexOf('wangi') !== -1 || lower.indexOf('noda') !== -1) {
+        found.push('Kebersihan');
+      }
+      if (lower.indexOf('lokasi') !== -1 || lower.indexOf('strategis') !== -1 || lower.indexOf('dekat') !== -1 || lower.indexOf('akses') !== -1) {
+        found.push('Lokasi');
+      }
+      if (found.length === 0) {
+        found.push('Kamar & Fasilitas');
+      }
+      return found;
+    }
+
+    function handleGuestReviewSubmit(event) {
+      event.preventDefault();
+      var ta = document.getElementById('review_story');
+      var fb = document.getElementById('review_feedback');
+      var storyText = ta ? ta.value.trim() : '';
+
+      if (!fb) return;
+
+      if (selectedGuestRating < 1) {
+        fb.className = 'hi-review-feedback is-error';
+        fb.textContent = 'Pilih rating bintang (1–5) terlebih dahulu sebelum mengirim ulasan.';
+        return;
+      }
+
+      if (storyText.length < 10) {
+        fb.className = 'hi-review-feedback is-error';
+        fb.textContent = 'Ceritakan pengalaman Anda minimal 10 karakter (saat ini ' + storyText.length + ' karakter).';
+        return;
+      }
+
+      var sentiment = 'Positif';
+      if (selectedGuestRating <= 2) sentiment = 'Negatif';
+      else if (selectedGuestRating === 3) sentiment = 'Netral';
+
+      var sessionEmail = '';
+      try {
+        var raw = sessionStorage.getItem('hotelins_temp_auth');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.email) sessionEmail = parsed.email;
+        }
+      } catch (e) {}
+
+      var guestName = sessionEmail ? sessionEmail.split('@')[0] : 'Tamu HOTELINS';
+      var initials = guestName.slice(0, 2).toUpperCase();
+
+      reviewsData.unshift({
+        initials: initials,
+        name: guestName,
+        date: 'Baru saja',
+        stars: selectedGuestRating,
+        sentiment: sentiment,
+        quote: '“' + storyText + '”',
+        aspects: detectReviewAspects(storyText)
+      });
+
+      fb.className = 'hi-review-feedback is-success';
+      fb.innerHTML =
+        'Ulasan Anda (' + selectedGuestRating + ' ★ · Sentimen ' + sentiment + ') berhasil dikirim. ' +
+        '<a href="#ulasan" onclick="event.preventDefault(); showAppPage(\'ulasan\');" style="color:#14532d; font-weight:700; text-decoration:underline;">Lihat di Ulasan Tamu →</a>';
+
+      selectedGuestRating = 0;
+      if (ta) ta.value = '';
+      updateReviewCharCount();
+      resetStarHover();
+      renderReviewsList();
+    }
+
+    var reviewsData = [
+      {
+        initials: 'AR',
+        name: 'Anisa Rahayu',
+        date: '14 Okt 2026',
+        stars: 5,
+        sentiment: 'Positif',
+        quote: '“Hotel yang luar biasa! Kamar sangat bersih dan nyaman, staf sangat ramah dan profesional. Kawasan taman sangat indah, pasti akan kembali lagi.”',
+        aspects: ['Kamar & Fasilitas', 'Pelayanan']
+      },
+      {
+        initials: 'BS',
+        name: 'Budi Santoso',
+        date: '11 Okt 2026',
+        stars: 4,
+        sentiment: 'Positif',
+        quote: '“Pelayanan sangat memuaskan, lokasi strategis dan mudah dijangkau. Restoran makanannya juga enak. Hanya saja AC di kamar sedikit berisik.”',
+        aspects: ['Pelayanan', 'Lokasi']
+      },
+      {
+        initials: 'CD',
+        name: 'Citra Dewi',
+        date: '09 Okt 2026',
+        stars: 5,
+        sentiment: 'Positif',
+        quote: '“Pengalaman menginap yang tidak terlupakan! Fasilitas kolam renang dan spa sangat memukau. Sarapan buffetnya sangat lengkap dan lezat. Highly recommended!”',
+        aspects: ['Kamar & Fasilitas', 'Kebersihan']
+      },
+      {
+        initials: 'DP',
+        name: 'Dicky Prasetyo',
+        date: '05 Okt 2026',
+        stars: 3,
+        sentiment: 'Netral',
+        quote: '“Kamar cukup nyaman, tapi waktu check-in agak lama. Lokasi sangat strategis, mudah diakses ke mana-mana. Fasilitas cukup lengkap untuk keperluan bisnis.”',
+        aspects: ['Pelayanan', 'Lokasi']
+      },
+      {
+        initials: 'ED',
+        name: 'Eka Darma',
+        date: '02 Okt 2026',
+        stars: 5,
+        sentiment: 'Positif',
+        quote: '“Sangat puas dengan pelayanan di HOTELINS! Staf sangat sigap dan helpful. Kamar bersih dan wangi. Pemandangan dari lantai 10 luar biasa indah!”',
+        aspects: ['Kebersihan', 'Kamar & Fasilitas']
+      },
+      {
+        initials: 'FH',
+        name: 'Fikri Hidayat',
+        date: '29 Sep 2026',
+        stars: 2,
+        sentiment: 'Negatif',
+        quote: '“Kamar kurang bersih, ditemui beberapa noda di karpet. Pelayanan slow response saat saya minta rental tambahan. Hanya saja area lobi cukup luas.”',
+        aspects: ['Kebersihan', 'Pelayanan']
+      },
+      {
+        initials: 'GH',
+        name: 'Gita Hartati',
+        date: '25 Sep 2026',
+        stars: 4,
+        sentiment: 'Positif',
+        quote: '“Secara keseluruhan memuaskan. Breakfast buffetnya enak dan variatif. Kolam renang bersih, hanya parkiran agak jauh dari lobi utama.”',
+        aspects: ['Kamar & Fasilitas', 'Kebersihan']
+      },
+      {
+        initials: 'HK',
+        name: 'Hendra Kurniawan',
+        date: '21 Sep 2026',
+        stars: 2,
+        sentiment: 'Negatif',
+        quote: '“Sangat kecewa, kamar yang diberikan tidak sesuai pesanan. AC rusak dan butuh waktu lama untuk diperbaiki. Staf pelayanan tidak peduli dengan keluhan tamu.”',
+        aspects: ['Kamar & Fasilitas', 'Pelayanan']
+      },
+      {
+        initials: 'IP',
+        name: 'Indah Permata',
+        date: '18 Sep 2026',
+        stars: 5,
+        sentiment: 'Positif',
+        quote: '“Tempat yang sempurna untuk bulan madu! Suasana kamar menarik dan romantis. Layanan kamar sangat memuaskan. Spa treatment-nya juga luar biasa!”',
+        aspects: ['Kamar & Fasilitas', 'Pelayanan']
+      },
+      {
+        initials: 'JW',
+        name: 'Joko Widodo',
+        date: '15 Sep 2026',
+        stars: 5,
+        sentiment: 'Positif',
+        quote: '“Hotel dengan fasilitas lengkap. Gym-nya bagus dan bersih. Lokasinya dekat pusat perbelanjaan. Pelayanan front desk ramah dan informatif!”',
+        aspects: ['Kamar & Fasilitas', 'Lokasi']
+      },
+      {
+        initials: 'KS',
+        name: 'Kartika Sari',
+        date: '12 Sep 2026',
+        stars: 3,
+        sentiment: 'Netral',
+        quote: '“Biasa saja sih, tidak ada yang istimewa. Kamar bersih, tapi agak sempit untuk standard room. Restoran pilihan menunya terbatas.”',
+        aspects: ['Kamar & Fasilitas', 'Kebersihan']
+      },
+      {
+        initials: 'LM',
+        name: 'Lina Marlina',
+        date: '08 Sep 2026',
+        stars: 4,
+        sentiment: 'Positif',
+        quote: '“Selalu jadi pilihan saya setiap ke Jakarta. Pelayanan konsisten dan ramah ke tamu. Sarapan enak, kamar nyaman, lokasi sempurna. Top! HOTELINS is the best!”',
+        aspects: ['Pelayanan', 'Lokasi']
+      }
+    ];
+
+    var activeReviewStar = 'all';
+    var activeReviewAspect = 'all';
+
+    function formatStarString(count) {
+      var s = '';
+      for (var i = 0; i < 5; i++) {
+        s += (i < count) ? '★' : '☆';
+      }
+      return s;
+    }
+
+    function getSentimentBadgeClass(sentiment) {
+      if (sentiment === 'Positif') return 'hi-badge-pos';
+      if (sentiment === 'Netral') return 'hi-badge-neu';
+      return 'hi-badge-neg';
+    }
+
+    function setReviewStarFilter(starVal, btnEl) {
+      activeReviewStar = starVal;
+      var btns = document.querySelectorAll('.hi-rev-star-btn');
+      btns.forEach(function (b) { b.classList.remove('is-active'); });
+      if (btnEl) btnEl.classList.add('is-active');
+      renderReviewsList();
+    }
+
+    function setReviewAspectFilter(aspectVal, btnEl) {
+      activeReviewAspect = aspectVal;
+      var tabs = document.querySelectorAll('.hi-rev-tab-btn');
+      tabs.forEach(function (t) { t.classList.remove('is-active'); });
+      if (btnEl) btnEl.classList.add('is-active');
+      renderReviewsList();
+    }
+
+    function renderReviewsList() {
+      var grid = document.getElementById('rev-cards-grid');
+      var countLabel = document.getElementById('rev-count-label');
+      var searchInput = document.getElementById('rev-search-input');
+      if (!grid) return;
+
+      var query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      var filtered = reviewsData.filter(function (item) {
+        var matchStar = (activeReviewStar === 'all') || (item.stars === Number(activeReviewStar));
+        var matchAspect = (activeReviewAspect === 'all') || (item.aspects.indexOf(activeReviewAspect) !== -1);
+        var matchQuery = !query ||
+          item.name.toLowerCase().indexOf(query) !== -1 ||
+          item.quote.toLowerCase().indexOf(query) !== -1;
+        return matchStar && matchAspect && matchQuery;
+      });
+
+      if (countLabel) {
+        countLabel.textContent = 'Menampilkan ' + filtered.length + ' ulasan';
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="hi-rev-card" style="grid-column:1 / -1; text-align:center; color:var(--hi-ink-muted);">Tidak ada ulasan yang cocok dengan filter saat ini.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(function (item) {
+        var tagsHtml = item.aspects.map(function (asp) {
+          return '<span class="hi-rev-tag">' + asp + '</span>';
+        }).join('');
+
+        return (
+          '<article class="hi-rev-card">' +
+            '<div class="hi-rev-card-top">' +
+              '<div style="display:flex; align-items:center; gap:10px;">' +
+                '<span class="hi-rev-avatar" aria-hidden="true">' + item.initials + '</span>' +
+                '<div>' +
+                  '<strong style="display:block; font-size:13px; color:var(--hi-navy);">' + item.name + '</strong>' +
+                  '<span style="font-size:11px; color:var(--hi-ink-muted);">' + item.date + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<span class="' + getSentimentBadgeClass(item.sentiment) + '">' + item.sentiment + '</span>' +
+            '</div>' +
+            '<div class="hi-rev-stars-gold" style="font-size:12px; letter-spacing:1px; margin:8px 0 2px;">' + formatStarString(item.stars) + '</div>' +
+            '<p class="hi-rev-quote">' + item.quote + '</p>' +
+            '<div class="hi-rev-tags">' + tagsHtml + '</div>' +
+          '</article>'
+        );
+      }).join('');
+    }
+
+    var roomCatalog = {
+      standard: {
+        viewLabel: 'Garden View / Pool View',
+        title: 'Standard Room',
+        sub: 'Nyaman & Fungsional',
+        desc: 'Kamar Standard kami hadir dengan desain modern minimalis yang mengutamakan kenyamanan dan fungsi. Dilengkapi furnitur berkualitas tinggi, pencahayaan hangat, dan fasilitas lengkap untuk perjalanan bisnis maupun liburan singkat.',
+        cap: '2 Tamu',
+        area: '24 m²',
+        floor: 'Lantai 1–2',
+        bed: 'King Bed / Twin Bed',
+        viewBox: 'Garden View / Pool View',
+        f1: 'King Bed / Twin Bed',
+        f2: 'Sofa & Meja Kerja',
+        f3: 'Lemari Pakaian Luas',
+        f4: 'Jendela Lebar dengan Tirai Blackout',
+        b1: 'Shower & Bathub',
+        b2: 'Perlengkapan Mandi Premium'
+      },
+      deluxe: {
+        viewLabel: 'Pool View / Sunset View',
+        title: 'Deluxe Room',
+        sub: 'Lebih Luas & Berkelas',
+        desc: 'Kamar Deluxe menawarkan ruang yang lebih lega dengan balkon pribadi, pencahayaan hangat, serta area duduk santai untuk pengalaman menginap yang lebih rileks.',
+        cap: '3 Tamu',
+        area: '32 m²',
+        floor: 'Lantai 3–5',
+        bed: 'King Bed',
+        viewBox: 'Pool View / Sunset View',
+        f1: 'King Bed Nyaman',
+        f2: 'Balkon Pribadi & Kursi Santai',
+        f3: 'Lemari Pakaian & Brankas',
+        f4: 'Meja Kerja & Lampu Baca',
+        b1: 'Rain Shower Terpisah',
+        b2: 'Perlengkapan Mandi & Hairdryer'
+      },
+      suite: {
+        viewLabel: 'Ocean View / Sunset View',
+        title: 'Suite Room',
+        sub: 'Kemewahan Terpisah',
+        desc: 'Suite Room menghadirkan ruang tamu terpisah, ranjang utama berukuran besar, serta panorama pilihan yang dirancang untuk keluarga atau tamu yang menginginkan privasi ekstra.',
+        cap: '4 Tamu',
+        area: '48 m²',
+        floor: 'Lantai 6–8',
+        bed: 'Super King Bed',
+        viewBox: 'Ocean View / Sunset View',
+        f1: 'Super King Bed & Ruang Tamu',
+        f2: 'Area Makan & Sofa Luas',
+        f3: 'Walk-in Wardrobe',
+        f4: 'Pemandangan Luas & Tirai Blackout',
+        b1: 'Bathub & Rain Shower',
+        b2: 'Amenities Eksklusif Tamu'
+      }
+    };
+
+    function selectRoomType(typeKey) {
+      var data = roomCatalog[typeKey];
+      if (!data) return;
+
+      ['standard', 'deluxe', 'suite'].forEach(function (k) {
+        var tab = document.getElementById('room-tab-' + k);
+        var card = document.getElementById('sum-card-' + k);
+        if (tab) tab.classList.toggle('is-active', k === typeKey);
+        if (card) card.classList.toggle('is-current', k === typeKey);
+      });
+
+      document.getElementById('room-view-label').textContent = data.viewLabel;
+      document.getElementById('room-detail-title').textContent = data.title;
+      document.getElementById('room-detail-sub').textContent = data.sub;
+      document.getElementById('room-detail-desc').textContent = data.desc;
+      document.getElementById('room-cap-val').textContent = data.cap;
+      document.getElementById('room-area-val').textContent = data.area;
+      document.getElementById('room-floor-val').textContent = data.floor;
+      document.getElementById('room-bed-val').textContent = data.bed;
+      document.getElementById('room-view-box').textContent = data.viewBox;
+      document.getElementById('room-feat-1').textContent = data.f1;
+      document.getElementById('room-feat-2').textContent = data.f2;
+      document.getElementById('room-feat-3').textContent = data.f3;
+      document.getElementById('room-feat-4').textContent = data.f4;
+      document.getElementById('room-bath-1').textContent = data.b1;
+      document.getElementById('room-bath-2').textContent = data.b2;
+    }
+
+    function selectRoomPhoto(btnEl, captionText) {
+      var thumbs = document.querySelectorAll('.hi-room-thumb-btn');
+      thumbs.forEach(function (b) { b.classList.remove('is-selected'); });
+      if (btnEl) btnEl.classList.add('is-selected');
+      var cap = document.getElementById('room-photo-caption');
+      if (cap) cap.textContent = captionText;
+    }
+
+    function togglePasswordVisibility() {
+      var input = document.getElementById('login_password');
+      if (!input) return;
+      input.type = (input.type === 'password') ? 'text' : 'password';
+    }
+
+    function showLoginError(message) {
+      var box = document.getElementById('login-status');
+      if (!box) return;
+      box.textContent = message;
+      box.className = 'hi-status-box hi-status-err';
+    }
+
+    function showAppPage(pageName, anchorSelector) {
+      var pageBeranda = document.getElementById('page-beranda');
+      var pageTentang = document.getElementById('page-tentang');
+      var pageKamar = document.getElementById('page-kamar');
+      var pageUlasan = document.getElementById('page-ulasan');
+      var pageBerikan = document.getElementById('page-berikan-ulasan');
+
+      var navBeranda = document.getElementById('nav-beranda');
+      var navTentang = document.getElementById('nav-tentang');
+      var navKamar = document.getElementById('nav-kamar');
+      var navUlasan = document.getElementById('nav-ulasan');
+      var navBerikan = document.getElementById('nav-berikan-ulasan');
+
+      if (pageBeranda) pageBeranda.style.display = (pageName === 'beranda') ? 'block' : 'none';
+      if (pageTentang) pageTentang.style.display = (pageName === 'tentang') ? 'block' : 'none';
+      if (pageKamar) pageKamar.style.display = (pageName === 'kamar') ? 'block' : 'none';
+      if (pageUlasan) pageUlasan.style.display = (pageName === 'ulasan') ? 'block' : 'none';
+      if (pageBerikan) pageBerikan.style.display = (pageName === 'berikan-ulasan') ? 'block' : 'none';
+
+      if (navBeranda) navBeranda.classList.toggle('is-active', pageName === 'beranda');
+      if (navTentang) navTentang.classList.toggle('is-active', pageName === 'tentang');
+      if (navKamar) navKamar.classList.toggle('is-active', pageName === 'kamar');
+      if (navUlasan) navUlasan.classList.toggle('is-active', pageName === 'ulasan');
+      if (navBerikan) navBerikan.classList.toggle('is-active', pageName === 'berikan-ulasan');
+
+      if (pageName === 'ulasan') {
+        renderReviewsList();
+      }
+
+      if (anchorSelector) {
+        var target = document.querySelector(anchorSelector);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function isValidEmailFormat(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
+    }
+
+    function isAdminEmail(email) {
+      var value = String(email || '').trim().toLowerCase();
+      if (!isValidEmailFormat(value)) return false;
+      return value.endsWith('@hotelins.com') || value.endsWith('@hotelins.co.id');
+    }
+
+    function showPublicSite() {
+      var loginView = document.getElementById('view-login');
+      var publicShell = document.getElementById('view-authenticated');
+      var emailInput = document.getElementById('login_email');
+      var passInput = document.getElementById('login_password');
+      var box = document.getElementById('login-status');
+
+      if (loginView) loginView.style.display = 'none';
+      if (publicShell) publicShell.style.display = 'block';
+      if (emailInput) emailInput.value = '';
+      if (passInput) passInput.value = '';
+      if (box) {
+        box.textContent = '';
+        box.className = 'hi-status-box';
+      }
+      showAppPage('beranda');
+    }
+
+    function showAdminLogin() {
+      var loginView = document.getElementById('view-login');
+      var publicShell = document.getElementById('view-authenticated');
+      if (publicShell) publicShell.style.display = 'none';
+      if (loginView) loginView.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      var emailInput = document.getElementById('login_email');
+      if (emailInput) {
+        setTimeout(function () { emailInput.focus(); }, 0);
+      }
+    }
+
+    function handleTempLogin(event) {
+      event.preventDefault();
+      var emailInput = document.getElementById('login_email');
+      var passInput = document.getElementById('login_password');
+      var emailVal = emailInput ? emailInput.value.trim() : '';
+      var passVal = passInput ? passInput.value : '';
+
+      if (!emailVal || !passVal) {
+        showLoginError('Isi alamat email admin dan kata sandi terlebih dahulu.');
+        return;
+      }
+
+      if (!isValidEmailFormat(emailVal)) {
+        showLoginError('Format email tidak valid. Contoh: admin@hotelins.com');
+        if (emailInput) emailInput.focus();
+        return;
+      }
+
+      if (!isAdminEmail(emailVal)) {
+        showLoginError('Login ini khusus untuk admin. Gunakan email @hotelins.com atau @hotelins.co.id.');
+        if (emailInput) emailInput.focus();
+        return;
+      }
+
+      sessionStorage.setItem('hotelins_temp_auth', JSON.stringify({
+        email: emailVal,
+        role: 'admin',
+        loggedInAt: new Date().toISOString()
+      }));
+
+      window.location.href = './f3-base-admin.html';
+    }
+
+    // Kompatibilitas tautan lama yang masih memanggil logoutTempSession.
+    function logoutTempSession() {
+      try { sessionStorage.removeItem('hotelins_temp_auth'); } catch (e) {}
+      showPublicSite();
+    }
+
+    (function restoreTempSession() {
+      try {
+        var raw = sessionStorage.getItem('hotelins_temp_auth');
+        if (!raw) {
+          showPublicSite();
+          return;
+        }
+        var parsed = JSON.parse(raw);
+        if (!parsed || !parsed.email) {
+          sessionStorage.removeItem('hotelins_temp_auth');
+          showPublicSite();
+          return;
+        }
+
+        var isAdmin = parsed.role === 'admin' || isAdminEmail(parsed.email);
+        if (isAdmin) {
+          sessionStorage.setItem('hotelins_temp_auth', JSON.stringify({
+            email: parsed.email,
+            role: 'admin',
+            loggedInAt: parsed.loggedInAt || new Date().toISOString()
+          }));
+          window.location.href = './f3-base-admin.html';
+          return;
+        }
+
+        // Sesi non-admin (mis. user lama) dibersihkan; publik tetap terbuka.
+        sessionStorage.removeItem('hotelins_temp_auth');
+        showPublicSite();
+      } catch (e) {
+        showPublicSite();
+      }
+    })();
+  </script>
 </body>
 </html>

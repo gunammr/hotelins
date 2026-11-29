@@ -7,35 +7,36 @@
 
 /* ---------- Variabel global (:root) ---------- */
 :root {
-  /* Latar & permukaan: latar halaman, kartu/surface, teks, border. */
-  --hi-color-bg: #f7f4ef;              /* Latar body */
+  /* Latar & permukaan: latar krem hangat Figma, kartu putih, teks kontras tinggi. */
+  --hi-color-bg: #f6f4ef;              /* Latar body */
   --hi-color-surface: #ffffff;         /* Panel / navbar / kartu */
-  --hi-color-surface-muted: #efeae2; /* Surface sekunder */
-  --hi-color-ink: #1c2a32;             /* Teks utama (kontras tinggi) */
-  --hi-color-ink-muted: #5a6b75;       /* Teks sekunder / footer */
-  --hi-color-border: #d7cfc4;          /* Garis pemisah lembut */
+  --hi-color-surface-muted: #ece7dc; /* Surface sekunder / split latar */
+  --hi-color-ink: #10203a;             /* Teks utama biru dongker pekat */
+  --hi-color-ink-muted: #556275;       /* Teks sekunder / footer (>= 4.5:1 di permukaan terang) */
+  --hi-color-border: #dfd8ca;          /* Garis pemisah lembut */
 
-  /* Brand hotel: tombol primer, tautan aktif, skip link. */
-  --hi-color-brand: #0f5c4c;           /* Hijau teal utama */
-  --hi-color-brand-strong: #0a4338;    /* Hover / active brand */
-  --hi-color-brand-soft: #d8ebe6;      /* Latar soft brand */
-  --hi-color-accent: #b45309;          /* Aksen sekunder (hemat pemakaian) */
+  /* Brand hotel (Figma): biru dongker utama + aksen emas hangat. */
+  --hi-color-brand: #0f2342;           /* Biru dongker utama */
+  --hi-color-brand-strong: #081529;    /* Hover / active brand */
+  --hi-color-brand-soft: #e4eaf3;      /* Latar soft biru dongker */
+  --hi-color-accent: #9a6b19;          /* Emas hangat kontras aman (>= 4.5:1 pada permukaan terang) */
+  --hi-color-accent-soft: #f6ebd4;     /* Latar aksen emas lembut */
   --hi-color-focus: #1d4ed8;           /* Outline fokus keyboard */
 
-  /* Polaritas ABSA (RULES): warna teks + latar badge. */
+  /* Polaritas ABSA (RULES): warna teks + latar badge (WCAG AA >= 4.5:1). */
   --hi-color-positif: #157a3a;
   --hi-color-positif-bg: #e7f6ec;
   --hi-color-negatif: #b42318;
   --hi-color-negatif-bg: #fdecea;
-  /* Teks badge ≥ 4.5:1 vs latar (WCAG AA; review A3 F3). */
-  --hi-color-netral: #4b5563;          /* 6.87:1 pada #f3f4f6 */
+  /* Teks badge >= 4.5:1 vs latar (WCAG AA; review A3 F3). */
+  --hi-color-netral: #4b5563;          /* >= 4.5:1 pada #f3f4f6 */
   --hi-color-netral-bg: #f3f4f6;
-  /* TIDAK_DISEBUT ≠ NETRAL — token terpisah wajib; abu dingin agar beda visual. */
-  --hi-color-tidak-disebut: #52606d;   /* 5.74:1 pada #eef2f6 */
+  /* TIDAK_DISEBUT != NETRAL — token terpisah wajib; abu dingin agar beda visual. */
+  --hi-color-tidak-disebut: #475569;   /* >= 4.5:1 pada #eef2f6 */
   --hi-color-tidak-disebut-bg: #eef2f6;
 
   /* Status analisis / umpan balik form. */
-  --hi-color-pending: #a16207;         /* Job menunggu worker */
+  --hi-color-pending: #854d0e;         /* Job menunggu worker */
   --hi-color-pending-bg: #fef3c7;
   --hi-color-processing: #1d4ed8;      /* Job sedang diproses */
   --hi-color-processing-bg: #dbeafe;
@@ -48,7 +49,7 @@
 
   /* Tipografi: hanya font sistem (offline, tanpa CDN font). */
   --hi-font-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --hi-font-display: Georgia, "Times New Roman", serif; /* Nama brand */
+  --hi-font-display: Georgia, "Times New Roman", serif; /* Heading & brand ala Figma */
   --hi-fs-xs: 0.75rem;
   --hi-fs-sm: 0.875rem;
   --hi-fs-base: 1rem;
@@ -69,8 +70,8 @@
   --hi-radius-sm: 0.25rem;
   --hi-radius-md: 0.5rem;
   --hi-radius-lg: 0.75rem;
-  --hi-shadow-sm: 0 1px 2px rgba(28, 42, 50, 0.08);
-  --hi-shadow-md: 0 8px 24px rgba(28, 42, 50, 0.08);
+  --hi-shadow-sm: 0 1px 2px rgba(16, 32, 58, 0.08);
+  --hi-shadow-md: 0 8px 24px rgba(16, 32, 58, 0.08);
 
   /* Target uji F3/Q2 (dokumentasi); media query memakai breakpoint Bootstrap. */
   --hi-bp-mobile: 360px;
@@ -149,11 +150,11 @@ body {
   padding: var(--hi-space-5) var(--hi-space-4);
 }
 
-/* Footer info produk + zona waktu. */
+/* Footer info produk + zona waktu (nuansa biru dongker ala Figma). */
 .hi-footer {
-  border-top: 1px solid var(--hi-color-border);
-  background: var(--hi-color-surface);
-  color: var(--hi-color-ink-muted);
+  border-top: 1px solid var(--hi-color-brand-strong);
+  background: var(--hi-color-brand);
+  color: var(--hi-color-on-brand);
   font-size: var(--hi-fs-sm);
   padding: var(--hi-space-4);
 }
@@ -240,7 +241,7 @@ body {
   color: var(--hi-color-failed);
 }
 
-/* Loading: gaya “sedang proses”. */
+/* Loading: gaya "sedang proses". */
 .hi-loading {
   border-style: solid;
   border-color: #bfdbfe;
@@ -257,6 +258,7 @@ body {
 
 .hi-navbar .nav-link {
   color: var(--hi-color-ink);
+  font-weight: 500;
 }
 
 .hi-navbar .nav-link:hover,
@@ -265,12 +267,25 @@ body {
   color: var(--hi-color-brand);
 }
 
+/* Aksen emas untuk tombol/CTA sekunder atau highlight khusus Figma. */
+.hi-btn-accent {
+  --bs-btn-bg: var(--hi-color-accent);
+  --bs-btn-border-color: var(--hi-color-accent);
+  --bs-btn-hover-bg: #7f5611;
+  --bs-btn-hover-border-color: #7f5611;
+  --bs-btn-active-bg: #7f5611;
+  --bs-btn-active-border-color: #7f5611;
+  --bs-btn-color: var(--hi-color-on-accent);
+  --bs-btn-hover-color: var(--hi-color-on-accent);
+  --bs-btn-active-color: var(--hi-color-on-accent);
+}
+
 /* Fokus jelas pada tombol hamburger mobile. */
 .hi-navbar .navbar-toggler:focus {
   box-shadow: 0 0 0 0.2rem rgba(29, 78, 216, 0.35);
 }
 
-/* Tombol primer: timpa variabel Bootstrap agar selaras brand. */
+/* Tombol primer: biru dongker Figma. */
 .hi-btn-primary {
   --bs-btn-bg: var(--hi-color-brand);
   --bs-btn-border-color: var(--hi-color-brand);
