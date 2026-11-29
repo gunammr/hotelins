@@ -62,7 +62,8 @@ docker compose -f compose.yaml -f compose.dev.yaml up --build -d
 docker compose -f compose.yaml -f compose.dev.yaml exec web python manage.py createsuperuser
 docker compose -f compose.yaml -f compose.dev.yaml exec web python manage.py check
 docker compose -f compose.yaml -f compose.dev.yaml exec web python manage.py makemigrations --check --dry-run
-docker compose -f compose.yaml -f compose.dev.yaml exec web python manage.py test apps ml.tests tests.integration
+docker compose -f compose.yaml -f compose.dev.yaml exec web python manage.py test apps tests
+docker compose -f compose.yaml -f compose.dev.yaml exec web python -m unittest discover -s ml/tests -p "test_*.py"
 docker compose -f compose.yaml -f compose.dev.yaml exec web python -m ruff check .
 docker compose -f compose.yaml -f compose.dev.yaml exec web python -m ruff format --check .
 docker compose -f compose.yaml -f compose.dev.yaml logs --tail=100 web worker

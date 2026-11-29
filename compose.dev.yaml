@@ -1,0 +1,31 @@
+
+services:
+  web:
+    build:
+      context: .
+      target: development
+    command:
+      - python
+      - manage.py
+      - runserver
+      - 0.0.0.0:8000
+    volumes:
+      - .:/app
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DB_HOST: db
+
+  worker:
+    build:
+      context: .
+      target: development
+    command:
+      - python
+      - manage.py
+      - run_absa_worker
+    volumes:
+      - .:/app
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DB_HOST: db
+      MODEL_DIR: /models

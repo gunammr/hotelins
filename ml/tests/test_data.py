@@ -12,12 +12,93 @@ from ml.data import (
     load_rows,
     main,
     normalize,
+    prepare_outputs,
     read_contract,
     verify_manifest,
 )
 
 
 class DatasetTests(unittest.TestCase):
+    def test_export_is_deterministic_and_verification_rejects_tampering(self):
+        with tempfile.TemporaryDirectory() as folder:
+            raw, rules = self.make_sources(folder)
+            source = raw / "train_silver.jsonl"
+            row = json.loads(source.read_text())
+            row["labels"] = [{"aspect": "Lokasi", "polarity": "NEGATIF"}]
+            source.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            before = {p.name: p.read_bytes() for p in raw.iterdir()}
+            out = Path(folder) / "processed"
+            manifest = Path(folder) / "manifest.json"
+            args = [
+                "--raw-dir",
+                str(raw),
+                "--rules",
+                str(rules),
+                "--out-dir",
+                str(out),
+                "--manifest",
+                str(manifest),
+            ]
+            with patch("ml.data.EXPECTED_COUNTS", {"train": 1, "val": 1, "test": 1}):
+                self.assertEqual(main(args), 0)
+                initial = manifest.read_bytes()
+                train = json.loads((out / "train.jsonl").read_text())
+                self.assertEqual(train["targets"], [1, 3, 3, 3, 3, 3, 3])
+                self.assertEqual(train["text"], row["text"])
+                val = json.loads((out / "val.jsonl").read_text())
+                self.assertEqual(val["targets"], [3] * 7)
+                self.assertEqual(main(args), 0)
+                self.assertEqual(manifest.read_bytes(), initial)
+                self.assertEqual(main(args + ["--verify-manifest"]), 0)
+                (out / "test.jsonl").write_text("tampered", encoding="utf-8")
+                self.assertEqual(main(args + ["--verify-manifest"]), 1)
+                self.assertEqual(main(args), 1)
+                self.assertEqual((out / "test.jsonl").read_text(), "tampered")
+                self.assertFalse(json.loads(initial)["training_ready"])
+            self.assertEqual(before, {p.name: p.read_bytes() for p in raw.iterdir()})
+
+    def test_export_filters_train_only_and_rejects_gold_conflicts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            raw, rules = self.make_sources(folder)
+            path = raw / "train_silver.jsonl"
+            row = json.loads(path.read_text())
+            duplicate = dict(row, review_id=9)
+            overlap = dict(row, review_id=10, text="contoh 2")
+            path.write_text(
+                "".join(json.dumps(x) + "\n" for x in [duplicate, overlap, row]),
+                encoding="utf-8",
+            )
+            with patch("ml.data.EXPECTED_COUNTS", {"train": 3, "val": 1, "test": 1}):
+                report = audit(raw, rules)
+                outputs = prepare_outputs(report, raw, rules)
+                self.assertEqual(json.loads(outputs["train.jsonl"])["review_id"], 1)
+                self.assertEqual(json.loads(outputs["val.jsonl"])["review_id"], 2)
+                self.assertEqual(json.loads(outputs["test.jsonl"])["review_id"], 3)
+                gold = raw / "test_gold.jsonl"
+                gold.write_text((raw / "val_gold.jsonl").read_text(), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    prepare_outputs(audit(raw, rules), raw, rules)
+
+    def test_export_rejects_raw_directory(self):
+        with tempfile.TemporaryDirectory() as folder:
+            raw, rules = self.make_sources(folder)
+            self.assertEqual(
+                main(
+                    [
+                        "--raw-dir",
+                        str(raw),
+                        "--out-dir",
+                        str(raw / "out"),
+                        "--rules",
+                        str(rules),
+                        "--manifest",
+                        str(Path(folder) / "manifest.json"),
+                    ]
+                ),
+                1,
+            )
+            self.assertFalse((raw / "out").exists())
+
     def make_sources(self, folder):
         raw = Path(folder) / "raw"
         raw.mkdir()
@@ -113,6 +194,22 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual(normalize("  ＴIDAK\n BAGUS! "), "tidak bagus!")
         self.assertNotEqual(normalize("bagus"), normalize("tidak bagus"))
         self.assertNotEqual(normalize("bagus"), normalize("bagus!"))
+
+    def test_load_rows_preserves_unicode_line_separator_inside_record(self):
+        with tempfile.TemporaryDirectory() as folder:
+            raw, _ = self.make_sources(folder)
+            path = raw / "train_silver.jsonl"
+            row = json.loads(path.read_text(encoding="utf-8"))
+            row["text"] = "Hotel bagus\u2028dan nyaman"
+            path.write_text(
+                json.dumps(row, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+
+            rows = load_rows(path, {"Lokasi"}, {"POSITIF"})
+
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["text"], row["text"])
 
     def test_gold_priority_and_lowest_id(self):
         plan = clean_plan(

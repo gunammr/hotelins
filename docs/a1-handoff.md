@@ -1,35 +1,26 @@
-# Handoff pekerjaan A1 — Sprint 0
+# Handoff A1 untuk penutupan G0
 
-Status 27 November 2026: QA draft dapat dijalankan, bukan dataset/model siap training.
+Pembaruan 28 November 2026. Branch kerja `feature/M1.1-final-manifest` berasal dari
+integrasi `sprint-0` pada b1e51ed, dan akan diajukan kembali ke sprint-0 melalui PR.
+PR integrasi [#3](https://github.com/gunammr/hotelins/pull/3) tetap satu jalur menuju main.
 
-## Untuk reviewer A2 (Agung)
+## Reviewer A2: Turziiee
 
-1. Periksa normalisasi leakage dan exclusions pada `data/manifests/v1.draft.json`.
-2. Jalankan unit tests serta `python -m ml.data --verify-manifest` sesuai `docs/data-qa.md`.
-3. Setelah F2 merged, berikan interface enum/mapping sebenarnya. A1 mengganti pembaca RULES dengan kontrak F2; tidak membuat schema ML pengganti.
-4. Integrasikan output bersih, checksum output, dan label expansion sesuai kontrak. Baru kemudian review manifest final. `training_ready` draft tetap false.
+- Periksa enum F2, exclusions 1327/2039, hash sumber dan output di `data/manifests/v1.json`.
+- Reproduksi perintah dalam `docs/data-qa.md` menggunakan raw resmi secara lokal.
+- Konfirmasi ketujuh target sesuai Aspect/Polarity; gold tidak dibuang atau dijadikan tuning.
+- Catat approval pada commit/hash manifest yang diperiksa. Status exported_pending_review dan training_ready=false tidak boleh diedit manual untuk melewati review.
 
-## Draft deskripsi PR
+## Reviewer A4
 
-Judul: `feat(data): validasi dataset dan integritas draft manifest (M1.1)`
+Periksa checklist AC0.1, issue online, status collaborator dan bukti koordinasi.
+Main sudah default/protected; raw dan processed tidak ada di Git. Kalender, template,
+NIM pengumpul dan private repository masih pending.
 
-Validator QA memeriksa tiga split asli tanpa mengubah raw data, merencanakan
-pengecualian duplikat/leakage, dan menyimpan checksum sumber. Opsi
-`--verify-manifest` menolak manifest yang tidak cocok dengan sumber/hasil QA.
-Disertakan template PR dan dokumen koordinasi AC0.1 yang sebelumnya belum terlacak.
+## Integrasi
 
-Validasi: 10 unit test dan Ruff lulus; sumber 2480/100/400 dan train retained 2478.
-Tidak ada training atau evaluasi test model. F2, output final, serta review A2
-masih terbuka. AC0.1 juga menunggu reviewer A4, collaborator, dan konfigurasi GitHub.
-
-## Git
-
-Pekerjaan disimpan pada branch lokal `feature/M1.1-dataset-validation`.
-Remote origin sudah terhubung; `git ls-remote origin` masih kosong pada pemeriksaan
-27 November. Commit lokal tidak berarti sudah terkirim ke GitHub atau direview.
-
-Sesuai RULES, main memerlukan commit pembuka minimal terlebih dahulu. Setelah
-main remote tersedia, fetch dan integrasikan commit pekerjaan ini ke branch yang
-berasal dari main; periksa konflik dokumen, lalu push branch fitur dan buat PR.
-Jangan force-push, mengganti main, atau mengklaim PR bisa dibuat dari dua riwayat
-tanpa hubungan. Pengoperasian Git dilakukan melalui terminal sesuai preferensi pengguna.
+Setelah PR A1 disetujui, merge ke sprint-0 tanpa force-push; PR #3 otomatis mencakup
+commit tersebut dan harus menjalankan CI ulang. Review modul terkait tetap diperlukan.
+PR #1/#2 ditutup sebagai superseded hanya setelah perubahan dan approval tercakup.
+Runtime Docker dua laptop milik A5 dan uji UI milik A4/A3 masih terbuka.
+Jangan mengganti sprint aktif atau menutup G0 hanya karena CI hijau.
