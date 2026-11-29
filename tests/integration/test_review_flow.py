@@ -46,10 +46,17 @@ class AccountAuthenticationTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response["Location"], "/dashboard/")
+        dashboard_url = reverse("analytics:dashboard_home")
+        self.assertEqual(response["Location"], dashboard_url)
         self.assertEqual(
             self.client.session["_auth_user_id"],
             str(self.user.pk),
+        )
+        dashboard_response = self.client.get(dashboard_url)
+        self.assertEqual(dashboard_response.status_code, 200)
+        self.assertTemplateUsed(
+            dashboard_response,
+            "dashboard/analytics/home.html",
         )
 
     def test_non_staff_user_cannot_login(self):
@@ -77,6 +84,30 @@ class AccountAuthenticationTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 403)
+
+    def test_dashboard_redirects_anonymous_user_to_login(self):
+        response = self.client.get(reverse("analytics:dashboard_home"))
+
+        self.assertRedirects(
+            response,
+            f"{reverse('accounts:login')}?next={reverse('analytics:dashboard_home')}",
+            fetch_redirect_response=False,
+        )
+
+    def test_dashboard_rejects_non_staff_user(self):
+        user_model = get_user_model()
+        guest = user_model.objects.create_user(
+            username="dashboard-guest",
+            password="secure-test-password",
+        )
+        self.client.force_login(guest)
+
+        response = self.client.get(reverse("analytics:dashboard_home"))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(
+            response["Location"].startswith(reverse("accounts:login")),
+        )
 
     def test_logout_is_post_only_and_ends_session(self):
         self.client.force_login(self.user)
