@@ -1,0 +1,18 @@
+{
+  "checkpoint": "indobenchmark/indobert-base-p1",
+  "revision": "c2cd0b51ddce6580eb35263b39b0a1e5fb0a39e2",
+  "weights_sha256": "725fead20c01d47e0192426ac1474eff19e993b52b971c05bca5e96054be41f8",
+  "git_blobs": {
+    "config.json": "7b0824f99c723b710fc70188b913234e4f9cd239",
+    "special_tokens_map.json": "e7b0375001f109a6b8873d756ad4f7bbb15fbaa5",
+    "tokenizer_config.json": "9e26dfeeb6e641a33dae4961196235bdb965b21b",
+    "vocab.txt": "c53207c41acc34dea572c0f29b61c64851c275f1"
+  },
+  "seed": 42,
+  "dropout": 0.1,
+  "learning_rate": 0.00002,
+  "weight_decay": 0.01,
+  "max_length": 256,
+  "effective_batch_size": 16,
+  "microbatch_size": 2
+}

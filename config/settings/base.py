@@ -31,6 +31,10 @@ def env_list(name: str, default: str = "") -> list[str]:
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+MODEL_VERSION = os.environ.get("MODEL_VERSION", "baseline-v1")
+CSRF_FAILURE_VIEW = "apps.reviews.api.csrf_failure"
+LOGIN_URL = "/accounts/login/"
+LOGIN_REDIRECT_URL = "/dashboard/"
 
 INSTALLED_APPS = [
     "django.contrib.admin",
