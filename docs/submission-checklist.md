@@ -16,7 +16,8 @@ Username yang tercatat sebelumnya: A1 gunammr, A2 Turziiee, A3 Kaa-n, A4 gunggek
 
 ## Kalender dan akademik
 
-- [ ] Tenggat pengumpulan dan jadwal presentasi dikonfirmasi pengguna/dosen.
+- [x] Informasi jadwal dari Guna (29 November 2026, Asia/Makassar): presentasi Selasa, 1 Desember 2026 pukul 10.30–13.00; tenggat pengumpulan Selasa, 1 Desember 2026 pukul 23.59. Salinan pengumuman resmi/tautan LMS belum dilampirkan.
+- [ ] Status pengumpulan terbaru diperiksa di LMS dan bukti unggah/receipt dicatat. Guna terakhir melihat status belum dikumpulkan pada 19 November; itu bukan bukti status hari ini.
 - [ ] Template IEEE dan format peer-review resmi tersedia.
 - [ ] NIM pengumpul dikonfirmasi, tidak ditebak dari daftar anggota.
 - [x] Metadata sumber/lisensi dan batas klaim dicatat pada `docs/dataset-provenance.md`.

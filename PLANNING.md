@@ -2,7 +2,7 @@
 
 Tanggal keputusan: 25 November 2026 (Asia/Makassar). Baseline awal mencatat keputusan teknis, restrukturisasi sprint, dan pembagian kerja final. Status implementasi aktual dan bukti terbaru dicatat pada checklist sprint; dokumen ini melanjutkan audit yang telah diterima, bukan hasil eksperimen baru.
 
-**Sprint aktif: Sprint 0 (berjalan sejak 26 November 2026; gate belum terpenuhi).** Tanggal mulai dan pemetaan hari kerja ke kalender kuliah ditetapkan pada AC0.1. Ganti baris ini setiap kali gate sprint terpenuhi.
+**Sprint aktif: Sprint 0 (berjalan sejak 26 November 2026; gate belum terpenuhi).** Jadwal presentasi/pengumpulan 1 Desember 2026 dilaporkan Guna pada 29 November; roadmap hari kerja awal tidak muat sebelum tenggat. Ganti status sprint hanya saat gate terbukti.
 
 ## 1. Tujuan, sumber, dan batas pekerjaan
 
@@ -25,7 +25,7 @@ Scope tidak mencakup booking, pembayaran, operasi inventori kamar, multi-hotel/m
 2. Seluruh laptop dapat menjalankan Docker Compose v2 dan Linux containers; asumsi minimum RAM host 8 GB dengan sekitar 4 GB tersedia untuk stack baseline. Ukur pemakaian aktual pada D1.
 3. Server final berupa satu host Linux atau platform container yang menyediakan HTTPS dan proses worker yang tetap hidup. Anggaran, domain, dan penyedia belum dipilih; tidak ada pembelian layanan dalam rencana ini.
 4. Training IndoBERT dapat memakai satu GPU bersama/notebook eksternal. Akses GPU belum terverifikasi; diperiksa pada M2.1 (Sprint 0) sebelum menjanjikan durasi.
-5. Tenggat kalender belum tersedia. Sprint memakai hari kerja relatif: Sprint 0 dua hari, Sprint 1–3 masing-masing empat hari, Sprint 4 tiga hari, ditambah dua hari buffer (total sekitar 19 hari kerja). RTM menyebut pelaksanaan minggu ke-14–15 dan evaluasi individu pertemuan ke-16. Jika kalender yang tersisa lebih pendek, AC0.1 mencatatnya sebagai blocker dan tim memutuskan penjadwalan ulang secara tertulis; jangan memotong FR/NFR diam-diam.
+5. Guna melaporkan pada 29 November 2026 bahwa presentasi berlangsung Selasa, 1 Desember 2026 pukul 10.30–13.00 dan pengumpulan ditutup hari yang sama pukul 23.59 (Asia/Makassar); salinan pengumuman resmi belum dilampirkan. Rencana awal Sprint 0 dua hari, Sprint 1–3 masing-masing empat hari, Sprint 4 tiga hari, dan buffer dua hari (sekitar 19 hari kerja) tidak lagi muat sebelum tenggat. Ini blocker jadwal yang perlu keputusan tertulis tim/dosen tentang target penyerahan dan status fitur; jangan menandai FR/NFR lulus atau memotongnya diam-diam. Status LMS pada 19 November dilaporkan belum dikumpulkan, bukan status pengumpulan terkini.
 6. Template IEEE yang disediakan dosen belum ditemukan. Pemerolehan template dan format peer-review dicatat sebagai pekerjaan AC0.1, bukan diasumsikan selesai.
 7. Angka statistik dan konten hotel pada mockup adalah ilustrasi. Data demo harus diberi penanda dan dipisahkan dari data hotel sebenarnya.
 8. Effort ditulis dalam hari-orang (HO); 1 HO setara sekitar 5–6 jam kerja fokus. Angka ini estimasi relatif untuk menyeimbangkan beban, bukan komitmen waktu training atau tenggat.
@@ -163,7 +163,7 @@ Pernyataan bahwa hanya AC0.1 dan M1.1 yang dimulai adalah baseline historis, buk
 
 Tujuan: repository, dataset, kontrak integrasi, dan lingkungan pengembangan siap sehingga setiap anggota dapat memulai modulnya.
 
-- [ ] **AC0.1** A1 Guna, rev A4, 0,5 HO (koordinasi). Repository privat, akses semua anggota, proteksi `main`, 24 issue, dan kalender/template akademik tetap harus dibuktikan. Pembaruan 2026-11-29: `origin/HEAD` menunjuk `main`; PR #3 telah merge ke `main` pada `0c5f79b`, dan dua check `test` pada head PR sukses. `docs/github-issues.md` mencatat 24 issue. Proteksi `main` tercatat aktif pada checklist 28 November, tetapi konfigurasi saat ini belum diverifikasi; undangan/akses anggota dan kalender/template masih memiliki butir terbuka. PR #1/#2 tetap open dan menarget branch lama. AC0.1 belum selesai.
+- [ ] **AC0.1** A1 Guna, rev A4, 0,5 HO (koordinasi). Repository privat, akses semua anggota, proteksi `main`, 24 issue, dan kalender/template akademik tetap harus dibuktikan. Pembaruan 2026-11-29: `origin/HEAD` menunjuk `main`; PR #3 telah merge ke `main` pada `0c5f79b`, dan dua check `test` pada head PR sukses. `docs/github-issues.md` mencatat 24 issue. Proteksi `main` tercatat aktif pada checklist 28 November, tetapi konfigurasi saat ini belum diverifikasi. Izin GitHub A1/A2/A3/A5 terverifikasi; akun A4 perlu dicocokkan. Guna melaporkan presentasi dan tenggat 1 Desember 2026; sumber pengumuman resmi, status unggah terbaru, serta template masih terbuka. PR #1/#2 sudah merged ke branch lama, bukan jalur merge ulang ke `main`. AC0.1 belum selesai.
 - [ ] **F1** A3 Udhena, rev A5, 1,5 HO. PR bootstrap, fondasi lima app Django, lock requirements, CI PostgreSQL, health endpoints, dan README awal. Bukti: kode terintegrasi lewat PR #3 ke `main`; dua check `test` pada head PR sukses, dan uji Docker lokal terbaru lulus. Review F1 oleh A5 pada commit `15b10bc` tercatat `DISMISSED`; tidak ada approval A5 yang lebih baru pada PR #3. F1 belum dicentang sampai review pemilik/reviewer dan DoD dikonfirmasi.
 - [ ] **F2** A2 Agung, rev A5, 1,0 HO. `ml/schema.py`, interface `ml/inference.py`, contract tests. Kode terintegrasi lewat PR #3 ke `main`; 21 test ML lulus pada image dev dan CI PR #3 sukses. PR #1 tetap open dengan base `feature/M1.1-dataset-validation`; review A5 pada commit `15b10bc` tercatat `DISMISSED` dan belum ada approval A5 yang lebih baru. F2 belum dicentang sampai review pemilik/reviewer dan DoD dikonfirmasi.
 - [ ] **M2.1** A2 Agung, rev A1, 0,25 HO. Verifikasi akses GPU dan rencana checkpoint. Bukti 2026-11-28: `reports/experiments/compute-plan.md`, RTX 4060 Laptop 8188 MiB menjalankan tensor CUDA (1.0, exit 0) pada Python 3.12.16 dan Torch 2.7.1+cu126. Menunggu PR, review A1 dan merge.
@@ -193,7 +193,7 @@ Kerjakan jalur repository/PR terlebih dahulu agar hasil lain dapat masuk melalui
 
 1. **AC0.1 — repository dan koordinasi (A1; admin repository membantu bila bukan A1).**
    - Ref remote `main` dan default `origin/HEAD` sudah ada; PR #3 telah merge. Jangan membuat `main` kedua atau mengulang integrasi yang sama.
-   - Proteksi `main` tercatat aktif pada checklist 28 November, tetapi status konfigurasi terkini belum diverifikasi. Penerimaan undangan/akses semua anggota dan kalender/template akademik masih terbuka; periksa bukti, jangan menganggap keberadaan ref sebagai bukti proteksi.
+   - Proteksi `main` tercatat aktif pada checklist 28 November, tetapi status konfigurasi terkini belum diverifikasi. Izin GitHub A1/A2/A3/A5 terverifikasi; identitas akun A4 dan keberhasilan clone/PR masing-masing perlu bukti. Jadwal telah dilaporkan pengguna, sedangkan pengumuman resmi dan template masih terbuka; jangan menganggap keberadaan ref sebagai bukti proteksi.
    - `docs/github-issues.md` mencatat 24 issue; verifikasi ulang status online, owner/reviewer dan akses anggota sebelum menutup AC0.1.
    - Lengkapi `docs/submission-checklist.md`: tanggal kuliah/tenggat, template IEEE dan peer-review resmi, NIM pengumpul, status izin/lisensi dataset, serta pemilik akun/akses. Jangan isi dengan asumsi; catat blocker bila belum dikonfirmasi.
    - Bukti selesai: ref/default/protection `main`, issue dan undangan dapat dilihat di GitHub, PR uji dengan CI hijau, serta checklist kalender/akademik berisi sumber konfirmasi.
@@ -580,7 +580,7 @@ Tidak ada target skor ML hasil rekaan. Keberhasilan penelitian berarti eksperime
 | Target NFR-03 tidak tercapai | A5 | Benchmark awal; optimasi berdasarkan bukti; perubahan resmi bila perlu |
 | Konflik migration/layout | A3/A4 | Satu pemilik per file, PR kecil, review lintas pemilik |
 | Integrasi terlambat sehingga QA menumpuk | A1 | Gate G1/G2 dipantau harian; test case disiapkan di Sprint 1 |
-| Deadline/template/hosting belum pasti | A1 (kalender/template), A5 (hosting) | Dicatat pada AC0.1/D2; gunakan roadmap relatif |
+| Tenggat 1 Desember 2026 tidak sesuai roadmap 19 hari kerja; template/hosting belum pasti | A1 (jadwal/template), A5 (hosting) | Segera putuskan ruang lingkup demo dan status penyerahan secara tertulis bersama tim/dosen; catat fitur yang belum terbukti dan jangan klaim gate lulus |
 | Artikel tidak memenuhi RTM | Semua, koordinasi A1 | Minimal 10 sumber terverifikasi, penulisan anggota, bukti evaluasi nyata |
 
 ### Pekerjaan pertama masing-masing anggota
