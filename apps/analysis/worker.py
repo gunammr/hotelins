@@ -7,8 +7,18 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from django.db import DatabaseError
 from django.utils import timezone
 from ml.inference import ModelLoadError, Predictor, load_predictor
+from ml.schema import PredictionError, validate_prediction
+
+from apps.analysis.jobs import (
+    JobClaim,
+    claim_next_job,
+    complete_job,
+    fail_job,
+    worker_setting,
+)
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -74,8 +84,79 @@ def read_worker_status() -> WorkerStatus | None:
     )
 
 
+def process_next_job(
+    predictor: Predictor,
+    *,
+    lease_seconds: int,
+    max_attempts: int,
+) -> bool:
+    claim = claim_next_job(
+        lease_seconds=lease_seconds,
+        max_attempts=max_attempts,
+    )
+    if claim is None:
+        return False
+    _process_claimed_job(
+        predictor,
+        claim,
+        max_attempts=max_attempts,
+    )
+    return True
+
+
+def _process_claimed_job(
+    predictor: Predictor,
+    claim: JobClaim,
+    *,
+    max_attempts: int,
+) -> None:
+    try:
+        predictions = predictor.predict([claim.review_text])
+        if not isinstance(predictions, list) or len(predictions) != 1:
+            raise PredictionError("Predictor must return one result per input.")
+        prediction = predictions[0]
+        validate_prediction(prediction)
+        if prediction["model_version"] != claim.model_version:
+            raise PredictionError(
+                "Prediction model_version does not match the job target."
+            )
+    except PredictionError:
+        failed = fail_job(
+            claim,
+            error_code="invalid_prediction",
+            retryable=False,
+            max_attempts=max_attempts,
+        )
+        if failed:
+            logger.error("Rejected invalid prediction for job_id=%s.", claim.job_id)
+        return
+    except Exception as exc:
+        failed = fail_job(
+            claim,
+            error_code="prediction_failed",
+            retryable=True,
+            max_attempts=max_attempts,
+        )
+        if failed:
+            logger.warning(
+                "Prediction failed for job_id=%s; exception_type=%s.",
+                claim.job_id,
+                type(exc).__name__,
+            )
+        return
+
+    completed = complete_job(claim, prediction)
+    if completed:
+        logger.info("Completed analysis job_id=%s.", claim.job_id)
+    else:
+        logger.info("Discarded stale analysis result for job_id=%s.", claim.job_id)
+
+
 def run_worker() -> None:
-    """Menunggu bundle model tersedia sebelum worker dinyatakan siap."""
+    """Memuat model sekali, lalu memproses job hingga proses dihentikan."""
+    poll_seconds = worker_setting("ABSA_POLL_SECONDS", 2)
+    lease_seconds = worker_setting("ABSA_LEASE_SECONDS", 300)
+    max_attempts = worker_setting("ABSA_MAX_ATTEMPTS", 3)
     backoff = 2
     max_backoff = 30
 
@@ -98,6 +179,7 @@ def run_worker() -> None:
             write_worker_status(model_loaded=False, error_code="unexpected_error")
 
         else:
+            predictor = _predictor
             logger.info("ABSA worker ready. Model loaded successfully.")
             write_worker_status(model_loaded=True)
             break
@@ -105,8 +187,22 @@ def run_worker() -> None:
         time.sleep(backoff)
         backoff = min(backoff * 2, max_backoff)
 
-    # Tahap ini masih skeleton Sprint 0.
-    # Job claiming dan inference akan ditambahkan pada implementasi I1.
     while True:
-        time.sleep(2)
+        try:
+            processed = process_next_job(
+                predictor,
+                lease_seconds=lease_seconds,
+                max_attempts=max_attempts,
+            )
+        except DatabaseError:
+            logger.error("Database operation failed in ABSA worker.")
+            write_worker_status(
+                model_loaded=True,
+                error_code="database_unavailable",
+            )
+            time.sleep(poll_seconds)
+            continue
+
         write_worker_status(model_loaded=True)
+        if not processed:
+            time.sleep(poll_seconds)

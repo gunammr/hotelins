@@ -109,6 +109,7 @@ class WorkerHealthTests(SimpleTestCase):
                 "apps.analysis.worker.load_worker_predictor",
                 side_effect=ModelLoadError("model_missing", "bundle unavailable"),
             ),
+            patch("apps.analysis.worker.process_next_job") as process_next_job,
             patch(
                 "apps.analysis.worker.time.sleep",
                 side_effect=RuntimeError("stop worker loop"),
@@ -117,6 +118,7 @@ class WorkerHealthTests(SimpleTestCase):
             with self.assertRaisesRegex(RuntimeError, "stop worker loop"):
                 run_worker()
 
+        process_next_job.assert_not_called()
         status = read_worker_status()
 
         self.assertIsNotNone(status)
@@ -127,8 +129,12 @@ class WorkerHealthTests(SimpleTestCase):
         with (
             patch("apps.analysis.worker.load_worker_predictor"),
             patch(
+                "apps.analysis.worker.process_next_job",
+                return_value=False,
+            ),
+            patch(
                 "apps.analysis.worker.time.sleep",
-                side_effect=[None, RuntimeError("stop worker loop")],
+                side_effect=RuntimeError("stop worker loop"),
             ),
         ):
             with self.assertRaisesRegex(RuntimeError, "stop worker loop"):
