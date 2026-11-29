@@ -1,0 +1,30 @@
+# Local environments and credentials
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Python and tooling
+__pycache__/
+*.py[cod]
+*.egg-info/
+.coverage
+htmlcov/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Runtime/build output
+/staticfiles/
+/media/
+/artifacts/models/
+/data/processed/
+/data/raw/
+/Datasets/
+**/.ipynb_checkpoints/
+
+# Local databases and editor files
+*.sqlite3
+.idea/
+.vscode/

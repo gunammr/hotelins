@@ -1,33 +1,47 @@
-# Menjalankan QA dataset (M1.1)
+# QA dataset dan ekspor M1.1
 
-Pemilik: Guna (A1). Reviewer: Agung (A2). Memakai Python 3.12 standard library.
+Pemilik A1 Guna (`gunammr`), reviewer A2 Agung (`Turziiee`). Python 3.12,
+standard library, kontrak enum dari `ml/schema.py` (F2).
 
 ```powershell
-python -m unittest discover -s ml/tests -p test_data.py -v
+python -m unittest discover -s ml/tests -p "test_*.py" -v
 python -m ml.data --help
-python -m ml.data --raw-dir Datasets --manifest data/manifests/v1.draft.json
-python -m ml.data --verify-manifest
+python -m ml.data --raw-dir Datasets --out-dir data/processed/v1 --manifest data/manifests/v1.json
+python -m ml.data --raw-dir Datasets --out-dir data/processed/v1 --manifest data/manifests/v1.json --verify-manifest
 ```
 
-Jika Python lokal belum tersedia, gunakan image Python 3.12 sebagai alat sementara; ini bukan konfigurasi Docker aplikasi milik A5:
+Untuk QA tanpa output, hilangkan `--out-dir` dan gunakan `--manifest data/manifests/v1.draft.json`.
+Draft lama sebelum F2 perlu dibuat ulang; jangan mengedit hash manual.
+
+## Kontrak output untuk A2
+
+Tiga file lokal: `train.jsonl`, `val.jsonl`, `test.jsonl`. Record memuat `review_id`,
+`corpus_review_id`, `text` asli, dan tujuh integer `targets`. Urutan mengikuti
+`Aspect`; nilai mengikuti `Polarity` F2. Aspek tidak disebut memakai TIDAK_DISEBUT,
+bukan netral. Rating/hotel/city tidak diekspor sebagai fitur. Gold mempertahankan
+semua record dan urutan sumber. Train membuang overlap gold lalu deduplikasi internal
+memilih ID terkecil. Teks sumber tidak dinormalisasi dalam output.
+
+Manifest memuat hashes sumber byte-exact, hashes output, exclusions, urutan aspek,
+mapping kelas dan fingerprints kode/kontrak. Fingerprints kode/aturan memakai
+newline ternormalisasi; hashes raw/output tetap byte-exact. Output UTF-8/LF.
+`--verify-manifest` tidak menulis file, menghitung ulang dan menolak manifest/output
+berubah atau hilang. Ekspor ulang identik diperbolehkan; output berbeda tidak ditimpa.
+Gunakan folder versi baru setelah perubahan disetujui.
+
+## Gate review
+
+`v1.json` adalah artefak ekspor format final, bukan approval training:
+`status=exported_pending_review`, `training_ready=false`. A2 memeriksa kontrak,
+exclusions, hashes dan reproduksi; review/merge wajib sebelum training. Jangan
+mengubah flag manual untuk melewati gate. Catat approval pada PR beserta commit dan
+hash manifest yang diperiksa. Raw/processed tidak masuk Git; sumber dan batas
+penggunaan pada `docs/dataset-provenance.md`.
+
+## Tanpa Python lokal
+
+Container sementara ini alat QA, bukan perubahan Compose A5:
 
 ```powershell
-docker run --rm --mount "type=bind,source=${PWD},target=/work" --mount "type=bind,source=${PWD}/Datasets,target=/work/Datasets,readonly" -w /work python:3.12-slim python -m ml.data
+docker run --rm --mount "type=bind,source=${PWD},target=/work" --mount "type=bind,source=${PWD}/Datasets,target=/work/Datasets,readonly" -w /work -e PYTHONDONTWRITEBYTECODE=1 python:3.12-slim python -m ml.data --out-dir data/processed/v1 --manifest data/manifests/v1.json --verify-manifest
 ```
-
-Validator memeriksa tipe record, ID unik per split, teks/metadata kosong, rating, verified, serta aspek/polaritas dan aspek duplikat. Normalisasi leakage mengikuti RULES: NFKC, casefold, dan whitespace. Train yang overlap gold dikeluarkan dari rencana, lalu duplikat internal memilih ID terkecil. Gold tidak diubah. Manifest hanya menyimpan hash, hitungan, ID dan alasan pengecualian; tidak menyimpan teks ulasan.
-
-Exit 0 berarti pemeriksaan QA yang tersedia lulus, **bukan** persetujuan training. Exit 1 berarti schema/sumber bermasalah atau temuan blocking. Count baseline 2480/100/400 diverifikasi, tetapi jumlah train bersih dihitung dari data, tidak dipaksakan menjadi 2478.
-
-`--verify-manifest` membaca manifest tanpa menulis ulang, menjalankan QA kembali,
-dan membandingkan seluruh hasil. Perubahan hash sumber/kontrak, exclusions,
-retained IDs, status, atau field manifest yang hilang menghasilkan exit 1.
-Jika tidak cocok, tinjau penyebabnya sebelum membuat ulang draft; jangan sekadar
-mengubah hash agar pemeriksaan lulus. Pemeriksaan ini mendeteksi perubahan,
-bukan tanda tangan digital atau pengganti review A2.
-
-## Batas implementasi sebelum F2
-
-Nama label sementara dibaca dari tabel kanonik RULES.md. Tidak ada enum ML kedua. Setelah F2 merged, A1 bersama reviewer A2 mengganti pembaca kontrak dengan enum/interface F2 yang sebenarnya, menambahkan contract test, dan menuntaskan CLI `--out-dir`, output bersih beserta checksum, serta perluasan label melalui kontrak A2. Jangan menambahkan ketujuh kelas output dari logika terpisah.
-
-Manifest `v1.draft.json` memiliki `training_ready: false`. Belum ada `v1.json` final atau processed data. Near-duplicate, izin distribusi, integrasi F2, dan review A2 tetap terbuka. Pemeriksaan integritas gold tidak menjalankan model atau mengevaluasi test.

@@ -1,0 +1,4 @@
+-c base.txt
+
+pip-tools>=7.4,<9
+ruff>=0.11,<1
