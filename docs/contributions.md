@@ -22,3 +22,5 @@ M1.1: memakai kontrak F2, ekspor deterministik tujuh target, manifest v1 dan has
 
 Koreksi akun: pengguna mengonfirmasi A3 Udhena adalah Kaa-n, bukan Udna. Akses Kaa-n aktif, empat issue A3 ditetapkan dan review PR #3 diminta. Gunggek masih menunggu menerima undangan. Total 20/24 issue memiliki assignee akun. PR A1 #28 telah dibuat dan reviewer Turziiee diminta; CI pull_request commit 39c08a3 sukses (run 46155461386). Review dan merge belum dilakukan.
 Bukti command dan batas pengujian: `reports/testing/data-qa.md` (A1); F3 Django: `tests/test_ui_foundation.py`. Anggota wajib membaca, menjalankan, dan mampu menjelaskan hasil sebelum mengklaim pemahaman individu pada presentasi.
+
+2026-11-29 — M3.1 / A2 Agung, implementasi lokal dibantu coding agent. Evaluator validation, 100 record sesuai manifest, verifikasi manual fixture 2/3 dan 13/42. Suite ML 18 tes lulus (exit 0). Ketiga contoh M3.2 dari PR #29 (452c026) dicoba langsung pada evaluator: macro-F1 cocok dengan 31/60, 1/4 dan 2/3. Ruff 0.17.6 check dan format --check lulus. Menunggu integrasi M3.2 dan review A1.
