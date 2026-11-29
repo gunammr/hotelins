@@ -52,3 +52,28 @@ Test tambahan: manifest diedit/sumber berubah, jumlah split tidak sesuai,
 JSON rusak, dan UTF-8 invalid. Keluaran `qa_failed` untuk fixture satu record
 adalah negative test yang sengaja menguji exit 1; bukan hasil dataset asli.
 Ruff dipasang hanya di container sementara, tidak mengubah dependency proyek A3.
+
+## Integrasi F2 dan ekspor — 28 November 2026
+
+Branch `feature/M1.1-final-manifest` berasal dari `sprint-0` commit `b1e51ed`.
+Validator memakai `Aspect`/`Polarity` F2, menghasilkan tujuh target integer dengan
+teks asli dan ID sumber. Output lokal: train 2478, validation 100, test 400.
+Manifest `data/manifests/v1.json` format 1.0, status `exported_pending_review`;
+`training_ready=false` hingga review A2 dan merge, bukan penilaian kualitas model.
+
+| Pemeriksaan dalam Python 3.12 container (raw mount read-only) | Hasil |
+|---|---|
+| Ruff 0.11.13 format dua file QA dan `ruff check ml` | Exit 0 |
+| `python -m unittest discover -s ml/tests -p "test_*.py" -v` | 17 test lulus, exit 0 (13 QA + 4 F2) |
+| `python -m ml.data --out-dir data/processed/v1 --manifest data/manifests/v1.json` | Exit 0 |
+| Perintah sama ditambah `--verify-manifest` | Exit 0; seluruh output cocok |
+| `Get-FileHash` pada ketiga raw dibanding draft sebelum ekspor dan v1 | Semua cocok; raw tidak berubah |
+
+Test baru membuktikan label kosong menjadi tujuh tidak-disebut, mapping negatif
+sesuai F2, dedup hanya train, gold tetap utuh, ekspor deterministik, output rusak
+ditolak, output berbeda tidak ditimpa, dan directory raw tidak boleh menjadi output.
+Hash output lengkap berada pada manifest. Raw/processed diabaikan Git dan tidak
+disertakan dalam PR. Tidak ada training, inferensi, atau evaluasi test model.
+
+Sumber/lisensi tercatat pada `docs/dataset-provenance.md`. Bukti ini tidak
+menggantikan review A2, izin distribusi tambahan, atau pengujian runtime Docker A5.

@@ -1,29 +1,30 @@
 # Checklist koordinasi AC0.1
 
-Pemilik: Guna (A1). Reviewer: Gek (A4). Sprint 0. Status: sebagian, belum selesai.
+Pemilik A1 Guna; reviewer A4 Gek. Pembaruan 28 November 2026. Masih sebagian.
 
-## Repository
+## Repository dan jalur review
 
-- [x] Remote `https://github.com/gunammr/hotelins.git` dapat dibaca pada 26 November 2026; branch `sprint-0` berhasil dipush pada 28 November 2026.
-- [x] Workspace lokal terhubung pada branch `sprint-0` dan sinkron dengan `origin/sprint-0` pada 28 November 2026; CI push commit `32e940f` lulus (run #3).
-- [ ] Branch dasar `main` tersedia di GitHub. Pemeriksaan 28 November 2026 masih tidak menemukan ref; `origin/HEAD` menunjuk `feature/M1.1-dataset-validation` pada `7033481`.
-- [ ] Visibilitas private diverifikasi; akses baca Git saja belum membuktikan visibilitas.
-- [ ] Empat username anggota tersedia dan undangan diterima.
-- [ ] Aturan main: wajib PR, satu approval, larangan force push, dan check `test` wajib lulus.
-- [ ] 24 issue induk dan subtugas diterbitkan; gunakan katalog lokal `docs/task-board.md`.
-- [ ] Lima anggota berhasil clone dan membuka PR.
+- [x] main dari baseline 7033481, bukan hasil integrasi; default branch API terverifikasi main.
+- [x] Proteksi main: wajib PR, satu approval, stale approval dibatalkan, check test strict wajib, enforce admin, force-push/delete dilarang.
+- [x] Draft PR integrasi [#3](https://github.com/gunammr/hotelins/pull/3): sprint-0 → main.
+- [x] 24 issue induk online dengan owner/reviewer, output/DoD, checklist dan label; lihat `docs/github-issues.md`.
+- [ ] Lima anggota dapat clone dan membuka PR. Akses aktif dikonfirmasi API untuk gunammr, Turziiee, Kaa-n, cocokresna; undangan gunggek telah dikirim, menunggu diterima.
+- [ ] Review modul dan merge integrasi. PR #1/#2 tetap terbuka sampai approval dan cakupan perubahan terkonfirmasi.
+- [ ] Kebijakan private dipenuhi. Repo masih public; perubahan belum dilakukan karena dukungan proteksi pada repo private/paket GitHub perlu dipastikan.
+
+Username dikonfirmasi pengguna: A1 gunammr, A2 Turziiee, A3 Kaa-n, A4 gunggek, A5 cocokresna.
+Keberadaan akun bukan bukti undangan diterima atau akses aktif.
 
 ## Kalender dan akademik
 
-- [ ] Tenggat pengumpulan dan jadwal presentasi dikonfirmasi.
-- [ ] Template IEEE resmi dan format peer-review diperoleh.
-- [ ] NIM pengumpul untuk nama ZIP dikonfirmasi.
-- [ ] Lisensi, atribusi, dan izin distribusi dataset diverifikasi.
-- [ ] Literatur minimal 10 artikel diverifikasi oleh anggota sejak sprint awal.
-- [ ] Artikel ditulis anggota sesuai aturan RTM; bukti eksperimen/UAT tidak direkayasa.
+- [ ] Tenggat pengumpulan dan jadwal presentasi dikonfirmasi pengguna/dosen.
+- [ ] Template IEEE dan format peer-review resmi tersedia.
+- [ ] NIM pengumpul dikonfirmasi, tidak ditebak dari daftar anggota.
+- [x] Metadata sumber/lisensi dan batas klaim dicatat pada `docs/dataset-provenance.md`.
+- [ ] Izin distribusi tambahan dikonfirmasi bila dibutuhkan; raw/processed tetap tidak di Git.
+- [ ] Literatur minimum 10 artikel diverifikasi anggota.
+- [ ] Artikel ditulis anggota; eksperimen/UAT/similarity tidak dikarang.
 
-## Langkah bootstrap remote
+CI hijau tidak menggantikan review manusia, manifest disetujui A2, dan Docker dua laptop. G0 belum ditutup.
 
-Repository memiliki branch fitur dan `sprint-0`, tetapi belum memiliki `main`; `origin/HEAD` masih menunjuk `feature/M1.1-dataset-validation`. Pemilik/admin membuat `main` dari baseline bersama `7033481`, bukan dari `sprint-0`, lalu mengatur default branch dan proteksi sesuai RULES. Setelah itu buat PR integrasi `sprint-0` ke `main` dan minta review pemilik tiap modul; jangan push langsung ke `main` atau menggabungkan PR duplikat.
-
-Belum dilakukan: pembuatan branch/default `main`, proteksi branch, issue online, undangan/akses anggota, kalender dan template resmi. CI hijau pada push `sprint-0` belum menjadi CI PR ke `main`. Urutan dan DoD penutupan dirinci di bagian Sprint 0 pada `PLANNING.md`. Jangan mencatat kegiatan selesai tanpa bukti GitHub atau konfirmasi resmi.
+PR data A1 [#28](https://github.com/gunammr/hotelins/pull/28) menuju sprint-0; reviewer Turziiee. CI PR untuk commit implementasi 39c08a3 sukses. PR integrasi #3 meminta review Turziiee, Kaa-n, cocokresna; permintaan bukan approval.
