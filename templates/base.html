@@ -1,10 +1,10 @@
-{# =============================================================================
-  F3 — templates/base.html | Pemilik: A4 Gek
-  Tujuan: layout HTML bersama untuk 14 halaman HOTELINS (publik + admin).
-  Halaman anak (U1/U2/U3/B2.2) memakai extends base.html lalu mengisi block.
-  Kontrak route: RULES bagian 6. Vendor lokal: RULES bagian 2 (tanpa CDN).
-  Catatan: jangan tulis tag template di dalam komentar; lexer Django tetap mem-parse.
-  ============================================================================= #}
+{% comment %}
+F3 — templates/base.html | Pemilik: A4 Gek
+Tujuan: layout HTML bersama untuk 14 halaman HOTELINS (publik + admin).
+Halaman anak (U1/U2/U3/B2.2) memakai extends base.html lalu mengisi block.
+Kontrak route: RULES bagian 6. Vendor lokal: RULES bagian 2 (tanpa CDN).
+Catatan: jangan tulis tag template di dalam komentar; lexer Django tetap mem-parse.
+{% endcomment %}
 
 {# Memuat tag static agar path CSS/JS mengarah ke folder static/ Django. #}
 {% load static %}
@@ -112,8 +112,10 @@
    </div>
    {% endif %}
 
-   {# Block content: setiap halaman mengganti isi di sini.
-      Default di bawah = scaffold F3 (contoh state + form berlabel) sampai U1–U3 siap. #}
+  {% comment %}
+  Block content: setiap halaman mengganti isi di sini.
+  Default di bawah = scaffold F3 (contoh state + form berlabel) sampai U1–U3 siap.
+  {% endcomment %}
    {% block content %}
    <section aria-labelledby="f3-scaffold-heading">
      {# Satu h1 per halaman; halaman anak wajib lanjutkan hierarki heading. #}
@@ -153,8 +155,10 @@
        <span class="hi-status hi-status--failed">failed</span>
      </p>
 
-     {# Contoh form aksesibel: setiap label terhubung via for= / id= (DoD F3).
-        Validasi bisnis tetap di server (A3); ini hanya pola UI untuk U1. #}
+    {% comment %}
+    Contoh form aksesibel: setiap label terhubung via for= / id= (DoD F3).
+    Validasi bisnis tetap di server (A3); ini hanya pola UI untuk U1.
+    {% endcomment %}
      <form class="mt-4" action="#" method="post" novalidate>
        {% csrf_token %}
        <div class="mb-3">
