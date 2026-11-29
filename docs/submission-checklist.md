@@ -8,12 +8,11 @@ Pemilik A1 Guna; reviewer A4 Gek. Pembaruan 29 November 2026. Masih sebagian.
 - [x] Proteksi main: wajib PR, satu approval, stale approval dibatalkan, check test strict wajib, enforce admin, force-push/delete dilarang.
 - [x] PR integrasi [#3](https://github.com/gunammr/hotelins/pull/3): sprint-0 → main, merged pada 29 November (`0c5f79b`); dua check `test` pada head PR sukses.
 - [x] 24 issue induk online dengan owner/reviewer, output/DoD, checklist dan label; lihat `docs/github-issues.md`.
-- [ ] Lima anggota dapat clone dan membuka PR. Akses aktif dikonfirmasi API untuk gunammr, Turziiee, Kaa-n, cocokresna; undangan gunggek telah dikirim, menunggu diterima.
-- [ ] Review modul lengkap. PR #3 sudah merged; review A5 untuk F1/F2 pada commit `15b10bc` berstatus `DISMISSED`. PR #1/#2 masih open dan menarget `feature/M1.1-dataset-validation`; pastikan tidak ada perubahan unik sebelum menutupnya sebagai superseded.
+- [ ] Lima anggota dapat clone dan membuka PR. Empat akun terverifikasi sebelumnya; identitas/akses A4 perlu diperbarui. PR UI terbaru meminta `suandewi24126-tech`, sedangkan daftar lama menyebut `gunggek`.
+- [ ] Review modul lengkap. PR #3 sudah merged; review A5 untuk F1/F2 pada commit `15b10bc` berstatus `DISMISSED`. PR #1/#2 kini juga sudah merged ke branch lama; jangan melakukan merge ulang.
 - [ ] Kebijakan private dipenuhi. Repo masih public; perubahan belum dilakukan karena dukungan proteksi pada repo private/paket GitHub perlu dipastikan.
 
-Username dikonfirmasi pengguna: A1 gunammr, A2 Turziiee, A3 Kaa-n, A4 gunggek, A5 cocokresna.
-Keberadaan akun bukan bukti undangan diterima atau akses aktif.
+Username yang tercatat sebelumnya: A1 gunammr, A2 Turziiee, A3 Kaa-n, A4 gunggek, A5 cocokresna. Hubungan `suandewi24126-tech` dengan A4 belum dibuktikan dalam checklist. Keberadaan akun bukan bukti akses aktif.
 
 ## Kalender dan akademik
 
@@ -28,3 +27,5 @@ Keberadaan akun bukan bukti undangan diterima atau akses aktif.
 CI hijau tidak menggantikan review manusia, manifest disetujui A2, dan Docker dua laptop. G0 belum ditutup.
 
 PR data A1 [#28](https://github.com/gunammr/hotelins/pull/28) telah merged ke `sprint-0`; hasilnya masuk `main` melalui PR #3. A2 menyetujui hasil manifest di head PR #3. PR #3 meminta review Turziiee, Kaa-n, cocokresna; approval A5 F1/F2 kemudian tercatat `DISMISSED` dan belum ada approval A5 lebih baru.
+
+Pemeriksaan gate terbaru dan tindak lanjut tiap anggota: [g0-closeout-2026-11-29.md](g0-closeout-2026-11-29.md). Sprint 0 tetap aktif.
