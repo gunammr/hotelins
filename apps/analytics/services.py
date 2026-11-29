@@ -4,9 +4,8 @@ from typing import TypedDict
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
-from django.db.models import F
 
-from apps.analysis.models import AnalysisJob, AnalysisResult, AspectSentiment
+from apps.analysis.models import AnalysisJob
 from apps.reviews.models import Review
 from ml.schema import SCHEMA_VERSION, Aspect, Polarity
 
@@ -60,47 +59,78 @@ def _active_model_version() -> str:
 
 def get_analytics_data() -> AnalyticsData:
     model_version = _active_model_version()
-    reviews = list(Review.objects.order_by().values("id", "rating", "version"))
-    review_ids = [review["id"] for review in reviews]
-
-    jobs_by_review = {}
-    current_results = {}
-    if review_ids:
-        jobs_by_review = {
-            job["review_id"]: job
-            for job in AnalysisJob.objects.filter(review_id__in=review_ids).values(
-                "review_id",
-                "status",
-                "target_review_version",
-                "target_model_version",
-            )
-        }
-        result_rows = list(
-            AnalysisResult.objects.filter(
-                review_id__in=review_ids,
-                review_version=F("review__version"),
-                model_version=model_version,
-                schema_version=SCHEMA_VERSION,
-            ).values("id", "review_id")
+    # One joined SELECT gives PostgreSQL one statement-level snapshot.
+    source_rows = list(
+        Review.objects.order_by().values(
+            "id",
+            "rating",
+            "version",
+            "analysis_job__status",
+            "analysis_job__target_review_version",
+            "analysis_job__target_model_version",
+            "analysis_result__id",
+            "analysis_result__review_version",
+            "analysis_result__model_version",
+            "analysis_result__schema_version",
+            "analysis_result__aspects__aspect",
+            "analysis_result__aspects__polarity",
         )
-        result_review_ids = {
-            result["id"]: result["review_id"] for result in result_rows
-        }
-        aspects_by_result: dict[object, list[tuple[str, str]]] = {}
-        if result_review_ids:
-            for result_id, aspect, polarity in AspectSentiment.objects.filter(
-                result_id__in=result_review_ids
-            ).values_list("result_id", "aspect", "polarity"):
-                aspects_by_result.setdefault(result_id, []).append((aspect, polarity))
+    )
 
-            expected_aspects = {aspect.name for aspect in Aspect}
-            for result_id, review_id in result_review_ids.items():
-                rows = aspects_by_result.get(result_id, [])
-                if (
-                    len(rows) == len(Aspect)
-                    and {aspect for aspect, _ in rows} == expected_aspects
-                ):
-                    current_results[review_id] = dict(rows)
+    reviews_by_id = {}
+    jobs_by_review = {}
+    result_review_ids = {}
+    aspects_by_result: dict[object, list[tuple[str, str]]] = {}
+    for row in source_rows:
+        review_id = row["id"]
+        reviews_by_id.setdefault(
+            review_id,
+            {
+                "id": review_id,
+                "rating": row["rating"],
+                "version": row["version"],
+            },
+        )
+
+        if row["analysis_job__status"] is not None:
+            jobs_by_review.setdefault(
+                review_id,
+                {
+                    "status": row["analysis_job__status"],
+                    "target_review_version": row["analysis_job__target_review_version"],
+                    "target_model_version": row["analysis_job__target_model_version"],
+                },
+            )
+
+        result_id = row["analysis_result__id"]
+        if (
+            result_id is None
+            or row["analysis_result__review_version"] != row["version"]
+            or row["analysis_result__model_version"] != model_version
+            or row["analysis_result__schema_version"] != SCHEMA_VERSION
+            or row["analysis_result__aspects__aspect"] is None
+        ):
+            continue
+
+        result_review_ids[result_id] = review_id
+        aspects_by_result.setdefault(result_id, []).append(
+            (
+                row["analysis_result__aspects__aspect"],
+                row["analysis_result__aspects__polarity"],
+            )
+        )
+
+    current_results = {}
+    expected_aspects = {aspect.name for aspect in Aspect}
+    for result_id, review_id in result_review_ids.items():
+        rows = aspects_by_result[result_id]
+        if (
+            len(rows) == len(Aspect)
+            and {aspect for aspect, _ in rows} == expected_aspects
+        ):
+            current_results[review_id] = dict(rows)
+
+    reviews = list(reviews_by_id.values())
 
     analysis_counts = {
         AnalysisJob.Status.DONE: 0,

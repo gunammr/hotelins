@@ -1,6 +1,8 @@
 from django.conf import settings
+from django.db import connection
 from django.db import transaction
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from apps.analysis.models import AnalysisJob, AnalysisResult, AspectSentiment
@@ -239,6 +241,27 @@ class AnalyticsServiceTests(TestCase):
         self.assertEqual(data["summary"]["analyzed_reviews"], 0)
         self.assertEqual(data["summary"]["analysis_counts"]["stale"], 1)
         self.assertEqual(data["summary"]["analysis_counts"]["done"], 0)
+
+    def test_analytics_inputs_are_read_in_one_snapshot_query(self):
+        review, job = self.create_review(5)
+        self.add_result(review, {"LOKASI": Polarity.POSITIF.name})
+        job.status = AnalysisJob.Status.DONE
+        job.save(update_fields=("status",))
+        self.create_review(3)
+
+        with CaptureQueriesContext(connection) as queries:
+            data = get_analytics_data()
+
+        select_queries = [
+            query
+            for query in queries
+            if query["sql"].lstrip().upper().startswith("SELECT")
+        ]
+        summary = data["summary"]
+        self.assertEqual(len(select_queries), 1)
+        self.assertEqual(summary["total_reviews"], 2)
+        self.assertEqual(summary["analyzed_reviews"], 1)
+        self.assertEqual(sum(summary["analysis_counts"].values()), 2)
 
     def test_empty_dataset_returns_null_rates_and_zero_counts(self):
         data = get_analytics_data()

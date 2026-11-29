@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from django.core.management import call_command
-from django.db import OperationalError
+from django.db import IntegrityError, OperationalError
 from django.test import SimpleTestCase
 from django.utils import timezone
 from ml.inference import ModelLoadError
@@ -145,3 +145,45 @@ class WorkerHealthTests(SimpleTestCase):
         self.assertIsNotNone(status)
         self.assertTrue(status.model_loaded)
         self.assertIsNone(status.error_code)
+
+    def test_worker_retries_after_operational_database_error(self):
+        with (
+            patch("apps.analysis.worker.load_worker_predictor"),
+            patch(
+                "apps.analysis.worker.process_next_job",
+                side_effect=OperationalError("temporary connection failure"),
+            ) as process_next_job,
+            patch(
+                "apps.analysis.worker.time.sleep",
+                side_effect=RuntimeError("stop worker loop"),
+            ),
+        ):
+            with self.assertLogs("apps.analysis.worker", level="ERROR"):
+                with self.assertRaisesRegex(RuntimeError, "stop worker loop"):
+                    run_worker()
+
+        process_next_job.assert_called_once()
+        status = read_worker_status()
+
+        self.assertIsNotNone(status)
+        self.assertTrue(status.model_loaded)
+        self.assertEqual(status.error_code, "database_unavailable")
+
+    def test_worker_stops_on_non_operational_database_error(self):
+        with (
+            patch("apps.analysis.worker.load_worker_predictor"),
+            patch(
+                "apps.analysis.worker.process_next_job",
+                side_effect=IntegrityError("constraint violation"),
+            ) as process_next_job,
+        ):
+            with self.assertLogs("apps.analysis.worker", level="ERROR"):
+                with self.assertRaisesRegex(IntegrityError, "constraint violation"):
+                    run_worker()
+
+        process_next_job.assert_called_once()
+        status = read_worker_status()
+
+        self.assertIsNotNone(status)
+        self.assertTrue(status.model_loaded)
+        self.assertEqual(status.error_code, "database_error")

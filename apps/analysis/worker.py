@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from django.db import DatabaseError
+from django.db import DatabaseError, OperationalError
 from django.utils import timezone
 from ml.inference import ModelLoadError, Predictor, load_predictor
 from ml.schema import PredictionError, validate_prediction
@@ -194,14 +194,21 @@ def run_worker() -> None:
                 lease_seconds=lease_seconds,
                 max_attempts=max_attempts,
             )
-        except DatabaseError:
-            logger.error("Database operation failed in ABSA worker.")
+        except OperationalError:
+            logger.exception("Retryable database operation failed in ABSA worker.")
             write_worker_status(
                 model_loaded=True,
                 error_code="database_unavailable",
             )
             time.sleep(poll_seconds)
             continue
+        except DatabaseError:
+            logger.exception("Non-retryable database error in ABSA worker; stopping.")
+            write_worker_status(
+                model_loaded=True,
+                error_code="database_error",
+            )
+            raise
 
         write_worker_status(model_loaded=True)
         if not processed:
