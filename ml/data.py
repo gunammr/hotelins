@@ -41,43 +41,46 @@ def text_hash(path: Path) -> str:
 def load_rows(path: Path, aspects: set[str], polarities: set[str]) -> list[dict]:
     rows = []
     ids = set()
-    for line_number, line in enumerate(
-        path.read_text(encoding="utf-8").splitlines(), 1
-    ):
-        where = f"{path.name}:{line_number}"
-        try:
-            row = json.loads(line)
-        except json.JSONDecodeError as exc:
-            raise ValueError(f"{where}: JSON tidak valid") from exc
-        if not isinstance(row, dict):
-            raise ValueError(f"{where}: record harus object")
-        for key in ("review_id", "corpus_review_id"):
-            if type(row.get(key)) is not int or row[key] < 0:
-                raise ValueError(f"{where}: {key} harus integer nonnegatif")
-        if row["review_id"] in ids:
-            raise ValueError(f"{where}: review_id duplikat")
-        ids.add(row["review_id"])
-        for key in ("text", "hotel", "city"):
-            if not isinstance(row.get(key), str) or not normalize(row[key]):
-                raise ValueError(f"{where}: {key} kosong/tidak valid")
-        if type(row.get("rating")) is not int or not 1 <= row["rating"] <= 5:
-            raise ValueError(f"{where}: rating harus integer 1–5")
-        if type(row.get("verified")) is not bool:
-            raise ValueError(f"{where}: verified harus boolean")
-        labels = row.get("labels")
-        if not isinstance(labels, list):
-            raise ValueError(f"{where}: labels harus list (boleh kosong)")
-        seen = set()
-        for label in labels:
-            if not isinstance(label, dict):
-                raise ValueError(f"{where}: label harus object")
-            aspect, polarity = label.get("aspect"), label.get("polarity")
-            if not isinstance(aspect, str) or aspect not in aspects or aspect in seen:
-                raise ValueError(f"{where}: aspek asing/duplikat")
-            if not isinstance(polarity, str) or polarity not in polarities:
-                raise ValueError(f"{where}: polaritas sumber tidak valid")
-            seen.add(aspect)
-        rows.append(row)
+    with path.open(encoding="utf-8") as source:
+        for line_number, line in enumerate(source, 1):
+            where = f"{path.name}:{line_number}"
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{where}: JSON tidak valid") from exc
+            if not isinstance(row, dict):
+                raise ValueError(f"{where}: record harus object")
+            for key in ("review_id", "corpus_review_id"):
+                if type(row.get(key)) is not int or row[key] < 0:
+                    raise ValueError(f"{where}: {key} harus integer nonnegatif")
+            if row["review_id"] in ids:
+                raise ValueError(f"{where}: review_id duplikat")
+            ids.add(row["review_id"])
+            for key in ("text", "hotel", "city"):
+                if not isinstance(row.get(key), str) or not normalize(row[key]):
+                    raise ValueError(f"{where}: {key} kosong/tidak valid")
+            if type(row.get("rating")) is not int or not 1 <= row["rating"] <= 5:
+                raise ValueError(f"{where}: rating harus integer 1–5")
+            if type(row.get("verified")) is not bool:
+                raise ValueError(f"{where}: verified harus boolean")
+            labels = row.get("labels")
+            if not isinstance(labels, list):
+                raise ValueError(f"{where}: labels harus list (boleh kosong)")
+            seen = set()
+            for label in labels:
+                if not isinstance(label, dict):
+                    raise ValueError(f"{where}: label harus object")
+                aspect, polarity = label.get("aspect"), label.get("polarity")
+                if (
+                    not isinstance(aspect, str)
+                    or aspect not in aspects
+                    or aspect in seen
+                ):
+                    raise ValueError(f"{where}: aspek asing/duplikat")
+                if not isinstance(polarity, str) or polarity not in polarities:
+                    raise ValueError(f"{where}: polaritas sumber tidak valid")
+                seen.add(aspect)
+            rows.append(row)
     return rows
 
 

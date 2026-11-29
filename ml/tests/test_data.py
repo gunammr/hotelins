@@ -195,6 +195,22 @@ class DatasetTests(unittest.TestCase):
         self.assertNotEqual(normalize("bagus"), normalize("tidak bagus"))
         self.assertNotEqual(normalize("bagus"), normalize("bagus!"))
 
+    def test_load_rows_preserves_unicode_line_separator_inside_record(self):
+        with tempfile.TemporaryDirectory() as folder:
+            raw, _ = self.make_sources(folder)
+            path = raw / "train_silver.jsonl"
+            row = json.loads(path.read_text(encoding="utf-8"))
+            row["text"] = "Hotel bagus\u2028dan nyaman"
+            path.write_text(
+                json.dumps(row, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+
+            rows = load_rows(path, {"Lokasi"}, {"POSITIF"})
+
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["text"], row["text"])
+
     def test_gold_priority_and_lowest_id(self):
         plan = clean_plan(
             {
