@@ -109,5 +109,8 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# Project-level static/ (A4: tokens, vendor). Required for {% static %} finders
+# and collectstatic/WhiteNoise; without this, only app/*/static is discovered.
+STATICFILES_DIRS = [BASE_DIR / "static"]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
