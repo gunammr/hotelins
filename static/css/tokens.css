@@ -27,11 +27,12 @@
   --hi-color-positif-bg: #e7f6ec;
   --hi-color-negatif: #b42318;
   --hi-color-negatif-bg: #fdecea;
-  --hi-color-netral: #6b7280;
+  /* Teks badge ≥ 4.5:1 vs latar (WCAG AA; review A3 F3). */
+  --hi-color-netral: #4b5563;          /* 6.87:1 pada #f3f4f6 */
   --hi-color-netral-bg: #f3f4f6;
-  /* TIDAK_DISEBUT ≠ NETRAL — token terpisah wajib. */
-  --hi-color-tidak-disebut: #9ca3af;
-  --hi-color-tidak-disebut-bg: #f9fafb;
+  /* TIDAK_DISEBUT ≠ NETRAL — token terpisah wajib; abu dingin agar beda visual. */
+  --hi-color-tidak-disebut: #52606d;   /* 5.74:1 pada #eef2f6 */
+  --hi-color-tidak-disebut-bg: #eef2f6;
 
   /* Status analisis / umpan balik form. */
   --hi-color-pending: #a16207;         /* Job menunggu worker */
