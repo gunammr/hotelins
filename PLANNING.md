@@ -266,7 +266,7 @@ Tujuan: modul inti tiap anggota berfungsi dan dapat diuji tanpa menunggu seluruh
 
 Tujuan: semua komponen terhubung. Target alur: tamu mengirim ulasan, data tersimpan, worker memproses dengan model ABSA nyata, tujuh aspek tersimpan, dashboard menampilkan hasil.
 
-- [ ] **M1.4** A2 Agung, rev A5, 0,5 HO, hari pertama Sprint 2 (memblokir I1.3). Bundle `baseline-v1` dengan manifest dan checksum, loader baseline di `ml/inference.py`, bundle hilang/rusak gagal jelas, prosedur distribusi melalui release privat atau folder bersama. Bukti: belum ada.
+- [ ] **M1.4** A2 Agung, rev A5, 0,5 HO, hari pertama Sprint 2 (memblokir I1.3). Bundle `baseline-v1` dengan manifest dan checksum, loader baseline di `ml/inference.py`, bundle hilang/rusak gagal jelas, prosedur distribusi melalui release privat atau folder bersama. Draf lokal A2: `reports/experiments/baseline-v1-handoff.md`, 700 prediksi validation identik, bundle hilang/rusak ditolak. Menunggu distribusi privat, integrasi dependency runtime dan review A5.
 - [ ] **M2.3** A2 Agung, rev A1, 1,25 HO. Grid IndoBERT (learning rate 2e-5/3e-5, early stopping), checkpoint terpilih via validation, bundle dapat dimuat offline. Bukti: belum ada.
 - [ ] **M3.3** A2 Agung, rev A1, 0,5 HO. `reports/experiments/validation-comparison.md` untuk kedua model; test belum dibuka. Bukti: belum ada.
 - [ ] **B1.2** A3 Udhena, rev A4, 0,5 HO. Admin API list/detail/PATCH (version, 409)/DELETE/retry (memanggil fungsi retry milik A5), field analisis dan status pada API publik/admin. Bukti: belum ada.
