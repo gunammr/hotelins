@@ -92,6 +92,12 @@
 }
 
 /* ---------- Dasar dokumen ---------- */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   font-family: var(--hi-font-sans);
@@ -139,6 +145,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 /* Area konten: melebar, terpusat, padding nyaman. */
@@ -179,6 +186,9 @@ body {
   font-size: var(--hi-fs-xs);
   font-weight: 600;
   line-height: 1.4;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Varian polaritas & job — dipasangkan dengan class di base.html / halaman nanti. */

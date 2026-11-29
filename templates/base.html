@@ -81,15 +81,15 @@
        <div class="navbar-nav ms-lg-auto align-items-lg-center gap-lg-2">
          {% if user.is_authenticated and user.is_staff %}
          {# Hanya staff aktif yang melihat Dashboard (definisi admin RULES). #}
-         <a class="nav-link" href="/dashboard/">Dashboard</a>
+         <a class="nav-link" href="{% url 'analytics:dashboard_home' %}">Dashboard</a>
          {# Logout wajib POST + CSRF — bukan link GET (RULES bagian 6). #}
-         <form method="post" action="/accounts/logout/" class="d-inline">
+         <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
            {% csrf_token %}
            <button type="submit" class="btn btn-link nav-link border-0 p-0 align-baseline">Keluar</button>
          </form>
          {% else %}
          {# Tamu / non-staff: masuk ke login; tidak ada registrasi publik. #}
-         <a class="btn btn-sm hi-btn-primary btn-primary px-3" href="/accounts/login/">Masuk admin</a>
+         <a class="btn btn-sm hi-btn-primary btn-primary px-3" href="{% url 'accounts:login' %}">Masuk admin</a>
          {% endif %}
        </div>
        {% endblock %}

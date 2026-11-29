@@ -8,6 +8,10 @@ urlpatterns = [
         include(("apps.accounts.urls", "accounts"), namespace="accounts"),
     ),
     path(
+        "dashboard/",
+        include(("apps.analytics.urls", "analytics"), namespace="analytics"),
+    ),
+    path(
         "health/",
         include(("config.health_urls", "health"), namespace="health"),
     ),
