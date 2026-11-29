@@ -30,3 +30,5 @@ Koreksi akun: pengguna mengonfirmasi A3 Udhena adalah Kaa-n, bukan Udna. Akses K
 Bukti command dan batas pengujian: `reports/testing/data-qa.md` (A1); F3 Django: `tests/test_ui_foundation.py`. Anggota wajib membaca, menjalankan, dan mampu menjelaskan hasil sebelum mengklaim pemahaman individu pada presentasi.
 
 2026-11-29 — M3.1 / A2 Agung, implementasi lokal dibantu coding agent. Evaluator validation, 100 record sesuai manifest, verifikasi manual fixture 2/3 dan 13/42. Suite ML 18 tes lulus (exit 0). Ketiga contoh M3.2 dari PR #29 (452c026) dicoba langsung pada evaluator: macro-F1 cocok dengan 31/60, 1/4 dan 2/3. Ruff 0.17.6 check dan format --check lulus. Menunggu integrasi M3.2 dan review A1.
+
+2026-11-29 — A2 Agung, coding agent atas instruksi Agung. Draft PR #30 untuk M3.1. M1.3 pada `ae55132` dan M2.2 pada `706e1d6` dikerjakan atas arahan Agung untuk melanjutkan eksperimen. Laporan agregat dan command ada di `reports/experiments/baseline-sprint1.md` serta `reports/experiments/indobert-smoke.md`. Smoke IndoBERT CPU dan reload prediksi baseline exit 0; 18 tes ML, Ruff check dan format --check lulus. Review A1 masih diperlukan.

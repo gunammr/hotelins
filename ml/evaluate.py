@@ -62,7 +62,9 @@ def evaluate_predictions(targets, predictions):
     }
 
 
-def load_validation(manifest_path, data_dir):
+def load_split(manifest_path, data_dir, split):
+    if split not in ("train", "val", "test"):
+        raise ValueError("Split tidak dikenal.")
     manifest = json.loads(manifest_path.read_bytes())
     if (
         manifest["manifest_version"] != "1.0"
@@ -72,20 +74,24 @@ def load_validation(manifest_path, data_dir):
         or manifest["issues"]
     ):
         raise ValueError("Manifest tidak sesuai kontrak data F2.")
-    (entry,) = [item for item in manifest["outputs"] if item["split"] == "val"]
-    content = (data_dir / "val.jsonl").read_bytes()
+    (entry,) = [item for item in manifest["outputs"] if item["split"] == split]
+    content = (data_dir / f"{split}.jsonl").read_bytes()
     if (
-        entry["file"] != "val.jsonl"
+        entry["file"] != f"{split}.jsonl"
         or hashlib.sha256(content).hexdigest() != entry["sha256"]
         or len(content) != entry["bytes"]
     ):
-        raise ValueError("Berkas validation tidak cocok dengan manifest.")
+        raise ValueError(f"Berkas {split} tidak cocok dengan manifest.")
     rows = [json.loads(line) for line in content.split(b"\n") if line]
     if len(rows) != entry["records"] or len({r["review_id"] for r in rows}) != len(
         rows
     ):
         raise ValueError("Jumlah record atau ID validation tidak valid.")
     return rows
+
+
+def load_validation(manifest_path, data_dir):
+    return load_split(manifest_path, data_dir, "val")
 
 
 def main(argv=None):
