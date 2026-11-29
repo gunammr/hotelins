@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Jenis Kamar | HOTELINS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="hi-public-hero" aria-labelledby="rooms-heading">
+  <h1 id="rooms-heading">Jenis Kamar</h1>
+  <p>Daftar tipe kamar hotel. Foto galeri menunggu aset berprovenance.</p>
+</section>
+
+{% if using_demo or not hotel %}
+<div class="hi-demo-banner mb-4 rounded" role="note">
+  DEMO — daftar kamar scaffold U1.
+</div>
+{% endif %}
+
+{% if room_types %}
+<div class="hi-public-list">
+  {% for room in room_types %}
+  <article class="hi-public-item">
+    <h3>{{ room.name }}</h3>
+    <p class="text-secondary mb-2">{{ room.description|default:"Deskripsi belum diisi." }}</p>
+    <dl class="hi-public-meta">
+      <div>
+        <dt>Kapasitas</dt>
+        <dd>{{ room.capacity }}</dd>
+      </div>
+      <div>
+        <dt>Luas</dt>
+        <dd>{% if room.area_m2 %}{{ room.area_m2 }} m²{% else %}—{% endif %}</dd>
+      </div>
+      <div>
+        <dt>Tempat tidur</dt>
+        <dd>{{ room.bed_info|default:"—" }}</dd>
+      </div>
+    </dl>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="hi-empty" role="status">Belum ada jenis kamar. Seed DEMO tidak mengarang kamar; isi lewat B2.2.</div>
+{% endif %}
+{% endblock %}

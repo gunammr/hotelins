@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Berikan Ulasan | HOTELINS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="hi-public-hero" aria-labelledby="review-form-heading">
+  <h1 id="review-form-heading">Berikan Ulasan</h1>
+  <p>
+    Form scaffold U1. Pengiriman penuh memakai fetch + Idempotency-Key ke API
+    akan dihubungkan pada penyelesaian U1.
+  </p>
+</section>
+
+<div class="hi-demo-banner mb-4 rounded" role="note">
+  DEMO — submit saat ini hanya menampilkan pesan; data belum disimpan.
+</div>
+
+<form class="hi-public-panel" method="post" novalidate>
+  {% csrf_token %}
+  <div class="mb-3">
+    <label class="form-label" for="id_guest_name">Nama tamu (opsional)</label>
+    <input class="form-control" type="text" id="id_guest_name" name="guest_name" maxlength="100" autocomplete="name">
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="id_rating">Rating</label>
+    <select class="form-select" id="id_rating" name="rating" required>
+      <option value="">Pilih 1–5</option>
+      <option value="5">5</option>
+      <option value="4">4</option>
+      <option value="3">3</option>
+      <option value="2">2</option>
+      <option value="1">1</option>
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="id_text">Ulasan</label>
+    <textarea class="form-control" id="id_text" name="text" rows="4" minlength="10" maxlength="5000" required></textarea>
+    <div class="form-text">Minimal 10 dan maksimal 5.000 karakter setelah trim.</div>
+  </div>
+  <button type="submit" class="btn hi-btn-primary btn-primary">Kirim ulasan (scaffold)</button>
+</form>
+{% endblock %}

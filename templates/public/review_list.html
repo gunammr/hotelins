@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Ulasan | HOTELINS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="hi-public-hero" aria-labelledby="reviews-heading">
+  <h1 id="reviews-heading">Ulasan</h1>
+  <p>Daftar ulasan terbaru. Filter penuh dan status analisis dilengkapi pada U1 final.</p>
+  <div class="hi-public-actions">
+    <a class="btn hi-btn-primary btn-primary" href="{% url 'reviews:review_create' %}">Berikan ulasan</a>
+  </div>
+</section>
+
+<div class="hi-demo-banner mb-4 rounded" role="note">
+  DEMO scaffold — filter API publik belum dihubungkan ke UI ini.
+</div>
+
+{% if reviews %}
+<div class="hi-public-list">
+  {% for review in reviews %}
+  <article class="hi-public-item">
+    <h3>
+      {{ review.guest_name|default:"Tamu anonim" }}
+      · rating {{ review.rating }}/5
+    </h3>
+    <p class="mb-0">{{ review.review_text }}</p>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="hi-empty" role="status">
+  Belum ada ulasan. Jadilah yang pertama
+  <a href="{% url 'reviews:review_create' %}">memberi ulasan</a>.
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,203 @@
+/* =============================================================================
+   A4 — static/css/login.css
+   Login split (adaptasi f3-base-preview.html). Auth tetap Django username/password.
+   ============================================================================= */
+
+body.hi-page-login .hi-navbar,
+body.hi-page-login .hi-footer {
+  display: none;
+}
+
+body.hi-page-login .hi-main {
+  max-width: none;
+  width: 100%;
+  padding: 0;
+}
+
+.hi-login-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+  width: 100%;
+}
+
+.hi-login-left {
+  background:
+    linear-gradient(180deg, rgba(11, 27, 52, 0.82) 0%, rgba(9, 22, 43, 0.9) 100%),
+    linear-gradient(135deg, #1a3358 0%, #2c3f5a 55%, #11223b 100%);
+  color: var(--hi-color-on-brand);
+  padding: var(--hi-space-6);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--hi-space-5);
+  min-width: 0;
+}
+
+.hi-login-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.hi-login-brand:hover {
+  color: #fff;
+}
+
+.hi-login-brand-box {
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #f3cf8b;
+  font-family: var(--hi-font-display);
+  font-weight: 700;
+}
+
+.hi-login-hero-copy h1 {
+  margin: 0;
+  font-family: var(--hi-font-display);
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  line-height: 1.15;
+}
+
+.hi-login-hero-copy p {
+  margin: var(--hi-space-3) 0 0;
+  color: #d6dde8;
+  max-width: 28rem;
+}
+
+.hi-login-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--hi-space-3);
+}
+
+.hi-login-stat-card {
+  background: rgba(15, 29, 52, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--hi-radius-md);
+  padding: var(--hi-space-3) var(--hi-space-4);
+  min-width: 0;
+}
+
+.hi-login-stat-num {
+  font-size: var(--hi-fs-lg);
+  font-weight: 700;
+}
+
+.hi-login-stat-lbl {
+  font-size: var(--hi-fs-xs);
+  color: #d6dde8;
+  margin-top: 0.15rem;
+}
+
+.hi-login-right {
+  background: var(--hi-color-bg);
+  padding: var(--hi-space-6) var(--hi-space-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.hi-login-form-box {
+  width: 100%;
+  max-width: 25rem;
+}
+
+.hi-login-title {
+  margin: 0;
+  font-family: var(--hi-font-display);
+  font-size: 1.75rem;
+  color: var(--hi-color-brand);
+}
+
+.hi-login-sub {
+  margin: 0.4rem 0 1.35rem;
+  font-size: var(--hi-fs-sm);
+  color: var(--hi-color-ink-muted);
+}
+
+.hi-login-field {
+  margin-bottom: 0.9rem;
+}
+
+.hi-login-field label {
+  display: block;
+  font-size: var(--hi-fs-sm);
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  color: var(--hi-color-brand);
+}
+
+.hi-login-control {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #d5cebe;
+  border-radius: 0.45rem;
+  background: var(--hi-color-surface);
+  color: var(--hi-color-ink);
+  font: inherit;
+}
+
+.hi-login-control.is-invalid {
+  border-color: var(--hi-color-failed);
+}
+
+.hi-login-pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.hi-login-pw-wrap .hi-login-control {
+  padding-right: 2.6rem;
+}
+
+.hi-login-pw-toggle {
+  position: absolute;
+  right: 0.5rem;
+  background: transparent;
+  border: 0;
+  color: var(--hi-color-ink-muted);
+  cursor: pointer;
+  padding: 0.25rem 0.35rem;
+  border-radius: 0.3rem;
+  font-size: var(--hi-fs-xs);
+  font-weight: 600;
+}
+
+.hi-login-submit {
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+.hi-login-footer-note {
+  margin-top: 1.1rem;
+  text-align: center;
+  font-size: var(--hi-fs-sm);
+  color: var(--hi-color-ink-muted);
+}
+
+@media (max-width: 860px) {
+  .hi-login-split {
+    grid-template-columns: 1fr;
+  }
+
+  .hi-login-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .hi-login-left,
+  .hi-login-right {
+    padding: var(--hi-space-5) var(--hi-space-3);
+  }
+}

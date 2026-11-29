@@ -1,0 +1,296 @@
+/* =============================================================================
+   A4 — static/css/public.css
+   Gaya halaman publik (adaptasi bertahap dari f3-base-preview.html).
+   Memakai token produksi (--hi-color-*). Tanpa CDN.
+   ============================================================================= */
+
+.hi-home-hero {
+  background:
+    linear-gradient(180deg, rgba(10, 24, 46, 0.72) 0%, rgba(8, 19, 36, 0.86) 100%),
+    linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+  color: var(--hi-color-on-brand);
+  padding: 4rem 1rem;
+  text-align: center;
+  border-radius: var(--hi-radius-md);
+  margin-bottom: var(--hi-space-5);
+}
+
+.hi-home-hero h1 {
+  margin: 0 0 0.65rem;
+  font-family: var(--hi-font-display);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  line-height: 1.18;
+}
+
+.hi-home-hero h1 span {
+  color: #e5b559;
+}
+
+.hi-home-hero p {
+  max-width: 38rem;
+  margin: 0 auto 1.35rem;
+  color: #e2e8f0;
+  font-size: var(--hi-fs-sm);
+}
+
+.hi-home-hero-actions {
+  display: flex;
+  gap: 0.65rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.hi-btn-gold {
+  background: #9a6b19;
+  border: 1px solid #9a6b19;
+  color: #fff;
+  border-radius: 0.45rem;
+  padding: 0.55rem 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.hi-btn-gold:hover {
+  background: #7f5611;
+  color: #fff;
+}
+
+.hi-btn-outline-light {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: #fff;
+  border-radius: 0.45rem;
+  padding: 0.55rem 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.hi-btn-outline-light:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.hi-home-section {
+  margin: 0 auto var(--hi-space-6);
+}
+
+.hi-home-sec-head {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.hi-home-sec-head h2 {
+  margin: 0 0 0.4rem;
+  font-family: var(--hi-font-display);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  color: var(--hi-color-brand);
+}
+
+.hi-home-sec-head p {
+  margin: 0 auto;
+  max-width: 36rem;
+  font-size: var(--hi-fs-sm);
+  color: var(--hi-color-ink-muted);
+}
+
+.hi-about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1.75rem;
+  align-items: center;
+}
+
+.hi-about-visual {
+  background: linear-gradient(135deg, #1e3354, #3b4d6b);
+  border-radius: 0.75rem;
+  min-height: 15rem;
+  padding: 1.25rem;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border: 1px solid var(--hi-color-border);
+}
+
+.hi-about-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.1rem 0;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--hi-color-border);
+  border-bottom: 1px solid var(--hi-color-border);
+}
+
+.hi-about-metrics strong {
+  display: block;
+  font-size: 1.125rem;
+  color: var(--hi-color-brand);
+}
+
+.hi-about-metrics span {
+  font-size: var(--hi-fs-xs);
+  color: var(--hi-color-ink-muted);
+}
+
+.hi-grid-4-home,
+.hi-grid-3-home {
+  display: grid;
+  gap: 1rem;
+}
+
+.hi-grid-4-home {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.hi-grid-3-home {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.hi-home-card {
+  background: var(--hi-color-surface);
+  border: 1px solid var(--hi-color-border);
+  border-radius: 0.65rem;
+  padding: 1rem;
+  min-width: 0;
+}
+
+.hi-home-card h3,
+.hi-home-card strong {
+  color: var(--hi-color-brand);
+  font-size: var(--hi-fs-sm);
+}
+
+.hi-home-card p {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  color: var(--hi-color-ink-muted);
+}
+
+.hi-room-thumb {
+  height: 8.1rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(135deg, #172a49, #334868);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: flex-end;
+  padding: 0.65rem;
+  color: #f3cf8b;
+  font-size: var(--hi-fs-xs);
+  font-weight: 700;
+}
+
+.hi-guest-band {
+  background: var(--hi-color-brand);
+  color: var(--hi-color-on-brand);
+  border-radius: var(--hi-radius-md);
+  padding: 2rem 1rem;
+  margin-bottom: var(--hi-space-6);
+}
+
+.hi-guest-band h2 {
+  margin: 0 0 0.25rem;
+  font-family: var(--hi-font-display);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  text-align: center;
+}
+
+.hi-guest-band .hi-guest-sub {
+  margin: 0 auto 1.35rem;
+  text-align: center;
+  font-size: var(--hi-fs-sm);
+  color: #cbd5e1;
+}
+
+.hi-star-row {
+  display: grid;
+  grid-template-columns: 4.8rem minmax(0, 1fr) 2.2rem;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.55rem;
+  font-size: 0.75rem;
+}
+
+.hi-star-track {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.hi-star-fill {
+  height: 100%;
+  background: #e5b559;
+  border-radius: 999px;
+}
+
+.hi-public-panel {
+  background: var(--hi-color-surface);
+  border: 1px solid var(--hi-color-border);
+  border-radius: var(--hi-radius-md);
+  padding: var(--hi-space-5);
+  margin-bottom: var(--hi-space-4);
+}
+
+.hi-public-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--hi-space-3);
+  margin-top: var(--hi-space-4);
+}
+
+.hi-public-meta dt {
+  font-size: var(--hi-fs-xs);
+  color: var(--hi-color-ink-muted);
+  margin: 0;
+}
+
+.hi-public-meta dd {
+  margin: 0.15rem 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hi-public-list {
+  display: grid;
+  gap: var(--hi-space-3);
+}
+
+.hi-public-item {
+  background: var(--hi-color-surface);
+  border: 1px solid var(--hi-color-border);
+  border-radius: var(--hi-radius-md);
+  padding: var(--hi-space-4);
+}
+
+.hi-public-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hi-space-3);
+  margin-top: var(--hi-space-4);
+}
+
+@media (max-width: 991.98px) {
+  .hi-about-grid,
+  .hi-grid-4-home,
+  .hi-grid-3-home {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .hi-home-hero {
+    padding: 2.5rem 0.85rem;
+  }
+
+  .hi-about-grid,
+  .hi-grid-4-home,
+  .hi-grid-3-home,
+  .hi-about-metrics {
+    grid-template-columns: 1fr;
+  }
+}

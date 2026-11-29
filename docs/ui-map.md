@@ -119,12 +119,13 @@ Slot `{% block dashboard_nav %}` di `base.html` diisi pada U2/U3.
 |---|---|---|
 | Skip link ke `#main` | Ada di `base.html` | Fokus keyboard |
 | Heading berurutan di scaffold | Ada (`h1`) | Halaman anak wajib lanjutkan hierarki |
-| Label form terhubung `for`/`id` | Ada di scaffold form | U1–U2 wajib sama |
+| Label form terhubung `for`/`id` | Ada di scaffold form + login | U1–U2 wajib sama |
 | Tombol untuk aksi, link untuk navigasi | Ada | Logout = button POST |
 | Fokus terlihat | `tokens.css` `:focus-visible` | Jangan hilangkan outline |
-| 360 px | Token + navbar collapse Bootstrap | Uji visual setelah F1 |
-| 1366 px | Container `container-xl` / max-width token | Uji visual setelah F1 |
+| 360 px | Token + navbar collapse Bootstrap | Uji visual + keyboard: lihat `docs/a4-f3-keyboard-checklist.md` |
+| 1366 px | Container `container-xl` / max-width token | Uji visual + keyboard: lihat `docs/a4-f3-keyboard-checklist.md` |
 | Angka demo berlabel | Banner + teks DEMO | Wajib sampai data operasional |
+| Uji keyboard manual | Checklist siap; hasil manual belum diisi A4 | Jangan centang F3 sebelum bagian 2 checklist terisi |
 
 ## Dependensi lintas anggota
 
@@ -138,9 +139,11 @@ Slot `{% block dashboard_nav %}` di `base.html` diisi pada U2/U3.
 
 ## Out of scope F3
 
-- View/route Django halaman (menunggu F1 + U1/U2/U3/B2.2)
-- `public.css` / `dashboard.css` / `charts.js` penuh (U1/U3)
+- Halaman U1/U2/U3 penuh (filter, Chart.js, submit Idempotency-Key, CRUD admin)
+- `charts.js` penuh dan endpoint analytics nyata (U3.2 / I2.2)
 - Mengubah models, API, Compose, atau `ml/`
+
+Catatan 2026-11-29: scaffold U1 (route + template publik) dan kerangka dashboard admin DEMO sudah mulai di branch follow-up A4; bukan klaim DoD U1/U3 selesai.
 
 ## Panduan membaca kode (presentasi A4)
 

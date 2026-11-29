@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Tentang Hotel | HOTELINS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="hi-public-hero" aria-labelledby="hotel-heading">
+  <h1 id="hotel-heading">Tentang Hotel</h1>
+  <p>Profil properti, kontak, dan fasilitas aktif.</p>
+</section>
+
+{% if using_demo or not hotel %}
+<div class="hi-demo-banner mb-4 rounded" role="note">
+  DEMO — data hotel placeholder atau belum dikonfigurasi.
+</div>
+{% endif %}
+
+{% if hotel %}
+<article class="hi-public-panel">
+  <h2>{{ hotel.name }}</h2>
+  {% if hotel.tagline %}<p class="text-secondary">{{ hotel.tagline }}</p>{% endif %}
+  <p>{{ hotel.description|default:"Deskripsi belum diisi." }}</p>
+  <dl class="hi-public-meta">
+    <div>
+      <dt>Alamat</dt>
+      <dd>{{ hotel.address|default:"—" }}</dd>
+    </div>
+    <div>
+      <dt>Email</dt>
+      <dd>{{ hotel.contact_email|default:"—" }}</dd>
+    </div>
+    <div>
+      <dt>Telepon</dt>
+      <dd>{{ hotel.contact_phone|default:"—" }}</dd>
+    </div>
+    <div>
+      <dt>Bintang</dt>
+      <dd>{% if hotel.star_level %}{{ hotel.star_level }}{% else %}—{% endif %}</dd>
+    </div>
+  </dl>
+</article>
+
+<section class="hi-public-panel" aria-labelledby="facilities-heading">
+  <h2 id="facilities-heading">Fasilitas</h2>
+  {% if facilities %}
+  <ul class="mb-0">
+    {% for facility in facilities %}
+    <li>
+      <strong>{{ facility.name }}</strong>
+      {% if facility.description %} — {{ facility.description }}{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="hi-empty" role="status">Belum ada fasilitas aktif. Galeri aset juga masih menunggu provenance.</div>
+  {% endif %}
+</section>
+{% else %}
+<div class="hi-empty" role="status">
+  Hotel belum tersedia di database. Jalankan <code>seed_hotel</code> atau isi data lewat B2.2.
+</div>
+{% endif %}
+{% endblock %}

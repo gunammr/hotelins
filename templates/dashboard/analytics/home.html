@@ -1,16 +1,146 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Dashboard | HOTELINS{% endblock %}
 
-{% block content %}
-<section aria-labelledby="dashboard-heading">
-  <h1 id="dashboard-heading" class="h3 mb-2">Dashboard</h1>
-  <p class="text-secondary mb-4">
-    Halaman awal dashboard admin HOTELINS. Ringkasan analitik akan dihubungkan pada task U3.
-  </p>
+{% block body_class %}hi-page-admin{% endblock %}
 
-  <div class="hi-loading" role="status" aria-live="polite">
-    Memuat ringkasan dashboard…
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="hi-admin-shell">
+  <aside class="hi-sidebar" aria-label="Navigasi admin">
+    <div>
+      <div class="hi-sidebar-brand">
+        <span class="hi-brand-badge" aria-hidden="true">H</span>
+        <div>
+          <div class="hi-brand-title">HOTELINS</div>
+          <div class="hi-brand-sub">Admin Panel</div>
+        </div>
+      </div>
+      <nav class="hi-nav-list" aria-label="Menu dashboard">
+        <a class="hi-nav-item is-active" href="{% url 'analytics:dashboard_home' %}">
+          <span class="hi-nav-left"><span aria-hidden="true">▦</span><span>Dashboard</span></span>
+          <span class="hi-nav-dot" aria-hidden="true"></span>
+        </a>
+        <span class="hi-nav-item is-disabled" title="Menunggu B2.2" aria-disabled="true">
+          <span class="hi-nav-left"><span aria-hidden="true">▤</span><span>Kelola hotel</span></span>
+        </span>
+        <span class="hi-nav-item is-disabled" title="Menunggu U2" aria-disabled="true">
+          <span class="hi-nav-left"><span aria-hidden="true">✉</span><span>Manajemen ulasan</span></span>
+        </span>
+        <span class="hi-nav-item is-disabled" title="Menunggu U3" aria-disabled="true">
+          <span class="hi-nav-left"><span aria-hidden="true">◔</span><span>Analisis Sentimen</span></span>
+        </span>
+        <span class="hi-nav-item is-disabled" title="Menunggu U3" aria-disabled="true">
+          <span class="hi-nav-left"><span aria-hidden="true">❖</span><span>Analisis Aspek</span></span>
+        </span>
+        <span class="hi-nav-item is-disabled" title="Menunggu U3" aria-disabled="true">
+          <span class="hi-nav-left"><span aria-hidden="true">△</span><span>Indikasi Keluhan</span></span>
+        </span>
+        <span class="hi-nav-item is-disabled" title="Menunggu U2" aria-disabled="true">
+          <span class="hi-nav-left"><span aria-hidden="true">⇪</span><span>Impor ulasan</span></span>
+        </span>
+      </nav>
+    </div>
+    <div class="hi-sidebar-footer">
+      <div class="hi-admin-user-card">
+        <span class="hi-avatar-circle" aria-hidden="true">
+          {% if user.get_username %}{{ user.get_username|make_list|first|upper }}{% else %}A{% endif %}
+        </span>
+        <div style="min-width:0;">
+          <div style="font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            {{ user.get_username|default:"Admin" }}
+          </div>
+          <div style="font-size:10.5px;color:#cbd5e1;">Operator hotel</div>
+        </div>
+      </div>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="hi-logout-btn">
+          <span aria-hidden="true">↪</span><span>Keluar</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="hi-main-col">
+    <header class="hi-topbar">
+      <h1 class="hi-topbar-title">Dashboard</h1>
+      <div class="d-flex align-items-center gap-2">
+        <span class="hi-avatar-circle" aria-hidden="true">
+          {% if user.get_username %}{{ user.get_username|make_list|first|upper }}{% else %}A{% endif %}
+        </span>
+        <div>
+          <strong style="display:block;font-size:12px;line-height:1.2;">{{ user.get_username|default:"Admin" }}</strong>
+          <span style="display:block;font-size:10.5px;color:var(--hi-color-ink-muted);">Administrator</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="hi-content-wrap">
+      <section aria-labelledby="dashboard-heading">
+        <div class="hi-page-head">
+          <h2 id="dashboard-heading">Dashboard</h2>
+          <p class="hi-page-sub">
+            Ringkasan analitik · angka di bawah berlabel DEMO sampai endpoint I2/U3.2 siap.
+          </p>
+        </div>
+
+        <div class="hi-kpi-5">
+          <div class="hi-kpi-card">
+            <div class="hi-kpi-top"><span>Total Sentimen</span></div>
+            <div class="hi-kpi-val">1.200</div>
+            <div class="hi-kpi-meta">DEMO</div>
+          </div>
+          <div class="hi-kpi-card">
+            <div class="hi-kpi-top"><span>Rating Rata-rata</span></div>
+            <div class="hi-kpi-val">4,3</div>
+            <div class="hi-kpi-meta">DEMO · dari 5</div>
+          </div>
+          <div class="hi-kpi-card">
+            <div class="hi-kpi-top"><span>Positif</span></div>
+            <div class="hi-kpi-val">62%</div>
+            <div class="hi-kpi-meta">DEMO</div>
+          </div>
+          <div class="hi-kpi-card">
+            <div class="hi-kpi-top"><span>Negatif</span></div>
+            <div class="hi-kpi-val">31%</div>
+            <div class="hi-kpi-meta">DEMO</div>
+          </div>
+          <div class="hi-kpi-card">
+            <div class="hi-kpi-top"><span>Netral</span></div>
+            <div class="hi-kpi-val">7%</div>
+            <div class="hi-kpi-meta">DEMO</div>
+          </div>
+        </div>
+
+        <div class="hi-grid-2">
+          <div class="hi-card">
+            <h3 class="hi-card-title">Distribusi Rating</h3>
+            <p class="hi-card-sub">DEMO — jumlah ulasan per bintang</p>
+            <div class="hi-bar-row"><span>5 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:82%;"></div></div><span>680</span></div>
+            <div class="hi-bar-row"><span>4 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:52%;"></div></div><span>310</span></div>
+            <div class="hi-bar-row"><span>3 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:28%;"></div></div><span>120</span></div>
+            <div class="hi-bar-row"><span>2 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:16%;"></div></div><span>55</span></div>
+            <div class="hi-bar-row" style="margin-bottom:0;"><span>1 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:11%;"></div></div><span>35</span></div>
+          </div>
+          <div class="hi-card">
+            <h3 class="hi-card-title">Aspek Paling Dibicarakan</h3>
+            <p class="hi-card-sub">DEMO — penyebutan per aspek</p>
+            <div class="hi-bar-row"><span>Kamar</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:92%;"></div></div><span>960</span></div>
+            <div class="hi-bar-row"><span>Pelayanan</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:84%;"></div></div><span>880</span></div>
+            <div class="hi-bar-row"><span>Kebersihan</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:70%;"></div></div><span>740</span></div>
+            <div class="hi-bar-row"><span>Harga</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:48%;"></div></div><span>480</span></div>
+            <div class="hi-bar-row" style="margin-bottom:0;"><span>Lokasi</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:42%;"></div></div><span>420</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
-</section>
+</div>
 {% endblock %}
