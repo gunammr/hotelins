@@ -2,4 +2,5 @@ Django>=5.2,<5.3
 gunicorn>=23,<24
 psycopg[binary]>=3.2,<4
 scikit-learn>=1.6,<2
+Sastrawi==1.0.1
 whitenoise>=6.9,<7
