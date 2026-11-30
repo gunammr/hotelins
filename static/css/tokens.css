@@ -8,19 +8,27 @@
 /* ---------- Variabel global (:root) ---------- */
 :root {
   /* Latar & permukaan — selaras docs/rtm/ui-design (cream/navy/gold). */
-  --hi-color-bg: #f8f6f2;              /* cream Figma */
-  --hi-color-surface: #ffffff;         /* Panel / navbar / kartu */
-  --hi-color-surface-muted: #eae7e1; /* warm-gray Figma */
-  --hi-color-ink: #1a1a2e;             /* foreground Figma */
-  --hi-color-ink-muted: #6b7280;       /* muted-foreground */
-  --hi-color-border: #e2ded7;          /* border Figma */
+  --hi-color-bg: #f8f6f2;
+  /* cream Figma */
+  --hi-color-surface: #ffffff;
+  /* Panel / navbar / kartu */
+  --hi-color-surface-muted: #eae7e1;
+  /* warm-gray Figma */
+  --hi-color-ink: #1a1a2e;
+  /* foreground Figma */
+  --hi-color-ink-muted: #6b7280;
+  /* muted-foreground */
+  --hi-color-border: #e2ded7;
+  /* border Figma */
 
   /* Brand — navy #0F2044 + gold #C9A96E dari ui-design/src/index.css */
   --hi-color-brand: #0f2044;
   --hi-color-brand-strong: #080f20;
   --hi-color-brand-soft: #e8ecf4;
-  --hi-color-accent: #a8853a;          /* gold-dark: teks aksen kontras aman di cream */
-  --hi-color-accent-bright: #c9a96e;   /* gold Figma: dekorasi/CTA dengan teks navy */
+  --hi-color-accent: #a8853a;
+  /* gold-dark: teks aksen kontras aman di cream */
+  --hi-color-accent-bright: #c9a96e;
+  /* gold Figma: dekorasi/CTA dengan teks navy */
   --hi-color-accent-soft: #fdf8f0;
   --hi-color-focus: #c9a96e;
 
@@ -30,27 +38,35 @@
   --hi-color-negatif: #b42318;
   --hi-color-negatif-bg: #fdecea;
   /* Teks badge >= 4.5:1 vs latar (WCAG AA; review A3 F3). */
-  --hi-color-netral: #4b5563;          /* >= 4.5:1 pada #f3f4f6 */
+  --hi-color-netral: #4b5563;
+  /* >= 4.5:1 pada #f3f4f6 */
   --hi-color-netral-bg: #f3f4f6;
   /* TIDAK_DISEBUT != NETRAL — token terpisah wajib; abu dingin agar beda visual. */
-  --hi-color-tidak-disebut: #475569;   /* >= 4.5:1 pada #eef2f6 */
+  --hi-color-tidak-disebut: #475569;
+  /* >= 4.5:1 pada #eef2f6 */
   --hi-color-tidak-disebut-bg: #eef2f6;
 
   /* Status analisis / umpan balik form. */
-  --hi-color-pending: #854d0e;         /* Job menunggu worker */
+  --hi-color-pending: #854d0e;
+  /* Job menunggu worker */
   --hi-color-pending-bg: #fef3c7;
-  --hi-color-processing: #1d4ed8;      /* Job sedang diproses */
+  --hi-color-processing: #1d4ed8;
+  /* Job sedang diproses */
   --hi-color-processing-bg: #dbeafe;
-  --hi-color-failed: #b42318;          /* Job gagal / error UI */
+  --hi-color-failed: #b42318;
+  /* Job gagal / error UI */
   --hi-color-failed-bg: #fee4e2;
-  --hi-color-success: #157a3a;         /* Sukses / done */
+  --hi-color-success: #157a3a;
+  /* Sukses / done */
   --hi-color-success-bg: #e7f6ec;
-  --hi-color-demo: #7c2d12;            /* Banner angka DEMO */
+  --hi-color-demo: #7c2d12;
+  /* Banner angka DEMO */
   --hi-color-demo-bg: #ffedd5;
 
   /* Tipografi: hanya font sistem (offline, tanpa CDN font). */
   --hi-font-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --hi-font-display: Georgia, "Times New Roman", serif; /* Heading & brand ala Figma */
+  --hi-font-display: Georgia, "Times New Roman", serif;
+  /* Heading & brand ala Figma */
   --hi-fs-xs: 0.75rem;
   --hi-fs-sm: 0.875rem;
   --hi-fs-base: 1rem;
@@ -77,7 +93,8 @@
   /* Target uji F3/Q2 (dokumentasi); media query memakai breakpoint Bootstrap. */
   --hi-bp-mobile: 360px;
   --hi-bp-desktop: 1366px;
-  --hi-container-max: 72rem; /* Lebar baca nyaman di desktop */
+  --hi-container-max: 72rem;
+  /* Lebar baca nyaman di desktop */
   --hi-nav-height: 3.5rem;
 
   /* Teks di atas warna brand/aksen (kontras). */
@@ -112,7 +129,8 @@ body {
 .hi-skip-link {
   position: absolute;
   left: var(--hi-space-4);
-  top: -3rem;                 /* Di luar viewport sampai :focus */
+  top: -3rem;
+  /* Di luar viewport sampai :focus */
   z-index: 1080;
   padding: var(--hi-space-2) var(--hi-space-3);
   background: var(--hi-color-brand);
@@ -122,7 +140,8 @@ body {
 }
 
 .hi-skip-link:focus {
-  top: var(--hi-space-2);     /* Tampil saat Tab pertama */
+  top: var(--hi-space-2);
+  /* Tampil saat Tab pertama */
   outline: 3px solid var(--hi-color-focus);
   outline-offset: 2px;
 }
@@ -522,6 +541,7 @@ body {
 }
 
 @media (max-width: 991.98px) {
+
   .hi-navbar .hi-nav-public,
   .hi-navbar .hi-nav-actions {
     gap: 0.25rem;
