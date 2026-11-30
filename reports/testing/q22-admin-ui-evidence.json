@@ -1,0 +1,294 @@
+{
+  "base_url": "http://127.0.0.1:8000",
+  "user": "q22-a4",
+  "pages": [
+    {
+      "path": "/dashboard/",
+      "viewport": "360x900",
+      "overflow_x_px": 0.0,
+      "overflow_ok": true,
+      "has_admin_shell": true,
+      "sidebar_link_count": 7,
+      "sidebar_hrefs_matched": [
+        "/dashboard/",
+        "/dashboard/aspects/",
+        "/dashboard/complaints/",
+        "/dashboard/hotel/",
+        "/dashboard/imports/",
+        "/dashboard/reviews/",
+        "/dashboard/sentiment/"
+      ],
+      "sidebar_all_enabled": true,
+      "logout_button_present": true,
+      "screenshot": "reports/testing/q22-screenshots/dashboard_360.png"
+    },
+    {
+      "path": "/dashboard/hotel/",
+      "viewport": "360x900",
+      "overflow_x_px": 0.0,
+      "overflow_ok": true,
+      "has_admin_shell": true,
+      "sidebar_link_count": 7,
+      "sidebar_hrefs_matched": [
+        "/dashboard/",
+        "/dashboard/aspects/",
+        "/dashboard/complaints/",
+        "/dashboard/hotel/",
+        "/dashboard/imports/",
+        "/dashboard/reviews/",
+        "/dashboard/sentiment/"
+      ],
+      "sidebar_all_enabled": true,
+      "logout_button_present": true,
+      "screenshot": "reports/testing/q22-screenshots/dashboard_hotel_360.png"
+    },
+    {
+      "path": "/dashboard/reviews/",
+      "viewport": "360x900",
+      "overflow_x_px": 0.0,
+      "overflow_ok": true,
+      "has_admin_shell": true,
+      "sidebar_link_count": 7,
+      "sidebar_hrefs_matched": [
+        "/dashboard/",
+        "/dashboard/aspects/",
+        "/dashboard/complaints/",
+        "/dashboard/hotel/",
+        "/dashboard/imports/",
+        "/dashboard/reviews/",
+        "/dashboard/sentiment/"
+      ],
+      "sidebar_all_enabled": true,
+      "logout_button_present": true,
+      "screenshot": "reports/testing/q22-screenshots/dashboard_reviews_360.png"
+    },
+    {
+      "path": "/dashboard/sentiment/",
+      "viewport": "360x900",
+      "overflow_x_px": 0.0,
+      "overflow_ok": true,
+      "has_admin_shell": true,
+      "sidebar_link_count": 7,
+      "sidebar_hrefs_matched": [
+        "/dashboard/",
+        "/dashboard/aspects/",
+        "/dashboard/complaints/",
+        "/dashboard/hotel/",
+        "/dashboard/imports/",
+        "/dashboard/reviews/",
+        "/dashboard/sentiment/"
+      ],
+      "sidebar_all_enabled": true,
+      "logout_button_present": true,
+      "screenshot": "reports/testing/q22-screenshots/dashboard_sentiment_360.png"
+    },
+    {
+      "path": "/dashboard/aspects/",
+      "viewport": "360x900",
+      "overflow_x_px": 0.0,
+      "overflow_ok": true,
+      "has_admin_shell": true,
+      "sidebar_link_count": 7,
+      "sidebar_hrefs_matched": [
+        "/dashboard/",
+        "/dashboard/aspects/",
+        "/dashboard/complaints/",
+        "/dashboard/hotel/",
+        "/dashboard/imports/",
+        "/dashboard/reviews/",
+        "/dashboard/sentiment/"
+      ],
+      "sidebar_all_enabled": true,
+      "logout_button_present": true,
+      "screenshot": "reports/testing/q22-screenshots/dashboard_aspects_360.png"
+    },
+    {
+      "path": "/dashboard/complaints/",
+      "viewport": "360x900",
+      "overflow_x_px": 0.0,
+      "overflow_ok": true,
+      "has_admin_shell": true,
+      "sidebar_link_count": 7,
+      "sidebar_hrefs_matched": [
+        "/dashboard/",
+        "/dashboard/aspects/",
+        "/dashboard/complaints/",
+        "/dashboard/hotel/",
+        "/dashboard/imports/",
+        "/dashboard/reviews/",
+        "/dashboard/sentiment/"
+      ],
+      "sidebar_all_enabled": true,
+      "logout_button_present": true,
+      "screenshot": "reports/testing/q22-screenshots/dashboard_complaints_360.png"
+    },
+    {
+      "path": "/dashboard/imports/",
+      "viewport": "360x900",
+      "overflow_x_px": 0.0,
+      "overflow_ok": true,
+      "has_admin_shell": true,
+      "sidebar_link_count": 7,
+      "sidebar_hrefs_matched": [
+        "/dashboard/",
+        "/dashboard/aspects/",
+        "/dashboard/complaints/",
+        "/dashboard/hotel/",
+        "/dashboard/imports/",
+        "/dashboard/reviews/",
+        "/dashboard/sentiment/"
+      ],
+      "sidebar_all_enabled": true,
+      "logout_button_present": true,
+      "screenshot": "reports/testing/q22-screenshots/dashboard_imports_360.png"
+    },
+    {
+      "path": "/dashboard/",
+      "viewport": "1366x900",
+      "overflow_x_px": 0.0,
+      "overflow_ok": true,
+      "has_admin_shell": true,
+      "sidebar_link_count": 7,
+      "sidebar_hrefs_matched": [
+        "/dashboard/",
+        "/dashboard/aspects/",
+        "/dashboard/complaints/",
+        "/dashboard/hotel/",
+        "/dashboard/imports/",
+        "/dashboard/reviews/",
+        "/dashboard/sentiment/"
+      ],
+      "sidebar_all_enabled": true,
+      "logout_button_present": true,
+      "screenshot": "reports/testing/q22-screenshots/dashboard_1366.png"
+    },
+    {
+      "path": "/dashboard/hotel/",
+      "viewport": "1366x900",
+      "overflow_x_px": 0.0,
+      "overflow_ok": true,
+      "has_admin_shell": true,
+      "sidebar_link_count": 7,
+      "sidebar_hrefs_matched": [
+        "/dashboard/",
+        "/dashboard/aspects/",
+        "/dashboard/complaints/",
+        "/dashboard/hotel/",
+        "/dashboard/imports/",
+        "/dashboard/reviews/",
+        "/dashboard/sentiment/"
+      ],
+      "sidebar_all_enabled": true,
+      "logout_button_present": true,
+      "screenshot": "reports/testing/q22-screenshots/dashboard_hotel_1366.png"
+    },
+    {
+      "path": "/dashboard/reviews/",
+      "viewport": "1366x900",
+      "overflow_x_px": 0.0,
+      "overflow_ok": true,
+      "has_admin_shell": true,
+      "sidebar_link_count": 7,
+      "sidebar_hrefs_matched": [
+        "/dashboard/",
+        "/dashboard/aspects/",
+        "/dashboard/complaints/",
+        "/dashboard/hotel/",
+        "/dashboard/imports/",
+        "/dashboard/reviews/",
+        "/dashboard/sentiment/"
+      ],
+      "sidebar_all_enabled": true,
+      "logout_button_present": true,
+      "screenshot": "reports/testing/q22-screenshots/dashboard_reviews_1366.png"
+    },
+    {
+      "path": "/dashboard/sentiment/",
+      "viewport": "1366x900",
+      "overflow_x_px": 0.0,
+      "overflow_ok": true,
+      "has_admin_shell": true,
+      "sidebar_link_count": 7,
+      "sidebar_hrefs_matched": [
+        "/dashboard/",
+        "/dashboard/aspects/",
+        "/dashboard/complaints/",
+        "/dashboard/hotel/",
+        "/dashboard/imports/",
+        "/dashboard/reviews/",
+        "/dashboard/sentiment/"
+      ],
+      "sidebar_all_enabled": true,
+      "logout_button_present": true,
+      "screenshot": "reports/testing/q22-screenshots/dashboard_sentiment_1366.png"
+    },
+    {
+      "path": "/dashboard/aspects/",
+      "viewport": "1366x900",
+      "overflow_x_px": 0.0,
+      "overflow_ok": true,
+      "has_admin_shell": true,
+      "sidebar_link_count": 7,
+      "sidebar_hrefs_matched": [
+        "/dashboard/",
+        "/dashboard/aspects/",
+        "/dashboard/complaints/",
+        "/dashboard/hotel/",
+        "/dashboard/imports/",
+        "/dashboard/reviews/",
+        "/dashboard/sentiment/"
+      ],
+      "sidebar_all_enabled": true,
+      "logout_button_present": true,
+      "screenshot": "reports/testing/q22-screenshots/dashboard_aspects_1366.png"
+    },
+    {
+      "path": "/dashboard/complaints/",
+      "viewport": "1366x900",
+      "overflow_x_px": 0.0,
+      "overflow_ok": true,
+      "has_admin_shell": true,
+      "sidebar_link_count": 7,
+      "sidebar_hrefs_matched": [
+        "/dashboard/",
+        "/dashboard/aspects/",
+        "/dashboard/complaints/",
+        "/dashboard/hotel/",
+        "/dashboard/imports/",
+        "/dashboard/reviews/",
+        "/dashboard/sentiment/"
+      ],
+      "sidebar_all_enabled": true,
+      "logout_button_present": true,
+      "screenshot": "reports/testing/q22-screenshots/dashboard_complaints_1366.png"
+    },
+    {
+      "path": "/dashboard/imports/",
+      "viewport": "1366x900",
+      "overflow_x_px": 0.0,
+      "overflow_ok": true,
+      "has_admin_shell": true,
+      "sidebar_link_count": 7,
+      "sidebar_hrefs_matched": [
+        "/dashboard/",
+        "/dashboard/aspects/",
+        "/dashboard/complaints/",
+        "/dashboard/hotel/",
+        "/dashboard/imports/",
+        "/dashboard/reviews/",
+        "/dashboard/sentiment/"
+      ],
+      "sidebar_all_enabled": true,
+      "logout_button_present": true,
+      "screenshot": "reports/testing/q22-screenshots/dashboard_imports_1366.png"
+    }
+  ],
+  "summary": {
+    "overflow_360_1366_ok": true,
+    "admin_shell_ok": true,
+    "sidebar_links_enabled_ok": true,
+    "logout_present_ok": true,
+    "screenshots_dir": "reports/testing/q22-screenshots",
+    "all_pass": true
+  }
+}
