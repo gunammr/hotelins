@@ -49,7 +49,7 @@ services:
       - .env
     environment:
       DB_HOST: db
-      MODEL_VERSION: ${MODEL_VERSION:-baseline-v1}
+      MODEL_VERSION: indobert-m23
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -67,9 +67,9 @@ services:
     environment:
       DB_HOST: db
       MODEL_DIR: /models
-      MODEL_VERSION: ${MODEL_VERSION:-baseline-v1}
+      MODEL_VERSION: indobert-m23
     volumes:
-      - ${MODEL_HOST_DIR:-./artifacts/models}/${MODEL_VERSION:-baseline-v1}:/models:ro
+      - ./artifacts/models/indobert-benchmark/selected/selected:/models:ro
     depends_on:
       init:
         condition: service_completed_successfully
