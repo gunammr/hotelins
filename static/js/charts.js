@@ -1,45 +1,8 @@
-/**
- * U3.1 (A4) — Chart.js dashboard dengan fixture JSON berlabel DEMO.
- * Field mengikuti RULES bagian 6–7. Nonaktifkan DEMO di U3.2 saat endpoint nyata siap.
- */
+/** Chart.js dashboard from the active analytics API responses. */
 (function (global) {
   "use strict";
-
-  var DEMO_SUMMARY = {
-    label: "fixture",
-    total_reviews: 1200,
-    analyzed_reviews: 1080,
-    analysis_counts: {
-      done: 1080,
-      pending: 80,
-      processing: 20,
-      failed: 10,
-      stale: 10,
-    },
-    coverage_pct: 90.0,
-    average_rating: 4.3,
-    rating_counts: { "1": 35, "2": 55, "3": 120, "4": 310, "5": 680 },
-    mention_count: 3480,
-    polarity_counts: { POSITIF: 2158, NEGATIF: 1079, NETRAL: 243 },
-    polarity_percentages: { POSITIF: 62.0, NEGATIF: 31.0, NETRAL: 7.0 },
-    satisfaction_pct: 62.0,
-    complaint_reviews: 210,
-    complaint_rate_pct: 19.4,
-    urgent_reviews: 42,
-    aspects: [
-      { aspect: "KAMAR_FASILITAS", label: "Kamar & Fasilitas", mention_count: 960 },
-      { aspect: "PELAYANAN", label: "Pelayanan", mention_count: 880 },
-      { aspect: "KEBERSIHAN", label: "Kebersihan", mention_count: 740 },
-      { aspect: "HARGA", label: "Harga", mention_count: 480 },
-      { aspect: "LOKASI", label: "Lokasi", mention_count: 420 },
-      { aspect: "MAKANAN_MINUMAN", label: "Makanan & Minuman", mention_count: 360 },
-      {
-        aspect: "FASILITAS_PENDUKUNG",
-        label: "Fasilitas Pendukung",
-        mention_count: 280,
-      },
-    ],
-  };
+  var ratingChart = null;
+  var aspectChart = null;
 
   function formatPct(value) {
     if (value === null || value === undefined) return "Belum ada data";
@@ -54,7 +17,7 @@
   function fillKpis(root, data) {
     var map = {
       "kpi-total": formatNumber(data.total_reviews),
-      "kpi-rating": String(data.average_rating).replace(".", ","),
+      "kpi-rating": data.average_rating === null ? "Belum ada data" : String(data.average_rating).replace(".", ","),
       "kpi-pos": formatPct(data.polarity_percentages.POSITIF),
       "kpi-neg": formatPct(data.polarity_percentages.NEGATIF),
       "kpi-neu": formatPct(data.polarity_percentages.NETRAL),
@@ -115,20 +78,20 @@
 
   function renderAspectChart(canvas, data) {
     if (!canvas || !global.Chart) return null;
-    var aspects = (data.aspects || []).slice().sort(function (a, b) {
-      return (b.mention_count || 0) - (a.mention_count || 0);
+    var aspects = (data || []).slice().sort(function (a, b) {
+      return (b.mentioned || 0) - (a.mentioned || 0);
     });
     return new global.Chart(canvas, {
       type: "bar",
       data: {
         labels: aspects.map(function (row) {
-          return row.label || row.aspect;
+          return row.aspect.replaceAll("_", " ");
         }),
         datasets: [
           {
             label: "Penyebutan",
             data: aspects.map(function (row) {
-              return row.mention_count || 0;
+              return row.mentioned || 0;
             }),
             backgroundColor: "#0f2342",
             borderRadius: 4,
@@ -141,18 +104,16 @@
     });
   }
 
-  function mountDashboard(root, data) {
+  function mountDashboard(root, summary, aspects) {
     if (!root) return;
-    var payload = data || DEMO_SUMMARY;
-    fillKpis(root, payload);
-    renderRatingChart(root.querySelector("#hi-chart-rating"), payload);
-    renderAspectChart(root.querySelector("#hi-chart-aspects"), payload);
-    var loading = root.querySelector(".hi-loading");
-    if (loading) loading.hidden = true;
+    if (ratingChart) ratingChart.destroy();
+    if (aspectChart) aspectChart.destroy();
+    fillKpis(root, summary);
+    ratingChart = renderRatingChart(root.querySelector("#hi-chart-rating"), summary);
+    aspectChart = renderAspectChart(root.querySelector("#hi-chart-aspects"), aspects);
   }
 
   global.HotelinsCharts = {
-    DEMO_SUMMARY: DEMO_SUMMARY,
     mountDashboard: mountDashboard,
   };
 })(typeof window !== "undefined" ? window : globalThis);

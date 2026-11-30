@@ -19,11 +19,9 @@
     {% if room_types %}
     <div><strong>{{ room_types|length }} tipe kamar</strong><span>Dari katalog hotel</span></div>
     <div><strong>Kapasitas bervariasi</strong><span>Lihat detail tiap tipe</span></div>
-    <div><strong>Fasilitas lengkap</strong><span>Sesuai tipe kamar</span></div>
+    <div><strong>Detail fasilitas</strong><span>Sesuai data tiap tipe</span></div>
     {% else %}
-    <div><strong>3 tipe kamar</strong><span>Standard, Deluxe &amp; Suite</span></div>
-    <div><strong>2–4 tamu</strong><span>Kapasitas per kamar</span></div>
-    <div><strong>Pilihan nyaman</strong><span>Untuk bisnis dan liburan</span></div>
+    <div><strong>Belum ada tipe kamar</strong><span>Katalog sedang disiapkan</span></div>
     {% endif %}
   </div>
 </div>
@@ -45,24 +43,7 @@
       </article>
       {% endfor %}
     {% else %}
-      <article class="hi-home-card">
-        <div class="hi-room-thumb">STANDARD ROOM</div>
-        <strong>Standard Room</strong>
-        <p>Kamar praktis dengan fasilitas dasar untuk perjalanan singkat.</p>
-        <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);border-top:1px solid var(--hi-color-border);padding-top:0.5rem;">2 tamu · 24 m² · Wi-Fi</div>
-      </article>
-      <article class="hi-home-card">
-        <div class="hi-room-thumb">DELUXE ROOM</div>
-        <strong>Deluxe Room</strong>
-        <p>Ruang lebih luas dengan pencahayaan hangat dan balkon.</p>
-        <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);border-top:1px solid var(--hi-color-border);padding-top:0.5rem;">3 tamu · 32 m² · Balkon</div>
-      </article>
-      <article class="hi-home-card">
-        <div class="hi-room-thumb">SUITE ROOM</div>
-        <strong>Suite Room</strong>
-        <p>Kamar premium dengan ruang tamu terpisah.</p>
-        <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);border-top:1px solid var(--hi-color-border);padding-top:0.5rem;">4 tamu · 48 m² · Ruang tamu</div>
-      </article>
+      <article class="hi-home-card"><strong>Jenis kamar belum tersedia</strong><p>Admin belum mengisi katalog kamar.</p></article>
     {% endif %}
   </div>
 

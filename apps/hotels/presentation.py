@@ -17,32 +17,24 @@ def is_placeholder_hotel(hotel: Hotel | None) -> bool:
 
 
 def public_hotel_copy(hotel: Hotel | None) -> dict[str, str]:
-    """Teks tampilan publik tanpa judul/label DEMO dari seed placeholder."""
+    """Tampilkan hanya profil yang telah diisi, dengan pesan kosong yang jelas."""
     if hotel is None:
         return {
             "display_name": "HOTELINS",
-            "display_tagline": (
-                "Pengalaman menginap berkelas dengan analisis ulasan tamu "
-                "berbasis aspek untuk pelayanan yang terus berkembang."
-            ),
-            "display_description": (
-                "HOTELINS menghadirkan kenyamanan kamar, keramahtamahan staf, "
-                "serta pengelolaan masukan tamu yang terstruktur berdasarkan "
-                "aspek layanan."
-            ),
+            "display_tagline": "Informasi hotel belum tersedia.",
+            "display_description": "Profil hotel belum dikonfigurasi.",
         }
 
     placeholder = is_placeholder_hotel(hotel)
     return {
         "display_name": "HOTELINS" if placeholder else hotel.name,
         "display_tagline": (
-            "Pengalaman menginap yang nyaman dan berkesan."
+            "Informasi hotel sedang diperbarui."
             if placeholder or not (hotel.tagline or "").strip()
             else hotel.tagline
         ),
         "display_description": (
-            "HOTELINS memadukan kenyamanan kamar modern dengan keramahan "
-            "layanan untuk pengalaman menginap yang berkesan."
+            "Profil hotel sedang diperbarui."
             if placeholder or not (hotel.description or "").strip()
             else hotel.description
         ),

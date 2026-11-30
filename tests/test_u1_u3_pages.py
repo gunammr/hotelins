@@ -1,4 +1,4 @@
-"""U1 / U3.1 (A4): halaman publik filter/submit UI dan dashboard DEMO charts."""
+"""U1 / U3 (A4): public pages and live analytics page wiring."""
 
 import uuid
 from pathlib import Path
@@ -31,6 +31,8 @@ class PublicReviewPagesTests(TestCase):
         self.assertContains(response, 'name="q"')
         self.assertContains(response, 'name="aspect"')
         self.assertEqual(response.context["total"], 1)
+        self.assertContains(response, "1 ulasan sesuai filter")
+        self.assertNotContains(response, "1.200 ulasan")
 
     def test_review_list_empty_filter_state(self):
         response = self.client.get(reverse("reviews:review_list"), {"rating": "1"})
@@ -58,15 +60,17 @@ class PublicReviewPagesTests(TestCase):
         self.assertEqual(hotel_response.status_code, 200)
         self.assertContains(hotel_response, "Informasi Hotel")
         self.assertContains(hotel_response, "HOTELINS")
+        self.assertNotContains(hotel_response, "4,3 / 5")
         self.assertNotContains(hotel_response, "Data DEMO")
         self.assertNotContains(hotel_response, "DEMO ·")
         self.assertEqual(rooms_response.status_code, 200)
         self.assertContains(rooms_response, "Jenis Kamar")
-        self.assertContains(rooms_response, "Standard Room")
+        self.assertContains(rooms_response, "Jenis kamar belum tersedia")
+        self.assertNotContains(rooms_response, "Standard Room")
         self.assertNotContains(rooms_response, "DEMO —")
 
 
-class DashboardDemoChartsTests(TestCase):
+class DashboardAnalyticsPagesTests(TestCase):
     def setUp(self):
         user_model = get_user_model()
         self.user = user_model.objects.create_user(
@@ -75,7 +79,7 @@ class DashboardDemoChartsTests(TestCase):
             is_staff=True,
         )
 
-    def test_dashboard_includes_chart_js_fixture_hooks(self):
+    def test_dashboard_uses_live_analytics_endpoints(self):
         self.client.force_login(self.user)
         response = self.client.get(reverse("analytics:dashboard_home"))
 
@@ -84,14 +88,37 @@ class DashboardDemoChartsTests(TestCase):
         self.assertContains(response, static("vendor/chart.js/4.4.6/chart.umd.min.js"))
         self.assertContains(response, 'id="hi-chart-rating"')
         self.assertContains(response, 'id="hi-chart-aspects"')
-        self.assertContains(response, "DEMO_SUMMARY")
+        self.assertContains(response, static("js/analytics-live.js"))
+        self.assertContains(
+            response, 'data-summary-url="/api/v1/admin/analytics/summary/"'
+        )
+        self.assertContains(
+            response, 'data-aspects-url="/api/v1/admin/analytics/aspects/"'
+        )
+        self.assertContains(response, 'id="analytics-filters"')
+        self.assertNotContains(response, "DEMO_SUMMARY")
         self.assertNotContains(response, "Data DEMO")
         self.assertNotContains(response, "berlabel DEMO")
+
+    def test_three_analysis_pages_require_staff_and_load_real_endpoints(self):
+        for name in ("sentiment", "aspects", "complaints"):
+            url = reverse(f"analytics:{name}")
+            with self.subTest(page=name):
+                self.assertEqual(self.client.get(url).status_code, 302)
+                self.client.force_login(self.user)
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, static("js/analytics-live.js"))
+                self.assertContains(
+                    response, 'data-summary-url="/api/v1/admin/analytics/summary/"'
+                )
+                self.assertContains(response, 'id="analytics-filters"')
+                self.client.logout()
 
 
 class U1U3StaticAssetsTests(SimpleTestCase):
     def test_reviews_and_charts_js_resolve(self):
-        for relative in ("js/reviews.js", "js/charts.js"):
+        for relative in ("js/reviews.js", "js/charts.js", "js/analytics-live.js"):
             with self.subTest(asset=relative):
                 found = finders.find(relative)
                 self.assertIsNotNone(found)

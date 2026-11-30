@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Manajemen ulasan | HOTELINS{% endblock %}
+{% block dashboard_nav %}{% include "dashboard/_nav.html" %}{% endblock %}
+{% block content %}
+<section class="container-xl py-4" id="admin-reviews"
+         data-api-url="{% url 'reviews_admin_api:admin_reviews' %}">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div>
+      <h1>Manajemen ulasan</h1>
+      <p class="text-secondary mb-0">Periksa status analisis dan buka detail untuk mengubah atau mengulang analisis.</p>
+    </div>
+    <a id="review-export" class="btn btn-outline-primary" href="{% url 'reviews_admin_api:admin_review_export' %}?format=csv">Ekspor CSV</a>
+  </div>
+  <form id="review-filters" class="row g-3 mb-4">
+    <div class="col-12 col-md-6">
+      <label class="form-label" for="filter-q">Cari ulasan</label>
+      <input class="form-control" id="filter-q" name="q" type="search">
+    </div>
+    <div class="col-8 col-md-3">
+      <label class="form-label" for="filter-rating">Rating</label>
+      <select class="form-select" id="filter-rating" name="rating">
+        <option value="">Semua</option>
+        <option value="1">1</option><option value="2">2</option>
+        <option value="3">3</option><option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+    </div>
+    <div class="col-4 col-md-3 d-flex align-items-end">
+      <button class="btn btn-primary w-100" type="submit">Terapkan</button>
+    </div>
+  </form>
+  <p id="review-list-status" role="status" aria-live="polite">Memuat ulasan…</p>
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead><tr><th scope="col">Tanggal</th><th scope="col">Tamu</th><th scope="col">Rating</th><th scope="col">Ulasan</th><th scope="col">Analisis</th><th scope="col">Aksi</th></tr></thead>
+      <tbody id="review-list-body"></tbody>
+    </table>
+  </div>
+  <div class="d-flex gap-2 align-items-center">
+    <button id="review-prev" class="btn btn-outline-secondary" type="button" disabled>Sebelumnya</button>
+    <span id="review-page" aria-live="polite"></span>
+    <button id="review-next" class="btn btn-outline-secondary" type="button" disabled>Berikutnya</button>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/admin-reviews.js' %}" defer></script>{% endblock %}
