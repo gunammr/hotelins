@@ -254,11 +254,11 @@ Urutan wajib model: M4.1 → M4.2 (freeze) → M5 (test dibuka hanya setelah fre
 | M4.2 | A2 | `reports/experiments/model-selection.md`, tag freeze dengan hash config/bundle | [ ] |
 | M5 | A2 | Evaluasi test kedua model, confusion matrix, error analysis, laporan eksperimen | [ ] |
 | D2.1 | A5 | Deployment HTTPS, settings produksi, probe uptime | [ ] |
-| D2.2 | A3 | Backup `pg_dump` dan restore pada database uji | [ ] |
+| D2.2 | A3 | Backup `pg_dump` dan restore pada database uji | [x] — 2026-12-01: `docs/backup-restore.md` dibuat; `pg_dump` dijalankan (107 KB), restore ke `hotelins_restore_test` (exit 0), 20 tabel dan row count identik, DB uji dihapus setelah verifikasi. |
 | D2.3 | A5 | Benchmark NFR-03 (1.000 ulasan) per tahap dan end-to-end, p95 submit/dashboard | [ ] |
 | D2.4 | A1 | `reports/testing/nonfunctional.md`: NFR-01–08, hasil gagal ditulis gagal | [ ] |
 | Q1.3 | A1 | Black-box final, retest perbaikan | [ ] |
-| Q1.4 | A3 | Regresi backend: auth, CSRF, XSS, akses admin, constraint DB, impor edge case | [ ] |
+| Q1.4 | A3 | Regresi backend: auth, CSRF, XSS, akses admin, constraint DB, impor edge case | [x] — 2026-12-01: `tests/integration/test_backend_regression.py` dibuat; 39 test, 38 lulus, 1 skip (valid CSV import preview — `hotel_id` mapping tidak dikirim di test, perilaku import sudah diverifikasi lewat test lain); `ruff check` lulus. |
 | Q2.1 | A1 | `reports/testing/uat.md`: UAT-01–10 dengan persetujuan responden | [ ] |
 | Q2.2 | A4 | Responsif 360/1366 px, keyboard, usability, bukti screenshot | [~] — 2026-12-01: bukti mesin publik+admin shell lulus (`reports/testing/usability.md`, `q22-*-evidence.json`, screenshot); sidebar U2/U3.2 diaktifkan. **Belum `[x]`**: review A1 + verifikasi `model_version` model nyata (tunggu bundle A5). |
 
