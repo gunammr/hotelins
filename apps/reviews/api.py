@@ -1,12 +1,10 @@
 import json
 import uuid
 
-from django.conf import settings
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.views.csrf import csrf_failure as django_csrf_failure
 from django.views.decorators.csrf import csrf_protect
 
-from apps.analysis.models import ASPECT_CODES
 from apps.hotels.models import Hotel
 from apps.reviews.filters import ReviewFilterError, filter_public_reviews
 from apps.reviews.models import Review
@@ -14,8 +12,9 @@ from apps.reviews.services import (
     IdempotencyConflict,
     create_review,
 )
+from apps.reviews.presentation import public_review_data
 from apps.reviews.validation import ReviewValidationError
-from ml.schema import Polarity, SCHEMA_VERSION
+from ml.schema import SCHEMA_VERSION
 
 
 def _error(
@@ -52,43 +51,6 @@ def _json_body(request: HttpRequest) -> object:
         raise ReviewValidationError(
             {"non_field_errors": ["Isi request bukan JSON UTF-8 yang valid."]}
         ) from None
-
-
-def _public_review_data(review: Review) -> dict[str, object]:
-    data: dict[str, object] = {
-        "id": str(review.pk),
-        "guest_name": review.guest_name or "Tamu anonim",
-        "rating": review.rating,
-        "text": review.review_text,
-        "reviewed_at": review.reviewed_at.isoformat() if review.reviewed_at else None,
-        "created_at": review.created_at.isoformat(),
-        "analysis": None,
-    }
-
-    result = getattr(review, "analysis_result", None)
-    if (
-        result is None
-        or result.review_version != review.version
-        or result.model_version != settings.MODEL_VERSION
-        or result.schema_version != SCHEMA_VERSION
-    ):
-        return data
-
-    aspects = list(result.aspects.all())
-    by_aspect = {aspect.aspect: aspect.polarity for aspect in aspects}
-    if len(aspects) != len(ASPECT_CODES) or set(by_aspect) != set(ASPECT_CODES):
-        return data
-
-    data["analysis"] = {
-        "model_version": result.model_version,
-        "aspects": [
-            {"aspect": code, "polarity": by_aspect[code]} for code in ASPECT_CODES
-        ],
-        "complaint": any(
-            polarity == Polarity.NEGATIF.name for polarity in by_aspect.values()
-        ),
-    }
-    return data
 
 
 @csrf_protect
@@ -176,7 +138,7 @@ def _list_public_reviews(request: HttpRequest) -> JsonResponse:
     reviews = queryset[offset : offset + page_size]
     return JsonResponse(
         {
-            "data": [_public_review_data(review) for review in reviews],
+            "data": [public_review_data(review) for review in reviews],
             "meta": {
                 "schema_version": SCHEMA_VERSION,
                 "page": page,
