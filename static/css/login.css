@@ -22,9 +22,14 @@ body.hi-page-login .hi-main {
 }
 
 .hi-login-left {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   background:
-    linear-gradient(180deg, rgba(11, 27, 52, 0.82) 0%, rgba(9, 22, 43, 0.9) 100%),
-    linear-gradient(135deg, #1a3358 0%, #2c3f5a 55%, #11223b 100%);
+    radial-gradient(ellipse at 80% 15%, rgba(201, 169, 110, 0.22), transparent 40%),
+    radial-gradient(ellipse at 10% 90%, rgba(59, 99, 160, 0.28), transparent 45%),
+    linear-gradient(180deg, rgba(15, 32, 68, 0.92) 0%, rgba(8, 15, 32, 0.95) 100%),
+    linear-gradient(135deg, #0f2044 0%, #1a3060 55%, #080f20 100%);
   color: var(--hi-color-on-brand);
   padding: var(--hi-space-6);
   display: flex;
@@ -32,6 +37,25 @@ body.hi-page-login .hi-main {
   justify-content: space-between;
   gap: var(--hi-space-5);
   min-width: 0;
+  box-shadow: inset -24px 0 48px rgba(8, 15, 32, 0.25);
+}
+
+.hi-login-left::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.16) 0.6px, transparent 0.7px);
+  background-size: 3px 3px;
+  mix-blend-mode: soft-light;
+}
+
+.hi-login-left > * {
+  position: relative;
+  z-index: 1;
 }
 
 .hi-login-brand {
@@ -47,18 +71,8 @@ body.hi-page-login .hi-main {
   color: #fff;
 }
 
-.hi-login-brand-box {
-  width: 2.125rem;
-  height: 2.125rem;
-  border-radius: 0.45rem;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #f3cf8b;
-  font-family: var(--hi-font-display);
-  font-weight: 700;
+.hi-login-brand .hi-logo {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
 .hi-login-hero-copy h1 {

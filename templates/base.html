@@ -20,6 +20,7 @@ Catatan: jangan tulis tag template di dalam komentar; lexer Django tetap mem-par
  <meta name="color-scheme" content="light">
  {# Judul default; halaman anak menimpa lewat block title. #}
  <title>{% block title %}HOTELINS{% endblock %}</title>
+ <link rel="icon" href="{% static 'images/logo-hotelins.jpg' %}" type="image/jpeg">
  {# Bootstrap 5.3.3 lokal (grid, navbar, form) — bukan CDN. #}
  <link rel="stylesheet" href="{% static 'vendor/bootstrap/5.3.3/bootstrap.min.css' %}">
  {# Token desain proyek (warna brand, sentimen, status, spacing). #}
@@ -46,13 +47,21 @@ Catatan: jangan tulis tag template di dalam komentar; lexer Django tetap mem-par
  {# sticky-top: nav tetap terlihat saat scroll; role=banner untuk landmark. #}
  <header class="hi-navbar navbar navbar-expand-lg sticky-top" role="banner">
    <div class="container-xl hi-nav-bar">
-     {# Brand mengarah ke beranda (/) sesuai route RULES. #}
+     {# Brand: logo aset lokal + nama produk #}
      <a class="navbar-brand hi-brand d-inline-flex align-items-center gap-2" href="{% url 'hotels:home' %}">
-       <span class="badge text-bg-light border" aria-hidden="true">HI</span>
-       <span>HOTELINS</span>
+       <img
+         class="hi-logo hi-logo--nav"
+         src="{% static 'images/logo-hotelins.jpg' %}"
+         alt="Logo HOTELINS"
+         width="40"
+         height="40"
+       >
+       <span class="hi-brand-copy">
+         <span class="hi-brand-name">HOTELINS</span>
+         <span class="hi-brand-tag">Premium Hotel</span>
+       </span>
      </a>
 
-     {# Tombol hamburger Bootstrap: muncul di layar kecil (< lg), buka #hiPrimaryNav. #}
      <button
        class="navbar-toggler"
        type="button"
@@ -65,31 +74,26 @@ Catatan: jangan tulis tag template di dalam komentar; lexer Django tetap mem-par
        <span class="navbar-toggler-icon"></span>
      </button>
 
-     {# Menu collapse: publik di tengah, aksi admin di kanan (seimbang di desktop). #}
      <div class="collapse navbar-collapse" id="hiPrimaryNav">
        {% block nav %}
-       {# Lima tautan publik (halaman 1–5 di ui-map). class active mengikuti nama URL. #}
        <nav class="navbar-nav hi-nav-public" aria-label="Navigasi publik">
          <a class="nav-link {% if request.resolver_match and request.resolver_match.namespace == 'hotels' and request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'hotels:home' %}">Beranda</a>
          <a class="nav-link {% if request.resolver_match and request.resolver_match.namespace == 'hotels' and request.resolver_match.url_name == 'hotel' %}active{% endif %}" href="{% url 'hotels:hotel' %}">Tentang Hotel</a>
          <a class="nav-link {% if request.resolver_match and request.resolver_match.namespace == 'hotels' and request.resolver_match.url_name == 'rooms' %}active{% endif %}" href="{% url 'hotels:rooms' %}">Jenis Kamar</a>
          <a class="nav-link {% if request.resolver_match and request.resolver_match.namespace == 'reviews' and request.resolver_match.url_name == 'review_list' %}active{% endif %}" href="{% url 'reviews:review_list' %}">Ulasan</a>
-         <a class="nav-link {% if request.resolver_match and request.resolver_match.namespace == 'reviews' and request.resolver_match.url_name == 'review_create' %}active{% endif %}" href="{% url 'reviews:review_create' %}">Berikan Ulasan</a>
+         <a class="nav-link hi-nav-cta {% if request.resolver_match and request.resolver_match.namespace == 'reviews' and request.resolver_match.url_name == 'review_create' %}active{% endif %}" href="{% url 'reviews:review_create' %}">Berikan Ulasan</a>
        </nav>
 
-       {# Sisi kanan: admin login ATAU dashboard+logout (bukan keduanya). #}
        <div class="navbar-nav hi-nav-actions align-items-lg-center gap-lg-2">
          {% if user.is_authenticated and user.is_staff %}
-         {# Hanya staff aktif yang melihat Dashboard (definisi admin RULES). #}
          <a class="nav-link" href="{% url 'analytics:dashboard_home' %}">Dashboard</a>
-         {# Logout wajib POST + CSRF — bukan link GET (RULES bagian 6). #}
          <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
            {% csrf_token %}
            <button type="submit" class="btn btn-link nav-link border-0 p-0 align-baseline">Keluar</button>
          </form>
          {% else %}
-         {# Tamu / non-staff: masuk ke login; tidak ada registrasi publik. #}
-         <a class="btn btn-sm hi-btn-primary btn-primary px-3" href="{% url 'accounts:login' %}">Masuk admin</a>
+         {# Login outline ala Figma; registrasi publik sengaja tidak ada (RULES). #}
+         <a class="nav-link hi-nav-login" href="{% url 'accounts:login' %}">Login</a>
          {% endif %}
        </div>
        {% endblock %}
@@ -121,12 +125,12 @@ Catatan: jangan tulis tag template di dalam komentar; lexer Django tetap mem-par
      {# Satu h1 per halaman; halaman anak wajib lanjutkan hierarki heading. #}
      <h1 id="f3-scaffold-heading" class="h3 mb-3">Fondasi UI HOTELINS</h1>
      <p class="text-secondary mb-4">
-       Layout bersama F3. Halaman penuh diisi pada U1–U3. Angka di bawah berlabel DEMO.
+       Layout bersama F3. Halaman penuh diisi pada U1–U3.
      </p>
 
-     {# Contoh angka berlabel DEMO (DoD F3): jangan disamakan dengan data produksi. #}
+     {# Contoh angka ilustratif scaffold (bukan data operasional). #}
      <div class="hi-demo-banner mb-4 rounded" role="note">
-       DEMO — rating rata-rata 4,2 · cakupan analisis 86,0% · bukan data produksi
+       Ilustrasi — rating rata-rata 4,2 · cakupan analisis 86,0% · bukan data produksi
      </div>
 
      {# Tiga state UI wajib (loading / empty / error) — dipakai ulang di dashboard. #}
@@ -193,10 +197,51 @@ Catatan: jangan tulis tag template di dalam komentar; lexer Django tetap mem-par
 
  {# ========== FOOTER ========== #}
  <footer class="hi-footer" role="contentinfo">
-   <div class="container-xl d-flex flex-column flex-md-row justify-content-between gap-2">
-     <span>HOTELINS — manajemen ulasan dan analitik aspek</span>
-     {# Zona waktu UI tetap Asia/Makassar; timestamp DB tetap UTC (RULES). #}
-     <span>Zona waktu tampilan: Asia/Makassar</span>
+   <div class="container-xl">
+     <div class="hi-footer-grid">
+       <div>
+         <div class="hi-footer-brand-row">
+           <img
+             class="hi-logo hi-logo--footer"
+             src="{% static 'images/logo-hotelins.jpg' %}"
+             alt="Logo HOTELINS"
+             width="40"
+             height="40"
+           >
+           <div>
+             <div class="hi-brand-name" style="color:#fff;letter-spacing:0.12em;">HOTELINS</div>
+             <div class="hi-brand-tag">Premium Hotel</div>
+           </div>
+         </div>
+         <p class="hi-footer-blurb">
+           Pengalaman menginap yang nyaman dan berkesan. Kami menyediakan pelayanan terbaik
+           untuk memastikan setiap tamu merasa seperti di rumah sendiri.
+         </p>
+       </div>
+       <div>
+         <h2 class="hi-footer-heading">Navigasi</h2>
+         <ul class="hi-footer-list">
+           <li><a href="{% url 'hotels:home' %}">Beranda</a></li>
+           <li><a href="{% url 'hotels:hotel' %}">Tentang Hotel</a></li>
+           <li><a href="{% url 'hotels:rooms' %}">Jenis Kamar</a></li>
+           <li><a href="{% url 'reviews:review_list' %}">Ulasan Tamu</a></li>
+           <li><a href="{% url 'reviews:review_create' %}">Berikan Ulasan</a></li>
+         </ul>
+       </div>
+       <div>
+         <h2 class="hi-footer-heading">Kontak</h2>
+         <ul class="hi-footer-list" style="color:#9ca3af;">
+           <li>{% if hotel and hotel.address %}{{ hotel.address }}{% else %}Hubungi resepsionis hotel{% endif %}</li>
+           <li>{% if hotel and hotel.contact_phone %}{{ hotel.contact_phone }}{% else %}Telepon belum diisi{% endif %}</li>
+           <li>{% if hotel and hotel.contact_email %}{{ hotel.contact_email }}{% else %}Email belum diisi{% endif %}</li>
+           <li>Zona waktu tampilan: Asia/Makassar</li>
+         </ul>
+       </div>
+     </div>
+     <div class="hi-footer-bottom">
+       <span>© {% now "Y" %} HOTELINS. Semua hak dilindungi.</span>
+       <span>Hotel Management &amp; Guest Review Analytics System</span>
+     </div>
    </div>
  </footer>
 

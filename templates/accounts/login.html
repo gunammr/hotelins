@@ -15,15 +15,21 @@
 <div class="hi-login-split">
   <section class="hi-login-left" aria-label="Ringkasan HOTELINS">
     <a class="hi-login-brand" href="{% url 'hotels:home' %}">
-      <span class="hi-login-brand-box" aria-hidden="true">H</span>
+      <img
+        class="hi-logo hi-logo--login"
+        src="{% static 'images/logo-hotelins.jpg' %}"
+        alt="Logo HOTELINS"
+        width="36"
+        height="36"
+      >
       <span>HOTELINS</span>
     </a>
 
     <div class="hi-login-hero-copy">
-      <h1>Selamat Datang<br>di HOTELINS</h1>
+      <h1>Sistem Manajemen<br>&amp; Analisis Ulasan</h1>
       <p>
-        Masuk sebagai operator hotel untuk membuka dashboard admin.
-        Tidak ada pendaftaran publik.
+        Platform analisis untuk memahami sentimen dan aspek ulasan tamu HOTELINS.
+        Masuk sebagai operator hotel. Tidak ada pendaftaran publik.
       </p>
     </div>
 
@@ -33,7 +39,7 @@
   <section class="hi-login-right" aria-labelledby="login-heading">
     <div class="hi-login-form-box">
       <h1 id="login-heading" class="hi-login-title">Masuk Admin</h1>
-      <p class="hi-login-sub">Login khusus operator hotel HOTELINS</p>
+      <p class="hi-login-sub">Masuk ke panel manajemen dan analisis HOTELINS</p>
 
       {% if form.non_field_errors %}
       <div class="alert alert-danger" role="alert" aria-live="assertive">
@@ -96,12 +102,13 @@
           {% endif %}
         </div>
 
-        <button type="submit" class="btn hi-btn-primary btn-primary hi-login-submit">Masuk</button>
+        <button type="submit" class="btn hi-btn-primary btn-primary hi-login-submit">Masuk ke Dashboard</button>
       </form>
 
       <p class="hi-login-footer-note">
         Bukan admin?
         <a href="{% url 'hotels:home' %}">Kembali ke situs publik</a>
+        {# Registrasi publik di mockup Figma tidak diadopsi — di luar scope RULES. #}
       </p>
     </div>
   </section>
