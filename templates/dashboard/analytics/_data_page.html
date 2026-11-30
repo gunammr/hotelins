@@ -49,6 +49,7 @@
 </div>
 {% endblock %}
 
-{% block extra_js %}
+{% block chart_js %}
+<script src="{% static 'vendor/chart.js/4.4.6/chart.umd.min.js' %}"></script>
 <script src="{% static 'js/analytics-live.js' %}" defer></script>
 {% endblock %}

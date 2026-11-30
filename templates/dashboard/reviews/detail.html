@@ -16,7 +16,7 @@
   {% include "dashboard/_admin_sidebar.html" with admin_nav="reviews" %}
 
   <div class="hi-main-col">
-    {% include "dashboard/_admin_topbar.html" with topbar_title="Detail Ulasan" topbar_sub="Ulasan tamu & hasil analisis tujuh aspek ABSA" %}
+    {% include "dashboard/_admin_topbar.html" with topbar_title="Detail Ulasan" topbar_sub="Detail ulasan tamu & hasil analisis sentimen tujuh aspek (ABSA)" %}
 
     <div class="hi-content-wrap">
       <section
@@ -27,6 +27,7 @@
         data-retry-url="{% url 'reviews_admin_api:admin_review_retry' review_id=review_id %}"
         data-list-url="{% url 'analytics:admin_review_list' %}"
       >
+        {# Top back + status row #}
         <div class="hi-page-intro">
           <a class="hi-btn-outline-navy" href="{% url 'analytics:admin_review_list' %}">← Kembali ke Manajemen Ulasan</a>
           <div class="hi-meta-bar">
@@ -35,13 +36,109 @@
           </div>
         </div>
 
-        <div class="hi-admin-panel">
-          <div class="hi-page-head d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div>
-              <h2>Informasi &amp; Sunting Ulasan</h2>
-              <p class="hi-page-sub mb-0">Perubahan rating atau teks otomatis menjadwalkan analisis ulang.</p>
+        {# ── 1. Hero Review Card (Figma ReviewDetail.tsx) ── #}
+        <div class="hi-card">
+          <div class="d-flex align-items-start gap-3 flex-wrap">
+            <span id="review-hero-avatar" class="hi-guest-avatar" style="width:3rem;height:3rem;font-size:0.95rem;" aria-hidden="true">--</span>
+            <div class="flex-grow-1" style="min-width:0;">
+              <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
+                <div>
+                  <h2 id="review-hero-guest" class="hi-card-title mb-0" style="font-size:1.15rem;">Memuat tamu…</h2>
+                  <p id="review-hero-date" class="text-secondary small mb-0 mt-1">—</p>
+                </div>
+                <div id="review-absa-summary" class="d-flex flex-wrap gap-2"></div>
+              </div>
+              <div id="review-hero-stars" class="mt-2"></div>
             </div>
-            <code class="small px-2 py-1 rounded bg-light text-secondary">ID: {{ review_id }}</code>
+          </div>
+
+          <div class="hi-review-hero-quote">
+            <p id="review-hero-text" class="mb-0">Memuat teks ulasan…</p>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="small text-secondary">ID Ulasan:</span>
+              <code class="small px-2 py-1 rounded bg-light text-secondary">{{ review_id }}</code>
+            </div>
+          </div>
+        </div>
+
+        {# ── 2. ABSA Result Card (Mentioned + Not Mentioned + Full Table) ── #}
+        <section class="hi-table-card" aria-labelledby="review-aspects-heading">
+          <div class="hi-card-header hi-card-header--cream">
+            <div class="d-flex align-items-center gap-3">
+              <span class="hi-sidebar-logo-box" style="background:#0f2044;color:#ffffff;width:2rem;height:2rem;font-size:0.75rem;font-family:var(--hi-font-sans);" aria-hidden="true">AI</span>
+              <div>
+                <h2 id="review-aspects-heading" class="hi-card-title">Analisis Berdasarkan Aspek (ABSA)</h2>
+                <p class="hi-card-sub">Aspect-Based Sentiment Analysis — tujuh aspek kanonik</p>
+              </div>
+            </div>
+            <p id="review-model-version" class="hi-model-badge mb-0"></p>
+          </div>
+
+          <div class="p-4 d-flex flex-column gap-4">
+            <div id="review-mentioned-wrap" hidden>
+              <div id="review-mentioned-label" class="hi-absa-section-label">Aspek yang Disebutkan</div>
+              <div id="review-mentioned-grid" class="hi-absa-grid"></div>
+            </div>
+
+            <div id="review-not-mentioned-wrap" hidden>
+              <div id="review-not-mentioned-label" class="hi-absa-section-label">Tidak Disebutkan</div>
+              <div id="review-not-mentioned-chips" class="hi-absa-chips"></div>
+            </div>
+          </div>
+
+          <div class="border-top">
+            <div class="table-responsive">
+              <table class="hi-figma-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Aspek</th>
+                    <th scope="col">Sentimen</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="review-aspects"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        {# ── 3. Indikasi Keluhan Terdeteksi (tampil jika ada aspek Negatif) ── #}
+        <section id="review-complaint-card" class="hi-complaint-card" hidden aria-labelledby="review-complaint-heading">
+          <div class="hi-complaint-card-head">
+            <svg class="hi-alert-svg" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+            <div>
+              <h3 id="review-complaint-heading" class="hi-card-title text-danger mb-0" style="font-size:0.95rem;">Indikasi Keluhan Terdeteksi</h3>
+              <p class="mb-0 fw-normal small" style="color:#dc2626;">Ulasan ini mengandung sentimen negatif yang memerlukan perhatian</p>
+            </div>
+          </div>
+          <div class="hi-complaint-card-body">
+            <div class="hi-complaint-split">
+              <div class="hi-complaint-tile">
+                <div class="hi-absa-section-label mb-1">Aspek yang Dikeluhkan</div>
+                <div id="review-complaint-aspects" class="fw-semibold text-dark"></div>
+              </div>
+              <div class="hi-complaint-tile">
+                <div class="hi-absa-section-label mb-1">Tingkat Sentimen</div>
+                <span class="hi-pill hi-pill--neg">Negatif</span>
+              </div>
+            </div>
+            <div class="hi-complaint-quote mb-0">
+              <div class="hi-absa-section-label mb-1" style="color:#f87171;">Isi Ulasan Terkait</div>
+              <p id="review-complaint-quote-text" class="mb-0"></p>
+            </div>
+          </div>
+        </section>
+
+        {# ── 4. Sunting & Tindakan Admin ── #}
+        <div class="hi-admin-panel">
+          <div class="hi-page-head">
+            <h2>Sunting &amp; Manajemen Ulasan</h2>
+            <p class="hi-page-sub mb-0">Perubahan rating atau teks otomatis menjadwalkan analisis ulang.</p>
           </div>
 
           <form id="review-edit" class="hi-admin-form" hidden>
@@ -74,21 +171,11 @@
           </form>
         </div>
 
-        <section class="hi-table-card" aria-labelledby="review-aspects-heading">
-          <div class="hi-card-header hi-card-header--cream">
-            <div class="d-flex align-items-center gap-3">
-              <span class="hi-sidebar-logo-box" style="background:#0f2044;color:#ffffff;width:2rem;height:2rem;font-size:0.75rem;font-family:var(--hi-font-sans);" aria-hidden="true">AI</span>
-              <div>
-                <h2 id="review-aspects-heading" class="hi-card-title">Analisis Berdasarkan Aspek (ABSA)</h2>
-                <p class="hi-card-sub">Aspect-Based Sentiment Analysis — hasil tujuh aspek kanonik</p>
-              </div>
-            </div>
-            <p id="review-model-version" class="hi-model-badge mb-0"></p>
-          </div>
-          <div class="p-4">
-            <ul id="review-aspects" class="hi-absa-grid"></ul>
-          </div>
-        </section>
+        {# ── Bottom Nav Actions (Figma ReviewDetail.tsx) ── #}
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <a href="{% url 'analytics:admin_review_list' %}" class="btn btn-outline-secondary rounded-3">← Kembali</a>
+          <a href="{% url 'analytics:complaints' %}" class="btn hi-btn-navy">Lihat Semua Indikasi Keluhan</a>
+        </div>
       </section>
     </div>
   </div>
