@@ -461,56 +461,63 @@ body {
   font-weight: 500;
 }
 
-/* Desktop: brand kiri · menu publik benar-benar di tengah · aksi kanan. */
+/* Desktop: brand kiri · menu publik di tengah · aksi kanan (tanpa position:absolute agar tidak pernah tumpang tindih). */
 @media (min-width: 992px) {
   .hi-navbar .hi-nav-bar {
     position: relative;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     flex-wrap: nowrap;
+    gap: 1rem;
     min-height: 3.25rem;
   }
 
   .hi-navbar .hi-brand {
-    position: relative;
-    z-index: 2;
     flex: 0 0 auto;
     margin-right: 0;
+    white-space: nowrap;
+  }
+
+  .hi-navbar .hi-brand-copy {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    white-space: nowrap;
   }
 
   .hi-navbar .navbar-collapse {
     display: flex !important;
-    flex-grow: 1;
-    flex-basis: auto;
+    flex: 1 1 auto;
     align-items: center;
-    justify-content: flex-end;
-    min-height: 3.25rem;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
   }
 
   .hi-navbar .hi-nav-public {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 1;
+    position: static;
+    transform: none;
     flex-direction: row;
     flex-wrap: nowrap;
     justify-content: center;
     align-items: center;
     gap: 0.2rem;
-    margin: 0;
-    width: max-content;
-    max-width: calc(100% - 22rem);
+    margin: 0 auto;
+    white-space: nowrap;
+  }
+
+  .hi-navbar .hi-nav-public .nav-link {
+    white-space: nowrap;
   }
 
   .hi-navbar .hi-nav-actions {
-    position: relative;
-    z-index: 2;
     flex: 0 0 auto;
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;
-    margin: 0 0 0 auto;
+    margin: 0;
+    white-space: nowrap;
   }
 }
 

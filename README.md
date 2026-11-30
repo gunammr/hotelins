@@ -70,6 +70,16 @@ docker compose -f compose.yaml -f compose.dev.yaml exec web python manage.py cre
 
 Ikuti prompt username, email (opsional), dan password, lalu login di `/accounts/login/`. Hanya akun staf aktif yang dapat mengakses dashboard admin. Jangan menaruh password pada command, README, atau Git.
 
+### 5. Isi data demo untuk tampilan (opsional)
+
+Jika database masih kosong atau hanya berisi placeholder awal dan kelompok ingin melihat tampilan publik serta dashboard terisi penuh (profil hotel, 6 fasilitas, 3 tipe kamar dengan foto, galeri, dan 55 ulasan fiksi bahasa Indonesia beserta hasil analisisnya):
+
+```powershell
+docker compose -f compose.yaml -f compose.dev.yaml exec -T web python manage.py seed_demo
+```
+
+Perintah ini idempoten (aman dijalankan ulang). Untuk mengganti ulang ulasan demo hasil seed sebelumnya tanpa menghapus ulasan lain, tambahkan `--force`.
+
 ## Pasang dan gunakan bundle model
 
 1. Minta bundle melalui kanal artefak tim yang disetujui. Pastikan sumber bundle tepercaya dan cocok dengan versi dependency aplikasi; file joblib/pickle tidak aman bila berasal dari sumber tidak tepercaya.

@@ -37,7 +37,12 @@ def _public_analysis(review: Review) -> dict | None:
     return {
         "model_version": result.model_version,
         "aspects": [
-            {"aspect": code, "polarity": by_aspect[code]} for code in ASPECT_CODES
+            {
+                "aspect": code,
+                "aspect_label": Aspect[code].value,
+                "polarity": by_aspect[code],
+            }
+            for code in ASPECT_CODES
         ],
         "complaint": any(
             polarity == Polarity.NEGATIF.name for polarity in by_aspect.values()
@@ -94,6 +99,7 @@ def review_list(request):
         )
     )
 
+    hotel = Hotel.objects.filter(singleton_key=1).first()
     return render(
         request,
         "public/review_list.html",
@@ -125,6 +131,7 @@ def review_list(request):
             "has_active_filters": has_active_filters,
             "demo_banner": False,
             "page_title": "Ulasan",
+            **public_hotel_copy(hotel),
         },
     )
 

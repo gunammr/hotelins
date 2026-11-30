@@ -199,9 +199,7 @@ class XSSOutputTests(TestCase):
         """Teks XSS disimpan mentah di DB (tidak di-escape di penyimpanan)."""
         ikey = str(uuid.uuid4())
         xss_text = "<script>alert('xss')</script> Hotel ini sangat bagus!"
-        response = _post_review(
-            Client(), {"rating": 3, "text": xss_text}, ikey
-        )
+        response = _post_review(Client(), {"rating": 3, "text": xss_text}, ikey)
         self.assertIn(response.status_code, (200, 201))
         data = json.loads(response.content)
         review_id = data["data"]["id"]
@@ -240,9 +238,7 @@ class XSSOutputTests(TestCase):
 
     def test_api_returns_raw_text_not_escaped(self):
         """API GET /api/v1/reviews/ mengembalikan teks mentah (tidak di-escape HTML) di JSON."""
-        Hotel.objects.get_or_create(
-            singleton_key=1, defaults={"name": "Hotel XSS API"}
-        )
+        Hotel.objects.get_or_create(singleton_key=1, defaults={"name": "Hotel XSS API"})
         ikey = str(uuid.uuid4())
         raw_text = "<b>Hotel</b> ini sangat memuaskan pelayanannya!"
         _post_review(Client(), {"rating": 5, "text": raw_text}, ikey)
@@ -271,9 +267,7 @@ class ReviewConstraintTests(TestCase):
     def test_rating_zero_rejected(self):
         """Rating 0 → 400."""
         ikey = str(uuid.uuid4())
-        response = _post_review(
-            Client(), {"rating": 0, "text": "A" * 15}, ikey
-        )
+        response = _post_review(Client(), {"rating": 0, "text": "A" * 15}, ikey)
         self.assertEqual(response.status_code, 400)
         data = json.loads(response.content)
         self.assertIn("rating", data["error"]["fields"])
@@ -281,9 +275,7 @@ class ReviewConstraintTests(TestCase):
     def test_rating_six_rejected(self):
         """Rating 6 → 400."""
         ikey = str(uuid.uuid4())
-        response = _post_review(
-            Client(), {"rating": 6, "text": "B" * 15}, ikey
-        )
+        response = _post_review(Client(), {"rating": 6, "text": "B" * 15}, ikey)
         self.assertEqual(response.status_code, 400)
         data = json.loads(response.content)
         self.assertIn("rating", data["error"]["fields"])
@@ -291,17 +283,13 @@ class ReviewConstraintTests(TestCase):
     def test_rating_float_rejected(self):
         """Rating float → 400 (hanya bilangan bulat 1–5 yang valid)."""
         ikey = str(uuid.uuid4())
-        response = _post_review(
-            Client(), {"rating": 3.5, "text": "C" * 15}, ikey
-        )
+        response = _post_review(Client(), {"rating": 3.5, "text": "C" * 15}, ikey)
         self.assertEqual(response.status_code, 400)
 
     def test_text_too_short_rejected(self):
         """Teks < 10 karakter → 400."""
         ikey = str(uuid.uuid4())
-        response = _post_review(
-            Client(), {"rating": 3, "text": "Bagus"}, ikey
-        )
+        response = _post_review(Client(), {"rating": 3, "text": "Bagus"}, ikey)
         self.assertEqual(response.status_code, 400)
         data = json.loads(response.content)
         self.assertIn("text", data["error"]["fields"])
@@ -309,9 +297,7 @@ class ReviewConstraintTests(TestCase):
     def test_text_too_long_rejected(self):
         """Teks > 5000 karakter setelah trim → 400."""
         ikey = str(uuid.uuid4())
-        response = _post_review(
-            Client(), {"rating": 3, "text": "X" * 5001}, ikey
-        )
+        response = _post_review(Client(), {"rating": 3, "text": "X" * 5001}, ikey)
         self.assertEqual(response.status_code, 400)
         data = json.loads(response.content)
         self.assertIn("text", data["error"]["fields"])
@@ -319,17 +305,13 @@ class ReviewConstraintTests(TestCase):
     def test_text_exactly_10_chars_accepted(self):
         """Teks tepat 10 karakter → 200/201."""
         ikey = str(uuid.uuid4())
-        response = _post_review(
-            Client(), {"rating": 4, "text": "AbcdEfghIj"}, ikey
-        )
+        response = _post_review(Client(), {"rating": 4, "text": "AbcdEfghIj"}, ikey)
         self.assertIn(response.status_code, (200, 201))
 
     def test_text_exactly_5000_chars_accepted(self):
         """Teks tepat 5000 karakter → 200/201."""
         ikey = str(uuid.uuid4())
-        response = _post_review(
-            Client(), {"rating": 2, "text": "Y" * 5000}, ikey
-        )
+        response = _post_review(Client(), {"rating": 2, "text": "Y" * 5000}, ikey)
         self.assertIn(response.status_code, (200, 201))
 
     def test_idempotency_replay_same_payload_returns_200(self):
@@ -348,7 +330,9 @@ class ReviewConstraintTests(TestCase):
     def test_idempotency_conflict_different_payload_returns_409(self):
         """Idempotency-Key sama tapi payload berbeda → 409 conflict."""
         ikey = str(uuid.uuid4())
-        _post_review(Client(), {"rating": 5, "text": "Sangat puas dengan layanan hotel"}, ikey)
+        _post_review(
+            Client(), {"rating": 5, "text": "Sangat puas dengan layanan hotel"}, ikey
+        )
         response = _post_review(
             Client(), {"rating": 1, "text": "Sangat kecewa dengan pelayanannya"}, ikey
         )
@@ -434,11 +418,13 @@ class AdminReviewDetailTests(TestCase):
         current_version = json.loads(get_resp.content)["data"]["version"]
         response = c.patch(
             self.detail_url,
-            json.dumps({
-                "version": current_version,
-                "rating": 3,
-                "text": "Review diperbarui oleh admin staf",
-            }),
+            json.dumps(
+                {
+                    "version": current_version,
+                    "rating": 3,
+                    "text": "Review diperbarui oleh admin staf",
+                }
+            ),
             content_type="application/json",
         )
         self.assertIn(response.status_code, (200, 409))  # 409 jika ada version conflict

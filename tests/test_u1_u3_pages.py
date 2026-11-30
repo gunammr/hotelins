@@ -70,6 +70,32 @@ class PublicReviewPagesTests(TestCase):
         self.assertContains(rooms_response, "Suite Room")
         self.assertNotContains(rooms_response, "DEMO —")
 
+    def test_seed_demo_command_populates_50_plus_reviews_idempotently(self):
+        from django.conf import settings
+        from django.core.management import call_command
+
+        from apps.analysis.models import AnalysisResult
+
+        call_command("seed_demo", reviews=52)
+        self.assertGreaterEqual(Review.objects.count(), 52)
+        self.assertGreaterEqual(
+            AnalysisResult.objects.filter(model_version=settings.MODEL_VERSION).count(),
+            52,
+        )
+
+        # Idempotent saat dijalankan ulang tanpa --force
+        count_before = Review.objects.count()
+        call_command("seed_demo", reviews=52)
+        self.assertEqual(Review.objects.count(), count_before)
+
+        home_resp = self.client.get(reverse("hotels:home"))
+        self.assertEqual(home_resp.status_code, 200)
+        self.assertContains(home_resp, "Cerita dari Tamu Kami")
+
+        list_resp = self.client.get(reverse("reviews:review_list"))
+        self.assertEqual(list_resp.status_code, 200)
+        self.assertContains(list_resp, "ulasan sesuai filter")
+
 
 class DashboardAnalyticsPagesTests(TestCase):
     def setUp(self):

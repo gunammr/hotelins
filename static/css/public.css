@@ -1587,6 +1587,11 @@ body.hi-page-public .hi-main {
   box-shadow: 0 8px 16px rgba(15, 32, 68, 0.25);
 }
 
+.hi-facility-pub-svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
 .hi-btn-gold {
   box-shadow: 0 10px 22px rgba(201, 169, 110, 0.35);
 }
@@ -1638,4 +1643,1035 @@ body.hi-page-public .hi-main {
   .hi-btn-gold:hover {
     transform: none;
   }
+}
+
+/* =============================================================================
+   A4 — Halaman Ulasan Publik (ReviewsPage + SubmitReviewPage) & komponen Figma
+   Semua ikon SVG inline; variabel warna dari tokens.css.
+   ============================================================================= */
+
+/* ---- Shared star SVG ---- */
+.hi-rev-star {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  fill: #d1d5db;
+  flex-shrink: 0;
+}
+.hi-rev-star--gold { fill: #c9a96e; }
+.hi-rev-star--sm   { width: 0.9rem; height: 0.9rem; }
+.hi-rev-star--xs   { width: 0.75rem; height: 0.75rem; }
+
+.hi-rev-stars-row {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+.hi-rev-stars-row--sm { margin-top: 0.4rem; }
+
+/* ---- Rating Overview (3-kolom kartu) ---- */
+.hi-rev-overview-section {
+  background: #f8f6f2;
+  padding: 4rem 0;
+}
+
+.hi-rev-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+@media (max-width: 991px) {
+  .hi-rev-overview-grid { grid-template-columns: 1fr; }
+}
+
+.hi-rev-overview-card {
+  background: #fff;
+  border-radius: 1rem;
+  padding: 2rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  border: 1px solid #f0ece6;
+}
+.hi-rev-overview-card--score { text-align: center; }
+
+.hi-rev-big-score {
+  font-family: var(--hi-font-display, "Playfair Display", serif);
+  font-size: clamp(3.5rem, 7vw, 5rem);
+  font-weight: 700;
+  color: var(--hi-color-brand);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+.hi-rev-overview-card--score .hi-rev-stars-row {
+  justify-content: center;
+  margin-bottom: 0.4rem;
+}
+.hi-rev-overview-sub {
+  font-size: 0.75rem;
+  color: var(--hi-color-ink-muted);
+  margin-top: 0.15rem;
+}
+
+.hi-rev-overview-card-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--hi-color-ink);
+  margin: 0 0 1rem;
+}
+
+/* Distribution bar rows */
+.hi-rev-dist-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+.hi-rev-dist-label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: 2.5rem;
+  font-size: 0.8rem;
+  color: var(--hi-color-ink-muted);
+  flex-shrink: 0;
+}
+.hi-rev-dist-track {
+  flex: 1;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: #f1ede7;
+  overflow: hidden;
+}
+.hi-rev-dist-fill {
+  height: 100%;
+  background: var(--hi-color-accent-bright);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+.hi-rev-dist-count {
+  width: 2.2rem;
+  text-align: right;
+  font-size: 0.75rem;
+  color: var(--hi-color-ink-muted);
+}
+
+/* Sentiment bars */
+.hi-rev-sentiment-bars { margin-bottom: 1.25rem; }
+.hi-rev-sent-row { margin-bottom: 0.75rem; }
+.hi-rev-sent-label-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.3rem;
+  font-size: 0.8125rem;
+  color: var(--hi-color-ink);
+}
+.hi-rev-sent-pct { font-weight: 600; }
+.hi-rev-sent-track {
+  height: 0.5rem;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.hi-rev-sent-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.hi-rev-aspect-tags-title {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--hi-color-ink-muted);
+  margin: 0.75rem 0 0.5rem;
+}
+.hi-rev-aspect-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.hi-rev-aspect-tag {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--hi-color-brand-soft);
+  color: var(--hi-color-brand);
+}
+
+/* ---- Filter toolbar ---- */
+.hi-rev-filter-block {
+  margin-bottom: 2rem;
+}
+.hi-rev-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  align-items: center;
+}
+.hi-rev-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 200px;
+}
+.hi-rev-search-ico {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1rem;
+  height: 1rem;
+  color: var(--hi-color-ink-muted);
+  pointer-events: none;
+}
+.hi-rev-search-input {
+  width: 100%;
+  padding: 0.65rem 1rem 0.65rem 2.4rem;
+  border: 1px solid var(--hi-color-border);
+  border-radius: 0.6rem;
+  font-size: 0.875rem;
+  background: #fff;
+  color: var(--hi-color-ink);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.hi-rev-search-input:focus {
+  border-color: var(--hi-color-accent-bright);
+  box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.2);
+}
+
+/* Rating pills + aspect chips */
+.hi-rev-rating-pills,
+.hi-rev-aspect-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.hi-rev-aspect-filter { margin-bottom: 0.75rem; }
+
+.hi-rev-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--hi-color-border);
+  background: #fff;
+  color: var(--hi-color-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.hi-rev-pill:hover {
+  border-color: var(--hi-color-accent-bright);
+  color: var(--hi-color-brand);
+}
+.hi-rev-pill--active {
+  background: var(--hi-color-brand);
+  border-color: var(--hi-color-brand);
+  color: #fff;
+}
+.hi-rev-pill--active .hi-rev-star { fill: currentColor; }
+
+.hi-rev-pill--aspect {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+}
+.hi-rev-pill--aspect-active {
+  background: var(--hi-color-accent-bright);
+  border-color: var(--hi-color-accent-bright);
+  color: var(--hi-color-brand);
+  font-weight: 600;
+}
+
+/* Extra filters row */
+.hi-rev-extra-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border-radius: 0.75rem;
+  border: 1px solid var(--hi-color-border);
+}
+.hi-rev-extra-filters > div { flex: 1; min-width: 110px; }
+.hi-rev-extra-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+/* ---- Review grid cards ---- */
+.hi-rev-count-bar {
+  margin-bottom: 1.25rem;
+  font-size: 0.875rem;
+  color: var(--hi-color-ink-muted);
+}
+
+.hi-rev-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+@media (max-width: 767px) {
+  .hi-rev-grid { grid-template-columns: 1fr; }
+}
+
+.hi-rev-card-v2 {
+  background: #fff;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  border: 1px solid #f0ece6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.25s, transform 0.25s;
+}
+.hi-rev-card-v2:hover {
+  box-shadow: 0 6px 20px rgba(15, 32, 68, 0.1);
+  transform: translateY(-2px);
+}
+
+.hi-rev-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.hi-rev-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--hi-color-brand);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  letter-spacing: 0.03em;
+}
+.hi-rev-card-meta { flex: 1; min-width: 0; }
+.hi-rev-card-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--hi-color-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hi-rev-card-date { font-size: 0.75rem; color: var(--hi-color-ink-muted); }
+
+.hi-rev-badge {
+  font-size: 0.7rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.hi-rev-badge--positif {
+  background: var(--hi-color-positif-bg);
+  color: var(--hi-color-positif);
+}
+.hi-rev-badge--negatif {
+  background: var(--hi-color-negatif-bg);
+  color: var(--hi-color-negatif);
+}
+
+.hi-rev-card-text {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: #4b5563;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hi-rev-card-aspects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+.hi-rev-aspect-pill {
+  font-size: 0.7rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #f8f6f2;
+  color: #6b7280;
+}
+.hi-rev-aspect-pill--positif { background: var(--hi-color-positif-bg); color: var(--hi-color-positif); }
+.hi-rev-aspect-pill--negatif { background: var(--hi-color-negatif-bg); color: var(--hi-color-negatif); }
+.hi-rev-aspect-pill--netral  { background: var(--hi-color-netral-bg, #fef9c3); color: var(--hi-color-netral, #854d0e); }
+
+/* ---- Pagination ---- */
+.hi-rev-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding: 1.5rem 0;
+}
+.hi-rev-page-info { font-size: 0.8125rem; color: var(--hi-color-ink-muted); }
+
+/* ---- Empty state ---- */
+.hi-rev-empty {
+  text-align: center;
+  padding: 4rem 1rem;
+  color: var(--hi-color-ink-muted);
+}
+.hi-rev-empty-ico {
+  display: block;
+  margin: 0 auto 1rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: #d1d5db;
+}
+
+/* ---- CTA Band ---- */
+.hi-rev-cta-band {
+  background: var(--hi-color-brand);
+  color: #fff;
+  padding: 4rem 1rem;
+  text-align: center;
+}
+.hi-rev-cta-inner h2 {
+  font-family: var(--hi-font-display, "Playfair Display", serif);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  margin: 0 0 0.5rem;
+  color: #fff;
+}
+.hi-rev-cta-inner p {
+  color: #cbd5e1;
+  font-size: 0.9375rem;
+  margin: 0 auto 1.5rem;
+  max-width: 36rem;
+}
+
+/* ---- Shared micro-buttons ---- */
+.hi-btn-brand {
+  display: inline-block;
+  background: var(--hi-color-accent-bright);
+  color: var(--hi-color-brand);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.75rem 2rem;
+  border-radius: 0.6rem;
+  text-decoration: none;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.hi-btn-brand:hover {
+  box-shadow: 0 8px 20px rgba(201, 169, 110, 0.35);
+  transform: translateY(-1px);
+  color: var(--hi-color-brand);
+}
+.hi-btn-brand-sm {
+  display: inline-block;
+  background: var(--hi-color-brand);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+.hi-btn-brand-sm:hover { opacity: 0.85; color: #fff; }
+.hi-btn-outline-sm {
+  display: inline-block;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--hi-color-border);
+  background: #fff;
+  color: var(--hi-color-ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.hi-btn-outline-sm:hover {
+  border-color: var(--hi-color-brand);
+  background: var(--hi-color-brand-soft);
+  color: var(--hi-color-brand);
+}
+
+/* =============================================================================
+   Review Form (Berikan Ulasan) — Figma SubmitReviewPage.tsx
+   ============================================================================= */
+
+.hi-rev-form-wrap {
+  max-width: 42rem;
+  margin: 0 auto;
+}
+
+.hi-rev-form-card {
+  background: #fff;
+  border-radius: 1rem;
+  border: 1px solid #f0ece6;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  padding: 2rem;
+  margin-bottom: 1.25rem;
+}
+
+.hi-rev-form-hotel-hdr {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--hi-color-border);
+}
+.hi-rev-form-hotel-mark img {
+  border-radius: 0.6rem;
+  display: block;
+}
+.hi-rev-form-hotel-name {
+  font-family: var(--hi-font-display, "Playfair Display", serif);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--hi-color-brand);
+}
+.hi-rev-form-hotel-addr {
+  font-size: 0.75rem;
+  color: var(--hi-color-ink-muted);
+  margin-top: 0.1rem;
+}
+
+.hi-rev-form-field { margin-bottom: 1.5rem; }
+.hi-rev-form-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--hi-color-ink);
+  margin-bottom: 0.5rem;
+}
+.hi-rev-form-optional {
+  font-weight: 400;
+  color: var(--hi-color-ink-muted);
+  font-size: 0.8125rem;
+}
+.hi-rev-form-req { color: #ef4444; }
+
+.hi-rev-form-input {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--hi-color-border);
+  border-radius: 0.6rem;
+  font-size: 0.875rem;
+  color: var(--hi-color-ink);
+  background: #fff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.hi-rev-form-input:focus {
+  border-color: var(--hi-color-accent-bright);
+  box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.2);
+}
+
+.hi-rev-star-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.4rem;
+}
+.hi-rev-star-btn,
+.hi-star-pick-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.1rem;
+  line-height: 0;
+  transition: transform 0.1s;
+}
+.hi-rev-star-btn:hover,
+.hi-star-pick-btn:hover { transform: scale(1.15); }
+
+.hi-rev-pick-star {
+  width: 2.5rem;
+  height: 2.5rem;
+  fill: #e5e7eb;
+  transition: fill 0.15s;
+}
+.hi-rev-star-btn.is-lit .hi-rev-pick-star,
+.hi-star-pick-btn.is-lit .hi-rev-pick-star { fill: #c9a96e; }
+
+.hi-rev-star-label {
+  font-size: 0.75rem;
+  color: var(--hi-color-ink-muted);
+  min-height: 1.1rem;
+}
+
+.hi-rev-form-textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--hi-color-border);
+  border-radius: 0.6rem;
+  font-size: 0.875rem;
+  color: var(--hi-color-ink);
+  background: #fff;
+  resize: vertical;
+  outline: none;
+  line-height: 1.6;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.hi-rev-form-textarea:focus {
+  border-color: var(--hi-color-accent-bright);
+  box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.2);
+}
+.hi-rev-form-char-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--hi-color-ink-muted);
+  margin-top: 0.4rem;
+}
+
+.hi-rev-tips-box {
+  background: #f8f6f2;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.hi-rev-tips-title {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--hi-color-ink-muted);
+  margin: 0 0 0.5rem;
+}
+.hi-rev-tips-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.hi-rev-tips-list li {
+  font-size: 0.75rem;
+  color: var(--hi-color-ink-muted);
+  padding-left: 1rem;
+  position: relative;
+  margin-bottom: 0.2rem;
+}
+.hi-rev-tips-list li::before {
+  content: "\2022";
+  position: absolute;
+  left: 0;
+  color: var(--hi-color-accent-bright);
+}
+
+.hi-rev-submit-btn {
+  width: 100%;
+  padding: 0.9rem;
+  border: none;
+  border-radius: 0.75rem;
+  background: var(--hi-color-brand);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, box-shadow 0.2s;
+}
+.hi-rev-submit-btn:hover { opacity: 0.9; box-shadow: 0 6px 18px rgba(15, 32, 68, 0.2); }
+.hi-rev-submit-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+.hi-rev-submit-helper {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--hi-color-ink-muted);
+  margin-top: 0.6rem;
+  min-height: 1.1rem;
+}
+
+.hi-rev-form-footnote {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--hi-color-border);
+  border-radius: 0.75rem;
+  background: #fff;
+  font-size: 0.75rem;
+  color: var(--hi-color-ink-muted);
+}
+.hi-rev-form-footnote p { margin: 0; }
+.hi-rev-form-footnote-ico {
+  width: 1rem;
+  height: 1rem;
+  color: var(--hi-color-ink-muted);
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+}
+
+/* =============================================================================
+   Komponen tambahan Figma untuk Beranda, Tentang Hotel & Jenis Kamar
+   ============================================================================= */
+
+.hi-eyebrow-diamond {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.35rem;
+  vertical-align: -0.08em;
+}
+
+.hi-hero-scroll-hint {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  width: 2.25rem;
+  height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  transition: color 0.2s ease, transform 0.2s ease;
+  animation: hi-bounce-soft 2.4s infinite;
+}
+.hi-hero-scroll-hint:hover {
+  color: #c9a96e;
+}
+.hi-hero-scroll-hint svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+@keyframes hi-bounce-soft {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, 5px); }
+}
+
+.hi-figma-strip-inner .hi-strip-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 10rem;
+}
+.hi-strip-item > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.hi-strip-icon {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 0.55rem;
+  background: rgba(201, 169, 110, 0.14);
+  border: 1px solid rgba(201, 169, 110, 0.25);
+  color: #c9a96e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.hi-strip-icon svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* Sentimen ringkasan di Beranda (3 kotak Figma) */
+.hi-home-guest-sentiment {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  max-width: 24rem;
+}
+.hi-home-guest-sent-row {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.75rem;
+  padding: 0.85rem 0.65rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.hi-home-guest-sent-row span:first-child {
+  font-family: var(--hi-font-display, "Playfair Display", serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.hi-home-guest-sent-row span:last-child {
+  font-size: 0.75rem;
+  color: #cbd5e1;
+}
+
+/* Cerita dari Tamu Kami (Recent Reviews di Beranda) */
+.hi-home-rev-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.hi-home-rev-see-all {
+  color: var(--hi-color-accent, #a8853a);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.hi-home-rev-see-all:hover {
+  text-decoration: underline;
+  color: var(--hi-color-brand);
+}
+.hi-home-rev-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+@media (max-width: 960px) {
+  .hi-home-rev-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Variasi warna avatar reviewer */
+.hi-rev-grid > .hi-rev-card-v2:nth-child(6n + 1) .hi-rev-avatar,
+.hi-home-rev-grid > .hi-rev-card-v2:nth-child(6n + 1) .hi-rev-avatar { background: #0f2044; }
+.hi-rev-grid > .hi-rev-card-v2:nth-child(6n + 2) .hi-rev-avatar,
+.hi-home-rev-grid > .hi-rev-card-v2:nth-child(6n + 2) .hi-rev-avatar { background: #7c3aed; }
+.hi-rev-grid > .hi-rev-card-v2:nth-child(6n + 3) .hi-rev-avatar,
+.hi-home-rev-grid > .hi-rev-card-v2:nth-child(6n + 3) .hi-rev-avatar { background: #059669; }
+.hi-rev-grid > .hi-rev-card-v2:nth-child(6n + 4) .hi-rev-avatar,
+.hi-home-rev-grid > .hi-rev-card-v2:nth-child(6n + 4) .hi-rev-avatar { background: #b45309; }
+.hi-rev-grid > .hi-rev-card-v2:nth-child(6n + 5) .hi-rev-avatar,
+.hi-home-rev-grid > .hi-rev-card-v2:nth-child(6n + 5) .hi-rev-avatar { background: #0284c7; }
+.hi-rev-grid > .hi-rev-card-v2:nth-child(6n + 6) .hi-rev-avatar,
+.hi-home-rev-grid > .hi-rev-card-v2:nth-child(6n + 6) .hi-rev-avatar { background: #be123c; }
+
+/* Rooms Teaser link di Tentang Hotel */
+.hi-room-teaser-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--hi-color-brand);
+  text-decoration: none;
+}
+.hi-room-teaser-link svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  transition: transform 0.2s ease;
+}
+.hi-room-teaser-link:hover {
+  color: var(--hi-color-accent);
+}
+.hi-room-teaser-link:hover svg {
+  transform: translateX(3px);
+}
+
+/* Contact Band di Tentang Hotel */
+.hi-hotel-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+@media (max-width: 960px) {
+  .hi-hotel-contact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575px) {
+  .hi-hotel-contact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.hi-hotel-contact-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1rem;
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+}
+.hi-hotel-contact-ico {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  background: rgba(201, 169, 110, 0.16);
+  border: 1px solid rgba(201, 169, 110, 0.3);
+  color: #c9a96e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.85rem;
+}
+.hi-hotel-contact-ico svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+.hi-hotel-contact-card h3 {
+  font-family: var(--hi-font-display, "Playfair Display", serif);
+  font-size: 1rem;
+  color: #fff;
+  margin: 0 0 0.35rem;
+}
+.hi-hotel-contact-val {
+  color: #e5e7eb;
+  font-size: 0.85rem;
+  margin: 0 0 0.2rem;
+  word-break: break-word;
+}
+.hi-hotel-contact-sub {
+  color: #9ca3af;
+  font-size: 0.75rem;
+  margin: 0;
+}
+
+/* Detail Kamar di Jenis Kamar (split layout ala Figma RoomsPage) */
+.hi-room-media-col {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-right: 1px solid #f0ece6;
+}
+@media (max-width: 960px) {
+  .hi-room-media-col {
+    border-right: none;
+    border-bottom: 1px solid #f0ece6;
+  }
+}
+.hi-figma-room-media--tall {
+  flex: 1 1 auto;
+  min-height: 17rem;
+}
+.hi-room-specs-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid #f0ece6;
+  background: #fff;
+}
+.hi-room-spec-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.85rem 0.5rem;
+  border-right: 1px solid #f0ece6;
+}
+.hi-room-spec-cell:last-child {
+  border-right: none;
+}
+.hi-room-spec-ico {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: #c9a96e;
+  margin-bottom: 0.25rem;
+}
+.hi-room-spec-cell strong {
+  font-family: var(--hi-font-display, "Playfair Display", serif);
+  font-size: 0.875rem;
+  color: var(--hi-color-brand);
+  line-height: 1.2;
+}
+.hi-room-spec-cell span {
+  font-size: 0.7rem;
+  color: var(--hi-color-ink-muted);
+  margin-top: 0.15rem;
+}
+
+.hi-room-body-detail {
+  padding: 1.75rem;
+}
+.hi-room-type-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+.hi-room-type-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  background: var(--hi-color-brand);
+  color: #c9a96e;
+}
+.hi-room-bed-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--hi-color-accent);
+  font-style: italic;
+}
+.hi-room-detail-desc {
+  color: #4b5563;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  margin: 0.5rem 0 1.25rem;
+}
+.hi-room-amenities-section {
+  border-top: 1px solid #f0ece6;
+  padding-top: 1rem;
+}
+.hi-room-amenities-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--hi-color-ink-muted);
+  margin-bottom: 0.65rem;
+}
+.hi-room-amenities-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+@media (max-width: 575px) {
+  .hi-room-amenities-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.hi-room-amenities-grid li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.55rem;
+  background: #f8f6f2;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--hi-color-ink);
+}
+.hi-room-amenity-check {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: #157a3a;
+  flex-shrink: 0;
+}
+
+.hi-room-note--icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  font-size: 0.8125rem;
+  color: var(--hi-color-ink-muted);
+}
+.hi-room-note-ico {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: var(--hi-color-accent);
+  flex-shrink: 0;
 }
