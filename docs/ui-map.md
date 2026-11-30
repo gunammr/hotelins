@@ -127,7 +127,8 @@ Slot `{% block dashboard_nav %}` di `base.html` diisi pada U2/U3.
 | 360 px | Token + navbar collapse Bootstrap | Uji visual + keyboard: lihat `docs/a4-f3-keyboard-checklist.md` |
 | 1366 px | Container `container-xl` / max-width token | Uji visual + keyboard: lihat `docs/a4-f3-keyboard-checklist.md` |
 | Angka demo berlabel | Banner + teks DEMO | Wajib sampai data operasional |
-| Uji keyboard manual | Checklist siap; hasil manual belum diisi A4 | Jangan centang F3 sebelum bagian 2 checklist terisi |
+| Uji keyboard manual | Checklist F3 + bukti Q2.2 mesin | Lihat `docs/a4-f3-keyboard-checklist.md` dan `reports/testing/usability.md` |
+| Q2.2 usability (360/1366) | Progres `[~]` (belum DoD penuh) | `reports/testing/usability.md`; JSON publik+admin; screenshot `reports/testing/q22-screenshots/`; lanjut: `docs/a4-q22-next-steps.md` |
 
 ## Dependensi lintas anggota
 

@@ -260,7 +260,7 @@ Urutan wajib model: M4.1 → M4.2 (freeze) → M5 (test dibuka hanya setelah fre
 | Q1.3 | A1 | Black-box final, retest perbaikan | [ ] |
 | Q1.4 | A3 | Regresi backend: auth, CSRF, XSS, akses admin, constraint DB, impor edge case | [ ] |
 | Q2.1 | A1 | `reports/testing/uat.md`: UAT-01–10 dengan persetujuan responden | [ ] |
-| Q2.2 | A4 | Responsif 360/1366 px, keyboard, usability, bukti screenshot | [ ] |
+| Q2.2 | A4 | Responsif 360/1366 px, keyboard, usability, bukti screenshot | [~] — 2026-12-01: bukti mesin publik+admin shell lulus (`reports/testing/usability.md`, `q22-*-evidence.json`, screenshot); sidebar U2/U3.2 diaktifkan. **Belum `[x]`**: review A1 + verifikasi `model_version` model nyata (tunggu bundle A5). |
 
 **Gate G3:** model dibekukan berdasarkan validation dan benchmark sebelum test dibuka, dengan metrik test dapat ditelusuri ke hash/config; hasil FR, UAT, dan usability terdokumentasi; deployment HTTPS terverifikasi dari luar host, backup/restore teruji, NFR terukur dan dilaporkan jujur.
 
