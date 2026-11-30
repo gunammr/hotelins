@@ -1,12 +1,12 @@
 # Rencana pengujian HOTELINS
 
-Status: draf Q1.1; skenario dan oracle direncanakan, belum dijalankan. Tidak ada hasil lulus/gagal yang diklaim. Per 29 November 2026 Sprint 0/G0 masih terbuka; seluruh fitur produk dan route pada plan ini tetap berstatus target sampai terbukti di build.
+Status: rencana kasus Q1.1. Status historis di tabel fungsional disegarkan hanya untuk T-08/T-09 berdasarkan test vector yang kini tersedia; hasil Sprint 2 lainnya dicatat di [`fr-execution.md`](fr-execution.md). Selenium dapat menjadi bukti browser smoke, tetapi bukan UAT manusia; test non-browser juga tidak menggantikan walkthrough browser.
 
 ## Dasar dan aturan pencatatan
 
-- Kebutuhan: dokumen proyek `docs/rtm/2408561_Kelompok 3_HOTEL MANAGEMENT AND GUEST REVIEW ANALYTICS SYSTEM (1).pdf`, §3.4.1–3.4.2 dan §3.9; PDF sumber berada di folder kerja lokal dan sengaja tidak disertakan pada branch ini. Traceability rinci ada di [`docs/rtm-matrix.md`](../../docs/rtm-matrix.md); reviewer perlu memperoleh dokumen RTM asli dari tim.
+- Kebutuhan: dokumen proyek `docs/rtm/2408561_Kelompok 3_HOTEL MANAGEMENT AND GUEST REVIEW ANALYTICS SYSTEM (1).pdf`, §3.4.1–3.4.2 dan §3.9. PDF sumber tersedia di `docs/rtm/`; traceability rinci ada di [`docs/rtm-matrix.md`](../../docs/rtm-matrix.md).
 - Kontrak route, validasi, enum, dan agregasi: [`RULES.md`](../../RULES.md), bagian 4–7, 10. Uji memakai PostgreSQL untuk alur transaksi/locking sesuai kontrak.
-- Route produk belum tersedia dalam `config/urls.py`; status setiap kasus tetap **Belum dijalankan** sampai implementasi terkait tersedia.
+- Rute dan implementasi perlu diperiksa pada branch integrasi yang diuji. Hasil aktual tidak disimpulkan dari kolom status historis di bawah; gunakan laporan eksekusi Q1.2.
 - Test plumbing ML/worker boleh memakai fake predictor berlabel TEST; itu bukan bukti akurasi model. UAT memerlukan responden yang setuju dan tidak boleh direkayasa.
 - Jika kontrak preprocessing belum menetapkan keluaran transformasi, A2 harus menetapkan test vector/config terlebih dahulu. Jangan menebak token keluaran atau mengubah teks review tersimpan.
 
@@ -21,8 +21,8 @@ Status: draf Q1.1; skenario dan oracle direncanakan, belum dijalankan. Tidak ada
 | T-05 | FR-04 | Positif | Admin preview lalu commit file CSV dan JSON valid; uji JSONL sebagai tambahan kontrak proyek. | Preview menunjukkan accepted/duplicate/invalid; commit dengan token valid menyimpan baris valid dan membuat job; replay commit tidak menggandakan data. | `apps/reviews/imports.py`, API impor | Belum dijalankan |
 | T-06 | FR-04 | Negatif | Admin mengirim file rusak, struktur/kolom wajib salah, ukuran melampaui batas, atau hotel campuran. | Preview menolak atau memberi error per baris sesuai kontrak; tidak ada silent drop, crash, atau partial write sebelum commit. | Import service/API/UI | Belum dijalankan |
 | T-07 | FR-05 | Positif | Admin membuat, membaca, mengubah, dan menghapus review serta memperbarui profil/fasilitas/kamar hotel. | Perubahan tersimpan dan tampil pada halaman terkait; edit review menaikkan versi dan mengganti hasil/job sesuai kontrak. | Reviews, hotels, admin forms | Belum dijalankan |
-| T-08 | FR-06 | Positif | Fixture teks mengandung angka, tanda baca, dan noise diproses lewat preprocessing konfigurasi model. | Representasi preprocessing mengikuti test vector/config A2; teks asli tetap utuh di penyimpanan. Oracle rinci menunggu konfigurasi A2. | `ml/preprocessing.py` | Belum dijalankan |
-| T-09 | FR-07 | Positif | Jalankan preprocessing bahasa Indonesia pada fixture yang mencakup case, token, kalimat, dan stopword. | Tahapan yang dikonfigurasi tercatat/reproduktif; hasil cocok dengan test vector yang disetujui A2. | `ml/preprocessing.py` | Belum dijalankan |
+| T-08 | FR-06 | Positif | Fixture teks mengandung angka, tanda baca, Unicode, whitespace, negasi, dan URL diproses lewat baseline preprocessing; teks juga dikirim lewat submit ulasan. | `baseline_text` menghasilkan NFKC/casefold, URL token dan whitespace tunggal sambil mempertahankan angka/negasi; `Review.review_text` tetap menyimpan teks sumber. | `ml/preprocessing.py`, `apps/reviews/` | Lulus otomatis (`ml.tests.test_preprocessing`, `test_submit_stores_source_text_without_model_preprocessing`) |
+| T-09 | FR-07 | Positif | Jalankan ablation preprocessing Indonesia pada fixture bercase, berpungtuasi, dengan stemming, stopword dan negasi. | Output deterministik cocok dengan vector: `membersihkan` → `bersih`, stopword `dan` hilang, negasi `tidak` tetap. | `ml/preprocessing.py` | Lulus otomatis (`ml.tests.test_preprocessing`) |
 | T-10 | FR-08 | Kontrak positif | Berikan satu teks pada fake predictor TEST dengan hasil semua aspek. | Tepat tujuh aspek unik dalam urutan kanonik; aspek yang tidak disebut tetap hadir sebagai TIDAK_DISEBUT. | `ml/schema.py`, worker | Belum dijalankan |
 | T-11 | FR-09 | Kontrak negatif/positif | Uji semua polaritas valid dan payload dengan kelas asing, aspek duplikat/hilang, atau NETRAL menggantikan aspek tak disebut. | Empat kelas valid diterima; nilai asing/struktur tidak lengkap ditolak; TIDAK_DISEBUT tidak disamakan dengan NETRAL. | ML contract, analysis schema | Belum dijalankan |
 | T-12 | FR-10 | Positif | Admin membuka ringkasan/grafik dengan fixture analytics pada bagian “Oracle I2.1”. | Angka cocok dengan hitung manual; rata-rata rating dihitung per review, persentase sentimen memakai mention sebagai penyebut, dan null denominator ditampilkan “Belum ada data”. | Analytics service/API/UI | Belum dijalankan |
@@ -63,6 +63,13 @@ Skenario berikut direncanakan untuk Q2.1, bukan hasil UAT. Rekrutmen, persetujua
 | UAT-08 | Admin | Gunakan operational insight untuk menemukan perhatian utama. | Ranking dan penyebut membantu interpretasi tanpa menganggap prediksi sebagai kebenaran. | Belum dilakukan |
 | UAT-09 | Admin | Cari/filter ulasan. | Hasil sesuai kata kunci/filter yang dipilih. | Belum dilakukan |
 | UAT-10 | Admin | Logout dan coba kembali membuka halaman terlindungi. | Sesi berakhir dan autentikasi diminta kembali. | Belum dilakukan |
+
+### Cara melaksanakan UAT
+
+- Jalankan hanya setelah environment dan data aman untuk dicoba; sediakan akun admin uji dan data sintetis, bukan kredensial/data tamu produksi.
+- Minta persetujuan responden terlebih dahulu. Responden publik mencoba UAT-01–03; responden dengan peran admin mencoba UAT-04–10. Sampaikan tujuan dan batas prediksi, tetapi jangan memandu jawaban atau menyelesaikan tugas untuk responden.
+- Untuk setiap skenario catat tanggal, peran responden (anonim), persetujuan, berhasil/gagal/tidak dicoba, kendala yang diamati, dan umpan balik dengan kata-kata responden tanpa identitas sensitif. Catat jumlah responden yang benar-benar ikut; jangan menyebut sampel kecil representatif.
+- Simpan hasil aktual di `reports/testing/uat.md`. Jangan mengisi tabel dari test Selenium, tes otomatis, atau perkiraan anggota; jika belum ada responden, status tetap **belum dilakukan**.
 
 ## Oracle hitung manual untuk I2.1
 

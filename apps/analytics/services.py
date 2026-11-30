@@ -1,13 +1,23 @@
 """Read-only analytics aggregation for current review results."""
 
+from zoneinfo import ZoneInfo
 from typing import TypedDict
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
+from django.db.models import QuerySet
+from django.utils import timezone
 
 from apps.analysis.models import AnalysisJob
 from apps.reviews.models import Review
 from ml.schema import SCHEMA_VERSION, Aspect, Polarity
+
+
+POLARITY_NAMES = (
+    Polarity.POSITIF.name,
+    Polarity.NEGATIF.name,
+    Polarity.NETRAL.name,
+)
 
 
 class AnalyticsSummary(TypedDict):
@@ -39,9 +49,33 @@ class AspectAnalytics(TypedDict):
     mention_rate_pct: float | None
 
 
+class TrendMonthAnalytics(TypedDict):
+    month: str
+    analyzed_reviews: int
+    mention_count: int
+    polarity_counts: dict[str, int]
+    polarity_percentages: dict[str, float | None]
+
+
+class TrendsAnalytics(TypedDict):
+    months: list[TrendMonthAnalytics]
+    unknown_date_count: int
+
+
+class RatingAnalytics(TypedDict):
+    rating: int
+    review_count: int
+    analyzed_reviews: int
+    mention_count: int
+    polarity_counts: dict[str, int]
+    polarity_percentages: dict[str, float | None]
+
+
 class AnalyticsData(TypedDict):
     summary: AnalyticsSummary
     aspects: list[AspectAnalytics]
+    trends: TrendsAnalytics
+    by_rating: list[RatingAnalytics]
 
 
 def _percentage(numerator: int, denominator: int) -> float | None:
@@ -57,14 +91,57 @@ def _active_model_version() -> str:
     return value.strip()
 
 
-def get_analytics_data() -> AnalyticsData:
+def _empty_polarity_counts() -> dict[str, int]:
+    return {polarity: 0 for polarity in POLARITY_NAMES}
+
+
+def _empty_trend_month(month: str) -> TrendMonthAnalytics:
+    return {
+        "month": month,
+        "analyzed_reviews": 0,
+        "mention_count": 0,
+        "polarity_counts": _empty_polarity_counts(),
+        "polarity_percentages": {polarity: None for polarity in POLARITY_NAMES},
+    }
+
+
+def _month_key(year: int, month: int) -> str:
+    return f"{year:04d}-{month:02d}"
+
+
+def _shift_month(year: int, month: int, offset: int) -> tuple[int, int]:
+    month_index = year * 12 + month - 1 + offset
+    shifted_year, shifted_month = divmod(month_index, 12)
+    return shifted_year, shifted_month + 1
+
+
+def _default_trend_rows() -> dict[str, TrendMonthAnalytics]:
+    current = timezone.localtime(timezone.now(), ZoneInfo("Asia/Makassar"))
+    months = {}
+    for offset in range(-5, 1):
+        year, month = _shift_month(current.year, current.month, offset)
+        key = _month_key(year, month)
+        months[key] = _empty_trend_month(key)
+    return months
+
+
+def get_analytics_data(
+    review_queryset: QuerySet[Review] | None = None,
+    *,
+    selected_aspect: str | None = None,
+    filtered_trend_range: bool = False,
+) -> AnalyticsData:
     model_version = _active_model_version()
+    reviews_queryset = (
+        review_queryset if review_queryset is not None else Review.objects.all()
+    )
     # One joined SELECT gives PostgreSQL one statement-level snapshot.
     source_rows = list(
-        Review.objects.order_by().values(
+        reviews_queryset.order_by().values(
             "id",
             "rating",
             "version",
+            "reviewed_at",
             "analysis_job__status",
             "analysis_job__target_review_version",
             "analysis_job__target_model_version",
@@ -89,6 +166,7 @@ def get_analytics_data() -> AnalyticsData:
                 "id": review_id,
                 "rating": row["rating"],
                 "version": row["version"],
+                "reviewed_at": row["reviewed_at"],
             },
         )
 
@@ -140,11 +218,7 @@ def get_analytics_data() -> AnalyticsData:
         "stale": 0,
     }
     rating_counts = {str(rating): 0 for rating in range(1, 6)}
-    polarity_counts = {
-        Polarity.POSITIF.name: 0,
-        Polarity.NEGATIF.name: 0,
-        Polarity.NETRAL.name: 0,
-    }
+    polarity_counts = {polarity: 0 for polarity in POLARITY_NAMES}
     aspect_counts = {
         aspect.name: {
             "positive": 0,
@@ -164,13 +238,36 @@ def get_analytics_data() -> AnalyticsData:
     total_mentions = 0
     complaint_reviews = 0
     urgent_reviews = 0
+    unknown_date_count = 0
+    trend_rows = {} if filtered_trend_range else _default_trend_rows()
+    by_rating = {
+        rating: {
+            "rating": rating,
+            "review_count": 0,
+            "analyzed_reviews": 0,
+            "mention_count": 0,
+            "polarity_counts": _empty_polarity_counts(),
+        }
+        for rating in range(1, 6)
+    }
 
     for review in reviews:
         review_id = review["id"]
         rating = review["rating"]
         version = review["version"]
+        reviewed_at = review["reviewed_at"]
         rating_counts[str(rating)] += 1
         total_rating += rating
+        by_rating[rating]["review_count"] += 1
+
+        month_key = None
+        if reviewed_at is None:
+            unknown_date_count += 1
+        else:
+            local_date = timezone.localtime(reviewed_at, ZoneInfo("Asia/Makassar"))
+            month_key = _month_key(local_date.year, local_date.month)
+            if filtered_trend_range:
+                trend_rows.setdefault(month_key, _empty_trend_month(month_key))
 
         result_aspects = current_results.get(review_id)
         if result_aspects is None:
@@ -192,6 +289,7 @@ def get_analytics_data() -> AnalyticsData:
             continue
 
         analysis_counts[AnalysisJob.Status.DONE] += 1
+        by_rating[rating]["analyzed_reviews"] += 1
         has_negative = False
         for aspect, polarity in result_aspects.items():
             if polarity == Polarity.TIDAK_DISEBUT.name:
@@ -200,10 +298,30 @@ def get_analytics_data() -> AnalyticsData:
 
             field = polarity_fields[polarity]
             aspect_counts[aspect][field] += 1
-            polarity_counts[polarity] += 1
-            total_mentions += 1
             if polarity == Polarity.NEGATIF.name:
                 has_negative = True
+
+        summary_aspects = (
+            result_aspects.items()
+            if selected_aspect is None
+            else ((selected_aspect, result_aspects[selected_aspect]),)
+        )
+        for _, polarity in summary_aspects:
+            if polarity == Polarity.TIDAK_DISEBUT.name:
+                continue
+            polarity_counts[polarity] += 1
+            total_mentions += 1
+            by_rating[rating]["polarity_counts"][polarity] += 1
+            by_rating[rating]["mention_count"] += 1
+
+        trend_row = trend_rows.get(month_key)
+        if trend_row is not None:
+            trend_row["analyzed_reviews"] += 1
+            for _, polarity in summary_aspects:
+                if polarity == Polarity.TIDAK_DISEBUT.name:
+                    continue
+                trend_row["polarity_counts"][polarity] += 1
+                trend_row["mention_count"] += 1
 
         if has_negative:
             complaint_reviews += 1
@@ -248,4 +366,24 @@ def get_analytics_data() -> AnalyticsData:
         "complaint_rate_pct": _percentage(complaint_reviews, analyzed_reviews),
         "urgent_reviews": urgent_reviews,
     }
-    return {"summary": summary, "aspects": aspect_rows}
+    for rating_row in by_rating.values():
+        rating_row["polarity_percentages"] = {
+            polarity: _percentage(count, rating_row["mention_count"])
+            for polarity, count in rating_row["polarity_counts"].items()
+        }
+    trend_months = sorted(trend_rows)
+    for trend_row in trend_rows.values():
+        trend_row["polarity_percentages"] = {
+            polarity: _percentage(count, trend_row["mention_count"])
+            for polarity, count in trend_row["polarity_counts"].items()
+        }
+
+    return {
+        "summary": summary,
+        "aspects": aspect_rows,
+        "trends": {
+            "months": [trend_rows[month] for month in trend_months],
+            "unknown_date_count": unknown_date_count,
+        },
+        "by_rating": [by_rating[rating] for rating in range(1, 6)],
+    }

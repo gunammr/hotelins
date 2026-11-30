@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Manajemen Ulasan | HOTELINS{% endblock %}
+
+{% block body_class %}hi-page-admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="hi-admin-shell">
+  {% include "dashboard/_admin_sidebar.html" with admin_nav="reviews" %}
+
+  <div class="hi-main-col">
+    {% include "dashboard/_admin_topbar.html" with topbar_title="Manajemen Ulasan" topbar_sub="Kelola dan tinjau semua ulasan tamu HOTELINS" %}
+
+    <div class="hi-content-wrap">
+      <section id="admin-reviews" class="hi-admin-stack" data-api-url="{% url 'reviews_admin_api:admin_reviews' %}">
+        <div class="hi-page-intro">
+          <div>
+            <h2 class="visually-hidden">Daftar ulasan</h2>
+            <p class="hi-page-sub">Periksa status analisis ABSA dan buka detail untuk menyunting atau mengulang analisis.</p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <a id="review-export" class="btn hi-btn-outline-navy" href="{% url 'reviews_admin_api:admin_review_export' %}?format=csv">
+              Ekspor CSV
+            </a>
+          </div>
+        </div>
+
+        <div class="hi-filter-card">
+          <form id="review-filters" class="row g-3 align-items-end">
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="filter-q">Cari tamu atau ulasan</label>
+              <input class="form-control" id="filter-q" name="q" type="search" placeholder="Cari nama tamu atau isi ulasan…">
+            </div>
+            <div class="col-7 col-md-3">
+              <label class="form-label" for="filter-rating">Rating</label>
+              <select class="form-select" id="filter-rating" name="rating">
+                <option value="">Semua Rating</option>
+                <option value="5">5 Bintang</option>
+                <option value="4">4 Bintang</option>
+                <option value="3">3 Bintang</option>
+                <option value="2">2 Bintang</option>
+                <option value="1">1 Bintang</option>
+              </select>
+            </div>
+            <div class="col-5 col-md-3">
+              <button class="btn hi-btn-navy w-100" type="submit">Terapkan</button>
+            </div>
+          </form>
+          <p id="review-list-status" class="mb-0 mt-2 small text-secondary" role="status" aria-live="polite">Memuat ulasan…</p>
+        </div>
+
+        <div class="hi-table-card">
+          <div class="table-responsive">
+            <table class="hi-figma-table align-middle">
+              <thead>
+                <tr>
+                  <th scope="col">Tamu</th>
+                  <th scope="col">Rating</th>
+                  <th scope="col">Ulasan</th>
+                  <th scope="col">Analisis</th>
+                  <th scope="col">Tanggal</th>
+                  <th scope="col">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="review-list-body"></tbody>
+            </table>
+          </div>
+          <div class="hi-card-header border-top border-bottom-0">
+            <span id="review-page" class="small text-secondary" aria-live="polite"></span>
+            <div class="d-flex gap-2 align-items-center">
+              <button id="review-prev" class="btn btn-sm btn-outline-secondary rounded-3" type="button" disabled>Sebelumnya</button>
+              <button id="review-next" class="btn btn-sm btn-outline-secondary rounded-3" type="button" disabled>Berikutnya</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/admin-reviews.js' %}" defer></script>
+{% endblock %}

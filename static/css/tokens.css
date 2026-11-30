@@ -7,21 +7,30 @@
 
 /* ---------- Variabel global (:root) ---------- */
 :root {
-  /* Latar & permukaan: latar krem hangat Figma, kartu putih, teks kontras tinggi. */
-  --hi-color-bg: #f6f4ef;              /* Latar body */
-  --hi-color-surface: #ffffff;         /* Panel / navbar / kartu */
-  --hi-color-surface-muted: #ece7dc; /* Surface sekunder / split latar */
-  --hi-color-ink: #10203a;             /* Teks utama biru dongker pekat */
-  --hi-color-ink-muted: #556275;       /* Teks sekunder / footer (>= 4.5:1 di permukaan terang) */
-  --hi-color-border: #dfd8ca;          /* Garis pemisah lembut */
+  /* Latar & permukaan — selaras docs/rtm/ui-design (cream/navy/gold). */
+  --hi-color-bg: #f8f6f2;
+  /* cream Figma */
+  --hi-color-surface: #ffffff;
+  /* Panel / navbar / kartu */
+  --hi-color-surface-muted: #eae7e1;
+  /* warm-gray Figma */
+  --hi-color-ink: #1a1a2e;
+  /* foreground Figma */
+  --hi-color-ink-muted: #6b7280;
+  /* muted-foreground */
+  --hi-color-border: #e2ded7;
+  /* border Figma */
 
-  /* Brand hotel (Figma): biru dongker utama + aksen emas hangat. */
-  --hi-color-brand: #0f2342;           /* Biru dongker utama */
-  --hi-color-brand-strong: #081529;    /* Hover / active brand */
-  --hi-color-brand-soft: #e4eaf3;      /* Latar soft biru dongker */
-  --hi-color-accent: #9a6b19;          /* Emas hangat kontras aman (>= 4.5:1 pada permukaan terang) */
-  --hi-color-accent-soft: #f6ebd4;     /* Latar aksen emas lembut */
-  --hi-color-focus: #1d4ed8;           /* Outline fokus keyboard */
+  /* Brand — navy #0F2044 + gold #C9A96E dari ui-design/src/index.css */
+  --hi-color-brand: #0f2044;
+  --hi-color-brand-strong: #080f20;
+  --hi-color-brand-soft: #e8ecf4;
+  --hi-color-accent: #a8853a;
+  /* gold-dark: teks aksen kontras aman di cream */
+  --hi-color-accent-bright: #c9a96e;
+  /* gold Figma: dekorasi/CTA dengan teks navy */
+  --hi-color-accent-soft: #fdf8f0;
+  --hi-color-focus: #c9a96e;
 
   /* Polaritas ABSA (RULES): warna teks + latar badge (WCAG AA >= 4.5:1). */
   --hi-color-positif: #157a3a;
@@ -29,27 +38,35 @@
   --hi-color-negatif: #b42318;
   --hi-color-negatif-bg: #fdecea;
   /* Teks badge >= 4.5:1 vs latar (WCAG AA; review A3 F3). */
-  --hi-color-netral: #4b5563;          /* >= 4.5:1 pada #f3f4f6 */
+  --hi-color-netral: #4b5563;
+  /* >= 4.5:1 pada #f3f4f6 */
   --hi-color-netral-bg: #f3f4f6;
   /* TIDAK_DISEBUT != NETRAL — token terpisah wajib; abu dingin agar beda visual. */
-  --hi-color-tidak-disebut: #475569;   /* >= 4.5:1 pada #eef2f6 */
+  --hi-color-tidak-disebut: #475569;
+  /* >= 4.5:1 pada #eef2f6 */
   --hi-color-tidak-disebut-bg: #eef2f6;
 
   /* Status analisis / umpan balik form. */
-  --hi-color-pending: #854d0e;         /* Job menunggu worker */
+  --hi-color-pending: #854d0e;
+  /* Job menunggu worker */
   --hi-color-pending-bg: #fef3c7;
-  --hi-color-processing: #1d4ed8;      /* Job sedang diproses */
+  --hi-color-processing: #1d4ed8;
+  /* Job sedang diproses */
   --hi-color-processing-bg: #dbeafe;
-  --hi-color-failed: #b42318;          /* Job gagal / error UI */
+  --hi-color-failed: #b42318;
+  /* Job gagal / error UI */
   --hi-color-failed-bg: #fee4e2;
-  --hi-color-success: #157a3a;         /* Sukses / done */
+  --hi-color-success: #157a3a;
+  /* Sukses / done */
   --hi-color-success-bg: #e7f6ec;
-  --hi-color-demo: #7c2d12;            /* Banner angka DEMO */
+  --hi-color-demo: #7c2d12;
+  /* Banner angka DEMO */
   --hi-color-demo-bg: #ffedd5;
 
   /* Tipografi: hanya font sistem (offline, tanpa CDN font). */
   --hi-font-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --hi-font-display: Georgia, "Times New Roman", serif; /* Heading & brand ala Figma */
+  --hi-font-display: Georgia, "Times New Roman", serif;
+  /* Heading & brand ala Figma */
   --hi-fs-xs: 0.75rem;
   --hi-fs-sm: 0.875rem;
   --hi-fs-base: 1rem;
@@ -76,7 +93,8 @@
   /* Target uji F3/Q2 (dokumentasi); media query memakai breakpoint Bootstrap. */
   --hi-bp-mobile: 360px;
   --hi-bp-desktop: 1366px;
-  --hi-container-max: 72rem; /* Lebar baca nyaman di desktop */
+  --hi-container-max: 72rem;
+  /* Lebar baca nyaman di desktop */
   --hi-nav-height: 3.5rem;
 
   /* Teks di atas warna brand/aksen (kontras). */
@@ -111,7 +129,8 @@ body {
 .hi-skip-link {
   position: absolute;
   left: var(--hi-space-4);
-  top: -3rem;                 /* Di luar viewport sampai :focus */
+  top: -3rem;
+  /* Di luar viewport sampai :focus */
   z-index: 1080;
   padding: var(--hi-space-2) var(--hi-space-3);
   background: var(--hi-color-brand);
@@ -121,7 +140,8 @@ body {
 }
 
 .hi-skip-link:focus {
-  top: var(--hi-space-2);     /* Tampil saat Tab pertama */
+  top: var(--hi-space-2);
+  /* Tampil saat Tab pertama */
   outline: 3px solid var(--hi-color-focus);
   outline-offset: 2px;
 }
@@ -157,13 +177,128 @@ body {
   padding: var(--hi-space-5) var(--hi-space-4);
 }
 
-/* Footer info produk + zona waktu (nuansa biru dongker ala Figma). */
+/* Footer navy penuh — struktur kolom ala ui-design Footer.tsx */
 .hi-footer {
-  border-top: 1px solid var(--hi-color-brand-strong);
+  border-top: none;
   background: var(--hi-color-brand);
-  color: var(--hi-color-on-brand);
+  color: #fff;
   font-size: var(--hi-fs-sm);
-  padding: var(--hi-space-4);
+  padding: 3rem 0 1.5rem;
+}
+
+.hi-footer a {
+  color: #9ca3af;
+  text-decoration: none;
+}
+
+.hi-footer a:hover,
+.hi-footer a:focus-visible {
+  color: #fff;
+}
+
+.hi-footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.hi-footer-heading {
+  color: var(--hi-color-accent-bright);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin: 0 0 1rem;
+}
+
+.hi-footer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.hi-footer-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+/* Logo HOTELINS (JPEG landscape; crop tengah agar mark kotak tajam). */
+.hi-logo {
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 0.55rem;
+  flex-shrink: 0;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(15, 32, 68, 0.08);
+}
+
+.hi-logo--nav,
+.hi-logo--footer {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.hi-logo--login {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.6rem;
+}
+
+.hi-logo--sidebar {
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 0.45rem;
+}
+
+.hi-logo--review {
+  width: 2.35rem;
+  height: 2.35rem;
+}
+
+.hi-logo--map {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 999px;
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 360px) {
+  .hi-logo--nav {
+    width: 2.15rem;
+    height: 2.15rem;
+  }
+}
+
+.hi-footer-blurb {
+  color: #9ca3af;
+  max-width: 22rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.hi-footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: #6b7280;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 860px) {
+  .hi-footer-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Pita peringatan data DEMO / fixture. */
@@ -278,67 +413,135 @@ body {
 }
 
 .hi-navbar .nav-link:hover,
-.hi-navbar .nav-link:focus-visible,
-.hi-navbar .nav-link.active {
+.hi-navbar .nav-link:focus-visible {
   color: var(--hi-color-brand);
-  background: #e6ecf5;
-  font-weight: 650;
+  background: #f3f4f6;
+  font-weight: 600;
 }
 
-/* Desktop: brand kiri · menu publik benar-benar di tengah · aksi kanan. */
+/* Active ala Figma Header: navy filled */
+.hi-navbar .nav-link.active {
+  color: #fff !important;
+  background: var(--hi-color-brand) !important;
+  font-weight: 600;
+}
+
+/* CTA “Berikan Ulasan” ala Figma: gold filled + teks navy */
+.hi-navbar .nav-link.hi-nav-cta {
+  background: var(--hi-color-accent-bright);
+  color: var(--hi-color-brand) !important;
+  font-weight: 600;
+}
+
+.hi-navbar .nav-link.hi-nav-cta:hover,
+.hi-navbar .nav-link.hi-nav-cta:focus-visible,
+.hi-navbar .nav-link.hi-nav-cta.active {
+  background: #dbbe8d !important;
+  color: var(--hi-color-brand) !important;
+}
+
+.hi-navbar .hi-nav-login {
+  border: 1px solid var(--hi-color-border);
+  border-radius: 0.5rem;
+  color: var(--hi-color-ink-muted) !important;
+  background: transparent !important;
+}
+
+.hi-navbar .hi-nav-login:hover,
+.hi-navbar .hi-nav-login:focus-visible {
+  border-color: #d1d5db;
+  color: var(--hi-color-ink) !important;
+  background: #f9fafb !important;
+}
+
+/* Legacy mark text diganti .hi-logo; kelas tetap no-op agar preview lama aman. */
+.hi-brand-mark {
+  display: none;
+}
+
+.hi-brand-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.hi-brand-name {
+  font-family: var(--hi-font-display);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--hi-color-brand);
+  font-size: 1.05rem;
+}
+
+.hi-brand-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--hi-color-accent-bright);
+  font-weight: 500;
+}
+
+/* Desktop: brand kiri · menu publik di tengah · aksi kanan (tanpa position:absolute agar tidak pernah tumpang tindih). */
 @media (min-width: 992px) {
   .hi-navbar .hi-nav-bar {
     position: relative;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     flex-wrap: nowrap;
+    gap: 1rem;
     min-height: 3.25rem;
   }
 
   .hi-navbar .hi-brand {
-    position: relative;
-    z-index: 2;
     flex: 0 0 auto;
     margin-right: 0;
+    white-space: nowrap;
+  }
+
+  .hi-navbar .hi-brand-copy {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    white-space: nowrap;
   }
 
   .hi-navbar .navbar-collapse {
     display: flex !important;
-    flex-grow: 1;
-    flex-basis: auto;
+    flex: 1 1 auto;
     align-items: center;
-    justify-content: flex-end;
-    min-height: 3.25rem;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
   }
 
   .hi-navbar .hi-nav-public {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 1;
+    position: static;
+    transform: none;
     flex-direction: row;
     flex-wrap: nowrap;
     justify-content: center;
     align-items: center;
     gap: 0.2rem;
-    margin: 0;
-    width: max-content;
-    max-width: calc(100% - 22rem);
+    margin: 0 auto;
+    white-space: nowrap;
+  }
+
+  .hi-navbar .hi-nav-public .nav-link {
+    white-space: nowrap;
   }
 
   .hi-navbar .hi-nav-actions {
-    position: relative;
-    z-index: 2;
     flex: 0 0 auto;
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;
-    margin: 0 0 0 auto;
+    margin: 0;
+    white-space: nowrap;
   }
 }
 
 @media (max-width: 991.98px) {
+
   .hi-navbar .hi-nav-public,
   .hi-navbar .hi-nav-actions {
     gap: 0.25rem;

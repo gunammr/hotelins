@@ -5,6 +5,8 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from django.conf import settings
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.db import close_old_connections, connection, transaction
 from django.db.models.functions import Now
 from django.test import TransactionTestCase, skipUnlessDBFeature
@@ -263,6 +265,40 @@ class WorkerFlowTests(TransactionTestCase):
         self.assertEqual(job.target_model_version, settings.MODEL_VERSION)
         self.assertEqual(job.attempts, 0)
         self.assertEqual(job.error_code, "")
+
+    def test_reanalyze_reviews_requeues_completed_review_without_old_result(self):
+        review, job = self.create_job()
+        self.assertTrue(
+            process_next_job(FixturePredictor(), lease_seconds=300, max_attempts=3)
+        )
+        self.assertTrue(AnalysisResult.objects.filter(review=review).exists())
+
+        call_command("reanalyze_reviews", "--all")
+
+        job.refresh_from_db()
+        self.assertEqual(job.status, AnalysisJob.Status.PENDING)
+        self.assertEqual(job.target_review_version, review.version)
+        self.assertEqual(job.target_model_version, settings.MODEL_VERSION)
+        self.assertEqual(job.attempts, 0)
+        self.assertFalse(AnalysisResult.objects.filter(review=review).exists())
+        self.assertTrue(
+            process_next_job(FixturePredictor(), lease_seconds=300, max_attempts=3)
+        )
+        self.assertTrue(AnalysisResult.objects.filter(review=review).exists())
+
+    def test_reanalyze_reviews_rejects_old_claim_and_requires_all_flag(self):
+        review, job = self.create_job()
+        claim = claim_next_job(lease_seconds=300, max_attempts=3)
+
+        with self.assertRaises(CommandError):
+            call_command("reanalyze_reviews")
+        call_command("reanalyze_reviews", "--all")
+
+        self.assertFalse(complete_job(claim, prediction(claim.model_version)))
+        job.refresh_from_db()
+        self.assertEqual(job.status, AnalysisJob.Status.PENDING)
+        self.assertIsNone(job.claim_token)
+        self.assertFalse(AnalysisResult.objects.filter(review=review).exists())
 
     @skipUnlessDBFeature("has_select_for_update_skip_locked")
     def test_concurrent_claim_skips_a_locked_job_and_claims_another(self):

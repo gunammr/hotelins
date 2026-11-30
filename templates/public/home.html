@@ -3,131 +3,344 @@
 
 {% block title %}Beranda | HOTELINS{% endblock %}
 
+{% block body_class %}hi-page-public{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/public.css' %}">
 {% endblock %}
 
 {% block content %}
-<section class="hi-home-hero" aria-labelledby="home-heading">
-  <h1 id="home-heading">
-    Selamat Datang<br>
-    <span>di {{ display_name }}</span>
-  </h1>
-  <p>{{ display_tagline }}</p>
-  <div class="hi-home-hero-actions">
-    <a class="hi-btn-gold" href="{% url 'reviews:review_create' %}">Berikan Ulasan</a>
-    <a class="hi-btn-outline-light" href="{% url 'reviews:review_list' %}">Lihat Ulasan</a>
+{# Struktur section mengikuti docs/rtm/ui-design HomePage.tsx; foto lokal di static/images/hotel/. #}
+<section class="hi-figma-hero" aria-labelledby="home-heading">
+  <div class="hi-figma-hero-photo" aria-hidden="true">
+    <img src="{% static 'images/hotel/hero/lobby-evening.jpg' %}" alt="">
+  </div>
+  <div class="hi-figma-hero-atmosphere" aria-hidden="true">
+    <span class="hi-figma-orb hi-figma-orb--gold"></span>
+    <span class="hi-figma-orb hi-figma-orb--blue"></span>
+    <span class="hi-figma-grain"></span>
+    <span class="hi-figma-vignette"></span>
+  </div>
+  <div class="hi-figma-hero-inner">
+    <p class="hi-figma-eyebrow">
+      <svg class="hi-eyebrow-diamond" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 0l1.5 4.5H12L8.25 7.5l1.5 4.5L6 9l-3.75 3 1.5-4.5L0 4.5h4.5z"/></svg>
+      Pengalaman menginap premium
+    </p>
+    <h1 id="home-heading">
+      Selamat Datang<br>
+      <span>di {{ display_name }}</span>
+    </h1>
+    <p class="hi-figma-hero-lead">{{ display_tagline }}</p>
+    <div class="hi-figma-rating-pill" aria-label="Ringkasan rating tamu">
+      <span class="hi-rev-stars-row" aria-hidden="true">
+        {% for i in "12345" %}
+        <svg class="hi-rev-star{% if forloop.counter <= summary.average_rating|default:0 %} hi-rev-star--gold{% endif %} hi-rev-star--sm" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        {% endfor %}
+      </span>
+      <strong>{% if summary.total_reviews %}{{ summary.average_rating|floatformat:1 }}{% else %}—{% endif %}</strong>
+      <span class="hi-figma-dot">·</span>
+      <span>{% if summary.total_reviews %}{{ summary.total_reviews }} ulasan{% else %}Belum ada ulasan{% endif %}</span>
+    </div>
+    <div class="hi-home-hero-actions">
+      <a class="hi-btn-gold" href="{% url 'hotels:hotel' %}">Jelajahi Hotel</a>
+      <a class="hi-btn-outline-light" href="{% url 'reviews:review_list' %}">Lihat Ulasan</a>
+    </div>
+  </div>
+  <a class="hi-hero-scroll-hint" href="#highlights-strip" aria-label="Gulir ke bagian bawah">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 9l6 6 6-6"/>
+    </svg>
+  </a>
+</section>
+
+<section id="highlights-strip" class="hi-figma-strip" aria-label="Sorotan hotel">
+  <div class="hi-figma-wrap hi-figma-strip-inner">
+    <div class="hi-strip-item">
+      <span class="hi-strip-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+      </span>
+      <div>
+        <strong>{% if hotel and hotel.star_level %}{{ hotel.star_level }} bintang{% else %}Premium{% endif %}</strong>
+        <span>Standar layanan hotel</span>
+      </div>
+    </div>
+    <div class="hi-strip-item">
+      <span class="hi-strip-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>
+      </span>
+      <div>
+        <strong>{% if hotel and hotel.total_rooms %}{{ hotel.total_rooms }} kamar{% else %}Katalog kamar{% endif %}</strong>
+        <span>Standard, Deluxe &amp; Suite</span>
+      </div>
+    </div>
+    <div class="hi-strip-item">
+      <span class="hi-strip-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+      </span>
+      <div>
+        <strong>Analisis aspek</strong>
+        <span>Tujuh aspek ulasan tamu</span>
+      </div>
+    </div>
+    <div class="hi-strip-item">
+      <span class="hi-strip-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      </span>
+      <div>
+        <strong>Lokasi</strong>
+        <span>{% if hotel and hotel.address %}{{ hotel.address|truncatechars:40 }}{% else %}Hubungi resepsionis{% endif %}</span>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="hi-home-section" aria-labelledby="about-heading">
-  <div class="hi-about-grid">
-    <div class="hi-about-visual" aria-hidden="true">
-      <div style="font-family:var(--hi-font-display); font-size:1.25rem; font-weight:700;">
-        Lobi &amp; Area Tamu {{ display_name }}
+<section class="hi-figma-section" aria-labelledby="about-heading">
+  <div class="hi-figma-wrap hi-figma-about">
+    <div class="hi-figma-about-visual">
+      <div class="hi-figma-about-main">
+        <img src="{% static 'images/hotel/about/lobby.jpg' %}" alt="Lobi dan area tamu {{ display_name }}">
       </div>
-      <div style="font-size:0.8rem; color:#e2e8f0;">
-        {% if hotel and hotel.address %}{{ hotel.address|truncatechars:80 }}{% else %}Suasana hangat dengan sentuhan klasik modern.{% endif %}
+      <div class="hi-figma-about-float hi-figma-about-float--a">
+        <img src="{% static 'images/hotel/about/restaurant.jpg' %}" alt="Restoran hotel">
+      </div>
+      <div class="hi-figma-about-float hi-figma-about-float--b">
+        <img src="{% static 'images/hotel/about/pool.jpg' %}" alt="Kolam renang hotel">
       </div>
     </div>
     <div>
-      <h2 id="about-heading" style="margin:0 0 0.65rem; font-family:var(--hi-font-display); font-size:1.75rem; color:var(--hi-color-brand);">
-        Lebih dari Sekadar<br>Tempat Menginap
-      </h2>
-      <p style="margin:0 0 0.65rem; font-size:0.9rem; color:var(--hi-color-ink-muted);">
-        {{ display_description|truncatechars:280 }}
-      </p>
-      <div class="hi-about-metrics" aria-label="Ringkasan rating">
-        <div><strong>4,3</strong><span>Rating Tamu</span></div>
-        <div><strong>1.200+</strong><span>Ulasan Tamu</span></div>
-        <div><strong>62%</strong><span>Sentimen Positif</span></div>
-      </div>
-      <a class="btn hi-btn-primary btn-primary btn-sm" href="{% url 'hotels:hotel' %}">Pelajari Tentang Kami</a>
-    </div>
-  </div>
-</section>
-
-<section class="hi-home-section" aria-labelledby="facilities-heading">
-  <div class="hi-home-sec-head">
-    <h2 id="facilities-heading">Fasilitas</h2>
-    <p>Ringkasan fasilitas hotel untuk kenyamanan selama menginap.</p>
-  </div>
-  <div class="hi-grid-4-home">
-    {% if facilities %}
-      {% for facility in facilities %}
-      <article class="hi-home-card">
-        <strong>{{ facility.name }}</strong>
-        <p>{{ facility.description|default:"Fasilitas aktif hotel." }}</p>
-      </article>
-      {% endfor %}
-    {% else %}
-      <article class="hi-home-card"><strong>Wi-Fi</strong><p>Koneksi di kamar dan area umum.</p></article>
-      <article class="hi-home-card"><strong>Kolam Renang</strong><p>Area bersantai untuk tamu.</p></article>
-      <article class="hi-home-card"><strong>Restoran</strong><p>Sarapan dan hidangan harian.</p></article>
-      <article class="hi-home-card"><strong>Resepsionis 24 Jam</strong><p>Bantuan tamu kapan saja.</p></article>
-    {% endif %}
-  </div>
-</section>
-
-<section class="hi-home-section" aria-labelledby="rooms-preview-heading">
-  <div class="hi-home-sec-head">
-    <h2 id="rooms-preview-heading">Pilihan Kamar</h2>
-    <p>Cuplikan tipe kamar. Detail lengkap ada di halaman Jenis Kamar.</p>
-  </div>
-  <div class="hi-grid-3-home">
-    {% if room_types %}
-      {% for room in room_types|slice:":3" %}
-      <article class="hi-home-card">
-        <div class="hi-room-thumb">{{ room.name|upper }}</div>
-        <strong>{{ room.name }}</strong>
-        <p>{{ room.description|default:"Kamar nyaman untuk menginap."|truncatechars:110 }}</p>
-        <div style="font-size:0.75rem; color:var(--hi-color-ink-muted); border-top:1px solid var(--hi-color-border); padding-top:0.5rem; margin-top:0.65rem;">
-          {{ room.capacity }} tamu{% if room.area_m2 %} · {{ room.area_m2 }} m²{% endif %}
+      <p class="hi-figma-kicker">Tentang Kami</p>
+      <h2 id="about-heading">Lebih dari Sekadar<br>Tempat Menginap</h2>
+      <p class="hi-figma-copy">{{ display_description }}</p>
+      <div class="hi-figma-metric-3" aria-label="Ringkasan profil">
+        <div>
+          <strong>{% if hotel and hotel.established_year %}{{ hotel.established_year }}{% else %}—{% endif %}</strong>
+          <span>Tahun berdiri</span>
         </div>
-      </article>
-      {% endfor %}
-    {% else %}
-      <article class="hi-home-card">
-        <div class="hi-room-thumb">STANDARD ROOM</div>
-        <strong>Standard Room</strong>
-        <p>Kamar praktis untuk perjalanan singkat.</p>
-      </article>
-      <article class="hi-home-card">
-        <div class="hi-room-thumb">DELUXE ROOM</div>
-        <strong>Deluxe Room</strong>
-        <p>Ruang lebih luas dengan pencahayaan hangat.</p>
-      </article>
-      <article class="hi-home-card">
-        <div class="hi-room-thumb">SUITE ROOM</div>
-        <strong>Suite Room</strong>
-        <p>Kamar premium dengan kenyamanan ekstra.</p>
-      </article>
-    {% endif %}
-  </div>
-  <div class="text-center mt-4">
-    <a class="btn hi-btn-primary btn-primary btn-sm" href="{% url 'hotels:rooms' %}">Lihat Semua Kamar</a>
+        <div>
+          <strong>{% if hotel and hotel.total_rooms %}{{ hotel.total_rooms }}{% else %}—{% endif %}</strong>
+          <span>Kamar tersedia</span>
+        </div>
+        <div>
+          <strong>{% if hotel and hotel.star_level %}{{ hotel.star_level }}/5{% else %}—{% endif %}</strong>
+          <span>Bintang</span>
+        </div>
+      </div>
+      <a class="btn hi-btn-primary btn-primary" href="{% url 'hotels:hotel' %}">Selengkapnya Tentang Hotel →</a>
+    </div>
   </div>
 </section>
 
-<section class="hi-guest-band" aria-labelledby="guest-heading">
-  <h2 id="guest-heading">Apa Kata Tamu Kami</h2>
-  <p class="hi-guest-sub">Ringkasan rating dan distribusi ulasan tamu.</p>
-  <div class="hi-about-grid">
-    <div>
-      <div style="font-size:2.2rem; font-weight:700; color:#e5b559; line-height:1.1;">
-        4,3 <span style="font-size:0.9rem; color:#cbd5e1; font-weight:400;">dari 5,0</span>
-      </div>
-      <div class="hi-public-actions">
-        <a class="hi-btn-gold" href="{% url 'reviews:review_list' %}">Buka Halaman Ulasan</a>
-      </div>
+<section class="hi-figma-section hi-figma-section--cream" aria-labelledby="facilities-heading">
+  <div class="hi-figma-wrap">
+    <div class="hi-figma-sec-head">
+      <p class="hi-figma-kicker">Fasilitas Kami</p>
+      <h2 id="facilities-heading">Semua yang Anda Butuhkan</h2>
     </div>
-    <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); border-radius:0.65rem; padding:0.9rem;">
-      <div class="hi-star-row"><span>5 ★</span><div class="hi-star-track"><div class="hi-star-fill" style="width:76%;"></div></div><span>680</span></div>
-      <div class="hi-star-row"><span>4 ★</span><div class="hi-star-track"><div class="hi-star-fill" style="width:45%;"></div></div><span>310</span></div>
-      <div class="hi-star-row"><span>3 ★</span><div class="hi-star-track"><div class="hi-star-fill" style="width:22%;"></div></div><span>120</span></div>
-      <div class="hi-star-row"><span>2 ★</span><div class="hi-star-track"><div class="hi-star-fill" style="width:12%;"></div></div><span>55</span></div>
-      <div class="hi-star-row" style="margin-bottom:0;"><span>1 ★</span><div class="hi-star-track"><div class="hi-star-fill" style="width:8%;"></div></div><span>35</span></div>
+    <div class="hi-figma-facility-grid">
+      {% if facilities %}
+        {% for facility in facilities %}
+        <article class="hi-figma-card">
+          <div class="hi-figma-card-mark" aria-hidden="true">
+            {% if facility.icon_key %}
+            {% include "hotels/_facility_icon_svg.html" with icon_key=facility.icon_key class_name="hi-facility-pub-svg" %}
+            {% else %}
+            {{ forloop.counter }}
+            {% endif %}
+          </div>
+          <h3>{{ facility.name }}</h3>
+          <p>{{ facility.description|default:"Fasilitas aktif hotel." }}</p>
+        </article>
+        {% endfor %}
+      {% else %}
+        <article class="hi-figma-card"><div class="hi-figma-card-mark" aria-hidden="true">{% include "hotels/_facility_icon_svg.html" with icon_key="wifi" class_name="hi-facility-pub-svg" %}</div><h3>Wi-Fi</h3><p>Koneksi di kamar dan area umum.</p></article>
+        <article class="hi-figma-card"><div class="hi-figma-card-mark" aria-hidden="true">{% include "hotels/_facility_icon_svg.html" with icon_key="pool" class_name="hi-facility-pub-svg" %}</div><h3>Kolam Renang</h3><p>Area bersantai untuk tamu.</p></article>
+        <article class="hi-figma-card"><div class="hi-figma-card-mark" aria-hidden="true">{% include "hotels/_facility_icon_svg.html" with icon_key="restaurant" class_name="hi-facility-pub-svg" %}</div><h3>Restoran</h3><p>Sarapan dan hidangan harian.</p></article>
+        <article class="hi-figma-card"><div class="hi-figma-card-mark" aria-hidden="true">{% include "hotels/_facility_icon_svg.html" with icon_key="parking" class_name="hi-facility-pub-svg" %}</div><h3>Parkir</h3><p>Area parkir dengan pengawasan.</p></article>
+        <article class="hi-figma-card"><div class="hi-figma-card-mark" aria-hidden="true">{% include "hotels/_facility_icon_svg.html" with icon_key="ac" class_name="hi-facility-pub-svg" %}</div><h3>AC</h3><p>Pendingin udara di area layanan.</p></article>
+        <article class="hi-figma-card"><div class="hi-figma-card-mark" aria-hidden="true">{% include "hotels/_facility_icon_svg.html" with icon_key="reception" class_name="hi-facility-pub-svg" %}</div><h3>Resepsionis 24 Jam</h3><p>Bantuan tamu kapan saja.</p></article>
+      {% endif %}
+    </div>
+    <div class="text-center mt-4">
+      <a class="btn btn-outline-dark" href="{% url 'hotels:hotel' %}">Lihat Semua Fasilitas</a>
     </div>
   </div>
 </section>
+
+<section class="hi-figma-section" aria-labelledby="rooms-preview-heading">
+  <div class="hi-figma-wrap">
+    <div class="hi-figma-sec-head">
+      <p class="hi-figma-kicker">Tipe Kamar</p>
+      <h2 id="rooms-preview-heading">Pilihan Kamar Kami</h2>
+      <p class="hi-figma-sub">Setiap kamar dirancang untuk kenyamanan menginap Anda.</p>
+    </div>
+    <div class="hi-figma-room-grid">
+      {% if room_types %}
+        {% for room in room_types|slice:":3" %}
+        {% cycle "images/hotel/rooms/standard.jpg" "images/hotel/rooms/deluxe.jpg" "images/hotel/rooms/suite.jpg" as room_photo silent %}
+        {% with room_img=room.images.first %}
+        <article class="hi-figma-room-card">
+          <div class="hi-figma-room-media">
+            {% if room_img %}
+            <img src="{% static room_img.asset_key %}" alt="{{ room_img.alt_text|default:room.name }}">
+            {% else %}
+            <img src="{% static room_photo %}" alt="{{ room.name }}">
+            {% endif %}
+          </div>
+          <div class="hi-figma-room-body">
+            <h3>{{ room.name }}</h3>
+            <p class="hi-figma-room-meta">{{ room.capacity }} tamu{% if room.area_m2 %} · {{ room.area_m2 }} m²{% endif %}</p>
+            <p>{{ room.description|default:"Kamar nyaman untuk menginap."|truncatechars:120 }}</p>
+            {% if room.amenities %}
+            <div class="hi-figma-chips">
+              {% for item in room.amenities|slice:":4" %}
+              <span>{{ item }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+        </article>
+        {% endwith %}
+        {% endfor %}
+      {% else %}
+        <article class="hi-figma-room-card">
+          <div class="hi-figma-room-media">
+            <img src="{% static 'images/hotel/rooms/standard.jpg' %}" alt="Standard Room">
+          </div>
+          <div class="hi-figma-room-body">
+            <h3>Standard Room</h3>
+            <p class="hi-figma-room-meta">2 tamu · 28 m²</p>
+            <p>Kamar nyaman dan fungsional untuk perjalanan bisnis atau liburan singkat.</p>
+          </div>
+        </article>
+        <article class="hi-figma-room-card">
+          <div class="hi-figma-room-media">
+            <img src="{% static 'images/hotel/rooms/deluxe.jpg' %}" alt="Deluxe Room">
+          </div>
+          <div class="hi-figma-room-body">
+            <h3>Deluxe Room</h3>
+            <p class="hi-figma-room-meta">2 tamu · 40 m²</p>
+            <p>Ruang lebih luas dengan dekorasi elegan dan pencahayaan hangat.</p>
+          </div>
+        </article>
+        <article class="hi-figma-room-card">
+          <div class="hi-figma-room-media">
+            <img src="{% static 'images/hotel/rooms/suite.jpg' %}" alt="Suite Room">
+          </div>
+          <div class="hi-figma-room-body">
+            <h3>Suite Room</h3>
+            <p class="hi-figma-room-meta">4 tamu · 65 m²</p>
+            <p>Pengalaman premium dengan ruang tamu terpisah dan fasilitas ekstra.</p>
+          </div>
+        </article>
+      {% endif %}
+    </div>
+    <div class="text-center mt-4">
+      <a class="btn hi-btn-primary btn-primary" href="{% url 'hotels:rooms' %}">Lihat Semua Kamar</a>
+    </div>
+  </div>
+</section>
+
+<section class="hi-figma-section hi-figma-section--navy" aria-labelledby="guest-heading">
+  <div class="hi-figma-wrap">
+    <div class="hi-figma-sec-head hi-figma-sec-head--light">
+      <p class="hi-figma-kicker">Kepuasan Tamu</p>
+      <h2 id="guest-heading">Apa Kata Tamu Kami</h2>
+    </div>
+    <div class="hi-figma-guest-grid">
+      {# Kolom kiri: skor besar + sentimen #}
+      <div>
+        <div class="hi-figma-guest-score">
+          {% if summary.total_reviews %}{{ summary.average_rating|floatformat:1 }}{% else %}—{% endif %}
+          <span>dari 5,0</span>
+        </div>
+        {% if summary.total_reviews %}
+        <div class="hi-home-guest-sentiment">
+          {% if summary.polarity_percentages.POSITIF is not None %}
+          <div class="hi-home-guest-sent-row">
+            <span style="color:#22c55e;">{{ summary.polarity_percentages.POSITIF|floatformat:0 }}%</span>
+            <span>Positif</span>
+          </div>
+          {% endif %}
+          {% if summary.polarity_percentages.NETRAL is not None %}
+          <div class="hi-home-guest-sent-row">
+            <span style="color:#f59e0b;">{{ summary.polarity_percentages.NETRAL|floatformat:0 }}%</span>
+            <span>Netral</span>
+          </div>
+          {% endif %}
+          {% if summary.polarity_percentages.NEGATIF is not None %}
+          <div class="hi-home-guest-sent-row">
+            <span style="color:#ef4444;">{{ summary.polarity_percentages.NEGATIF|floatformat:0 }}%</span>
+            <span>Negatif</span>
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+        <div class="hi-home-hero-actions" style="justify-content:flex-start;margin-top:1.5rem;">
+          <a class="hi-btn-gold" href="{% url 'reviews:review_list' %}">Buka Halaman Ulasan</a>
+          <a class="hi-btn-outline-light" href="{% url 'reviews:review_create' %}">Berikan Ulasan</a>
+        </div>
+      </div>
+      {# Kolom kanan: distribusi bintang real dari DB #}
+      <div class="hi-figma-guest-bars" aria-hidden="true">
+        {% with total=summary.total_reviews|default:1 %}
+        {% for star, count in summary.rating_counts.items %}
+        <div class="hi-star-row">
+          <span>{{ star }}
+            <svg class="hi-rev-star hi-rev-star--gold hi-rev-star--xs" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </span>
+          <div class="hi-star-track">
+            <div class="hi-star-fill" data-width="{% widthratio count total 100 %}"></div>
+          </div>
+          <span>{{ count }}</span>
+        </div>
+        {% endfor %}
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{# Cerita dari Tamu — 3 kartu ulasan terbaru, mengikuti Figma "Recent Reviews" #}
+{% if recent_reviews %}
+<section class="hi-figma-section" aria-labelledby="recent-reviews-heading">
+  <div class="hi-figma-wrap">
+    <div class="hi-home-rev-head">
+      <div>
+        <p class="hi-figma-kicker">Ulasan Terbaru</p>
+        <h2 id="recent-reviews-heading">Cerita dari Tamu Kami</h2>
+      </div>
+      <a class="hi-home-rev-see-all" href="{% url 'reviews:review_list' %}">Lihat semua ulasan →</a>
+    </div>
+    <div class="hi-home-rev-grid">
+      {% for review in recent_reviews %}
+      <article class="hi-rev-card-v2">
+        <div class="hi-rev-card-top">
+          <div class="hi-rev-avatar" aria-hidden="true">{{ review.guest_name|default:"TA"|slice:":2"|upper }}</div>
+          <div class="hi-rev-card-meta">
+            <div class="hi-rev-card-name">{{ review.guest_name|default:"Tamu anonim" }}</div>
+            <div class="hi-rev-card-date">{% if review.reviewed_at %}{{ review.reviewed_at|date:"j M Y" }}{% else %}{{ review.created_at|date:"j M Y" }}{% endif %}</div>
+          </div>
+        </div>
+        <div class="hi-rev-stars-row hi-rev-stars-row--sm" aria-label="{{ review.rating }} dari 5 bintang">
+          {% for i in "12345" %}
+          <svg class="hi-rev-star{% if forloop.counter <= review.rating %} hi-rev-star--gold{% endif %} hi-rev-star--sm" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+          </svg>
+          {% endfor %}
+        </div>
+        <p class="hi-rev-card-text">"{{ review.review_text|truncatechars:200 }}"</p>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-5">
+      <a class="hi-btn-brand" href="{% url 'reviews:review_create' %}">Bagikan Pengalaman Anda</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+<script>
+document.querySelectorAll(".hi-star-fill[data-width]").forEach(function (el) {
+  el.style.width = el.getAttribute("data-width") + "%";
+});
+</script>
 {% endblock %}

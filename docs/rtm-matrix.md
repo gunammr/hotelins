@@ -1,15 +1,15 @@
 # Matriks kebutuhan HOTELINS
 
-Status: draf Q1.1 untuk review pemilik modul. Pemetaan ini adalah rancangan, bukan bukti implementasi atau hasil pengujian. Per 29 November 2026 Sprint 0/G0 masih terbuka.
+Status: pemetaan Q1.1 dari 29 November 2026. Kolom status kebutuhan di bawah adalah snapshot rancangan saat itu, bukan hasil pengujian terbaru. Hasil awal Q1.2 pada Sprint 2 ada di [`reports/testing/fr-execution.md`](../reports/testing/fr-execution.md).
 
 ## Sumber dan keputusan traceability
 
 - Dokumen sumber proyek: `docs/rtm/2408561_Kelompok 3_HOTEL MANAGEMENT AND GUEST REVIEW ANALYTICS SYSTEM (1).pdf`, §3.4.1–3.4.2 (hlm. 34–36), §3.9 (hlm. 61–67). Deskripsi kebutuhan diringkas, bukan diklaim sebagai hasil implementasi.
-- PDF sumber berada di folder kerja lokal dan sengaja tidak disertakan pada branch ini; reviewer perlu memperoleh dokumen RTM asli dari tim untuk memeriksa kutipan halaman.
+- PDF sumber tersedia di `docs/rtm/` untuk memeriksa kutipan halaman.
 - Rute dan kontrak aplikasi: [`RULES.md`](../RULES.md), terutama bagian 3, 5–7; rute halaman juga dipetakan pada [`docs/ui-map.md`](./ui-map.md).
 - Sprint, pemilik, dependensi, target NFR, dan DoD: [`PLANNING.md`](../PLANNING.md), bagian 3, 6–7.
 
-**Status kode:** `config/urls.py` saat ini hanya menghubungkan health routes. Route produk dan modul di bawah adalah target pada RULES/PLANNING, belum dianggap tersedia. Semua test berstatus belum dijalankan.
+**Status kode:** Rute produk sudah bertambah pada branch integrasi Sprint 1–2. Pemetaan berikut tetap menunjukkan target per FR; status aktual tiap kasus harus dibaca pada laporan Q1.2 dan diverifikasi ulang ketika integrasi selesai.
 
 **Ketidaksesuaian sumber:** §3.4.2 mendefinisikan NFR-06 sebagai penanganan upload berskema salah, NFR-07 sebagai responsivitas desktop/seluler, dan NFR-08 sebagai kejelasan visualisasi/warna. Tabel pengujian §3.9.2 tampak menggeser label NFR-06–08. Matriks ini mengikuti definisi kebutuhan §3.4.2 dan mencatat ketidaksesuaian untuk konfirmasi A4/tim; PDF sumber tidak diubah. Target NFR-03 tetap 1.000 ulasan dalam maksimal 3 detik; pengukuran tiap tahap dan end-to-end mengikuti PLANNING, bukan penggantian target.
 

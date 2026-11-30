@@ -2,7 +2,7 @@
 
 Tanggal keputusan: 25 November 2026 (Asia/Makassar). Baseline awal mencatat keputusan teknis, restrukturisasi sprint, dan pembagian kerja final. Status implementasi aktual dan bukti terbaru dicatat pada checklist sprint; dokumen ini melanjutkan audit yang telah diterima, bukan hasil eksperimen baru.
 
-**Sprint aktif: Sprint 2** (G0 dan G1 tertutup 30 November 2026). Ganti baris ini saat gate sprint berikutnya tertutup.
+**Status: G0, G1, dan G2 tertutup (2026-12-01); Sprint 3 berjalan.**
 
 ## 1. Tujuan, sumber, dan batas pekerjaan
 
@@ -157,7 +157,7 @@ Bug dicatat singkat di grup atau GitHub Issue (langkah reproduksi, hasil diharap
 
 ## 6. Sprint, status, dan gate
 
-**Cara kerja (disederhanakan 2026-11-30):** setiap anggota mengerjakan dan menguji modulnya sendiri. Satu tugas dianggap **selesai** bila (1) fiturnya berjalan, (2) tes sendiri lulus dan hasil dicatat singkat, dan (3) kodenya ada di branch integrasi `sprint-N` dengan CI hijau bila tersedia. Review rutin tidak wajib; minta pemeriksaan silang untuk perubahan berisiko atau bila pemilik membutuhkan bantuan. Gate ditutup setelah kriteria dan bukti pada bagian ini terpenuhi di branch integrasi. Setelah itu koordinator mengurus satu PR `sprint-N` → `main`; approval mengikuti proteksi branch yang aktif. Detail proses ada di RULES bagian 9–10. Aturan integritas tetap berlaku: jangan mengarang hasil, angka, atau status, dan tulis apa adanya bila belum selesai.
+**Cara kerja (disederhanakan 2026-11-30):** setiap anggota mengerjakan dan menguji modulnya sendiri. Satu tugas dianggap **selesai** bila (1) fiturnya berjalan, (2) tes sendiri lulus dan hasil dicatat singkat, dan (3) kodenya ada di branch integrasi `sprint-N` dengan CI hijau bila tersedia. Review rutin tidak wajib; minta pemeriksaan silang untuk perubahan berisiko atau bila pemilik membutuhkan bantuan. Tugas sprint berikutnya boleh dimulai lebih awal bila dependensinya siap dan tidak menghambat gate aktif; status gate tetap mengikuti kriteria dan bukti di bagian ini. Gate ditutup setelah semua kriteria dan bukti terpenuhi di branch integrasi. Setelah itu koordinator mengurus satu PR `sprint-N` → `main`; approval mengikuti proteksi branch yang aktif. Detail proses ada di RULES bagian 9–10. Aturan integritas tetap berlaku: jangan mengarang hasil, angka, atau status, dan tulis apa adanya bila belum selesai.
 
 Legenda: `[x]` selesai, `[~]` berjalan/sebagian (lihat catatan), `[ ]` belum. `PLANNING.md` adalah satu-satunya papan status aktif; `docs/task-board.md` adalah draf lokal lama dan tidak perlu dipelihara. Rincian spesifikasi per tugas ada di bagian 7. Riwayat bukti panjang Sprint 0–1 ada di [`docs/archive/planning-status-2026-11-30.md`](docs/archive/planning-status-2026-11-30.md).
 
@@ -194,49 +194,88 @@ Legenda: `[x]` selesai, `[~]` berjalan/sebagian (lihat catatan), `[ ]` belum. `P
 
 **Gate G1 (tertutup):** (1) submit publik menyimpan Review + job pending secara atomik, replay idempotent, auth/CSRF/validasi lulus di PostgreSQL; (2) worker lulus tes concurrent claim, lease, retry, stale; (3) analitik lulus fixture hitung manual; (4) grid baseline, evaluator, dan smoke IndoBERT selesai; (5) lima halaman publik membaca DB, test plan dan matriks RTM ada. Bukti 2026-11-30: `manage.py test apps tests` 78 OK, ML 24 OK, Ruff lulus, smoke submit end-to-end (POST 201, replay 200, rating tidak valid 400, tanpa CSRF 403), manifest terverifikasi. Langkah berikut: PR `sprint-1` → `main`.
 
-### Sprint 2: Integration & Feature Completion — **aktif**
+### Sprint 2: Integration & Feature Completion — **gate G2 tertutup 2026-12-01**
 
 Tujuan: semua komponen terhubung. Alur: tamu mengirim ulasan → tersimpan → worker memproses dengan model nyata → tujuh aspek tersimpan → dashboard menampilkan hasil. Urutan prioritas: **M1.4 dulu** (bundle model), karena I1.3 dan seluruh alur nyata bergantung padanya.
 
 | ID | Pemilik | Output | Status |
 |---|---|---|---|
-| M1.4 | A2 | Bundle `baseline-v1` + manifest/checksum, loader di `ml/inference.py`, gagal jelas bila bundle hilang/rusak | [ ] |
-| M2.3 | A2 | Grid IndoBERT, checkpoint terpilih via validation, bundle dapat dimuat offline | [ ] |
-| M3.3 | A2 | `reports/experiments/validation-comparison.md` kedua model (test belum dibuka) | [ ] |
-| I1.3 | A5 | Worker memakai bundle nyata, `check_worker` lengkap, `reanalyze_reviews` | [ ] |
-| I2.2 | A5 | Endpoint summary, aspects, trends, by-rating, filter bersama | [ ] |
-| D1.2 | A5 | Init menjalankan `seed_hotel`, model mount read-only, quickstart README Docker | [ ] |
-| I3.2 | A5 | `tests/integration/test_worker_flow.py` + smoke dengan bundle nyata di Docker | [ ] |
-| B1.2 | A3 | Admin API list/detail/PATCH (version, 409)/DELETE/retry; field analisis dan status | [ ] |
-| B3 | A3 | Impor CSV/JSON/JSONL preview/commit, ImportBatch, ekspor, filter bersama | [ ] |
-| I3.1 | A3 | Test integrasi submit, edit, hapus, impor, status job, konsistensi agregasi | [ ] |
-| U2 | A4 | Login template, daftar/detail ulasan admin + retry, layar impor | [ ] |
-| U3.2 | A4 | Dashboard dan tiga halaman analisis terhubung endpoint nyata dengan filter | [ ] |
-| B2.2 | A4 | Form/view/template dashboard hotel; perubahan tampil di halaman publik | [ ] |
-| I3.3 | A1 | `reports/testing/integration.md`: skenario end-to-end di Docker, bug dicatat | [ ] |
-| Q1.2 | A1 | Eksekusi test case FR; lulus/gagal/belum diuji dicatat apa adanya | [ ] |
+| M1.4 | A2 | Bundle `baseline-v1` + manifest/checksum, loader di `ml/inference.py`, gagal jelas bila bundle hilang/rusak. Bukti: [handoff baseline-v1](reports/experiments/baseline-v1-handoff.md), tes loader dan 700/700 prediksi validation cocok | [x] |
+| M2.3 | A2 | Grid IndoBERT, checkpoint terpilih via validation, bundle dapat dimuat offline | [x] — hasil validation dan prosedur offline tercatat. |
+| M3.3 | A2 | `reports/experiments/validation-comparison.md` kedua model (test belum dibuka) | [x] |
+| I1.3 | A5 | Worker memakai bundle nyata, `check_worker` lengkap, `reanalyze_reviews` | [x] — image `inference` (`torch==2.7.1+cpu`) + bundle `indobert-m23` terpasang read-only; `check_worker` exit 0 (`Worker ready.`). |
+| I2.2 | A5 | Endpoint summary, aspects, trends, by-rating, filter bersama | [x] — endpoint dan tes kontrak/filter ada di suite gabungan. |
+| D1.2 | A5 | Init menjalankan `seed_hotel`, model mount read-only, quickstart README Docker | [x] — init idempotent, quickstart dan mount read-only terverifikasi. |
+| I3.2 | A5 | `tests/integration/test_worker_flow.py` + smoke dengan bundle nyata di Docker | [x] — smoke nyata dan tes flow lulus pada run tercatat; bundle tidak tersedia untuk pengulangan saat ini. |
+| B1.2 | A3 | Admin API list/detail/PATCH (version, 409)/DELETE/retry; field analisis dan status | [x] — suite PostgreSQL termasuk konflik versi dan retry lulus. |
+| B3 | A3 | Impor CSV/JSON/JSONL preview/commit, ImportBatch, ekspor, filter bersama | [x] — parser dan flow impor/ekspor/filter lulus pada suite PostgreSQL. |
+| I3.1 | A3 | Test integrasi submit, edit, hapus, impor, status job, konsistensi agregasi | [x] — 41 tes `test_review_flow` dan suite gabungan lulus. |
+| U2 | A4 | Login template, daftar/detail ulasan admin + retry, layar impor | [x] — browser smoke mencakup login, submit, list/filter/detail, retry/edit/hapus, dan preview impor; bukan UAT. |
+| U3.2 | A4 | Dashboard dan tiga halaman analisis terhubung endpoint nyata dengan filter | [x] — empat halaman dan filter rating diuji di browser; endpoint nyata merespons 200. |
+| B2.2 | A4 | Form/view/template dashboard hotel; perubahan tampil di halaman publik | [x] — profil/fasilitas/kamar, CRUD galeri allowlist (`tests/test_b2_2_hotel_dashboard.py`), dan aset hotel + `static/images/hotel/PROVENANCE.md` terintegrasi via PR #55. |
+| I3.3 | A1 | `reports/testing/integration.md`: skenario end-to-end di Docker, bug dicatat | [x] — `check_worker` ready, `test_real_model_flow` lulus offline, dan browser end-to-end memverifikasi 7 aspek + `model_version=indobert-m23` di UI admin. |
+| Q1.2 | A1 | Eksekusi test case FR; lulus/gagal/belum diuji dicatat apa adanya | [~] — 106 tes Django (105 lulus, satu opt-in skip), 29 ML, 41 review-flow, dan browser smoke UI lulus; beberapa FR, UAT, serta benchmark tetap belum dikerjakan. |
+
+**Catatan A3 sebelum PR #52 diintegrasikan (2026-11-30):** Implementasi B1.2/B3/I3.1 telah tersedia, tetapi saat itu tes DB timeout sehingga status masih parsial; hasil verifikasi setelah integrasi dicatat di pembaruan status terbaru di bawah.
+
+**Catatan A5 sebelum PR #52 diintegrasikan (2026-11-30):** Pada snapshot awal, `reanalyze_reviews`, init/seed, quickstart Docker dan integrasi branch belum tersedia. Catatan kinerja historis: satu job sintetis selesai di worker; PID 1 mencatat `VmHWM=1,431,273,472` bytes (1,364.97 MiB). Status setelah integrasi ada pada pembaruan terbaru di bawah.
+
+**Snapshot sebelum PR #52 diintegrasikan (2026-11-30):** Pada `feature/S2-integration-takeover`, PR #43, head PR #50 dan commit Q1.2 digabung lokal; reanalysis, init/seed, quickstart, halaman admin/analitik nyata, serta form hotel dan CRUD galeri allowlist ditambahkan. Pada snapshot itu branch belum masuk `sprint-2` dan bundle belum tersedia; status setelah merge diperbarui di bawah.
+
+**Snapshot bundle lokal sebelum smoke runtime 2026-11-30:** Pengguna menyediakan ZIP IndoBERT selected, diekstrak ke `artifacts/models/indobert-m23/` (diabaikan Git). Struktur tujuh head dan hash hasil ekstraksi diverifikasi; rincian di `reports/testing/integration.md`. Smoke nyata kemudian berhasil dan dicatat di bawah; pada checkout sekarang mount model kembali kosong, sehingga worker tidak siap untuk pengulangan.
+
+**Bukti smoke runtime nyata sebelumnya (2026-11-30):** Image worker CPU dibangun ulang dari lock dan bundle IndoBERT dimuat tanpa jaringan. Dua prediksi contoh memenuhi tujuh aspek; tes opt-in `tests.integration.test_real_model_flow` pada database uji PostgreSQL lulus untuk submit, worker, edit, hasil terkini, dan API publik. Worker dev `check_worker` ready, web dan worker memakai `indobert-m23`, mount `/models` baca saja, readiness HTTP 200; init dua kali membuat satu hotel demo lalu tidak mengubahnya. Smoke ini historis dan belum dapat diulang dari checkout sekarang. Rincian dan batas pada `reports/testing/integration.md`; review pemilik, walkthrough browser, dan gate G2 masih terbuka.
+
+**Pemeriksaan Sprint 2 setelah merge PR #52 (2026-11-30, branch `sprint-2`, basis commit `887b198` + perubahan lokal):** `docker compose -f compose.yaml -f compose.dev.yaml exec -T web python manage.py test apps tests` menemukan 106 tes (105 lulus, 1 smoke opt-in dilewati); suite ML 29 lulus; `tests.integration.test_review_flow` 41 lulus. Ruff check/format dan `git diff --check` lulus. Tes menegaskan agregat retry, `model_version` pada detail admin, teks sumber tidak dipreprocess saat disimpan, dan test vector baseline/ablation. Reproducer T-08 sempat menemukan spasi ganda/akhir setelah URL diganti token `url`; `ml.preprocessing.baseline_text` diperbaiki dan test regresinya lulus. `/health/ready/` HTTP 200, tetapi `check_worker` saat ini gagal `model_missing` karena mount read-only `/models` menunjuk ke folder bundle yang kosong. Smoke model nyata tidak dapat diulang sekarang; walkthrough browser untuk U2/U3.2/dashboard serta aset galeri terverifikasi masih terbuka; G2 belum ditutup. Perubahan belum dipush/PR.
 
 **Gate G2:** (1) alur end-to-end jalan di Docker dengan bundle nyata, bukan mock; (2) edit, retry, hapus memperbarui agregasi dan versi model terlihat admin; (3) halaman terhubung tanpa fixture aktif; (4) perbandingan validation kedua model selesai, atau blocker IndoBERT dicatat dengan keputusan tim; (5) bug yang menghalangi tercatat dan ada yang memperbaiki.
 
-### Sprint 3: Evaluation & Deployment
+**Pembaruan browser internal 2026-11-30:** `scripts/g2_ui_walkthrough.py` berhasil pada stack dev: dashboard dan tiga halaman analitik beserta filter rating; login, submit sintetis, daftar/filter/detail/retry/edit/hapus admin; preview impor satu baris tanpa commit. Semua API yang diuji merespons sesuai kontrak; akun/review/batch sementara dibersihkan. Bukti ringkas: `reports/testing/g2-ui-walkthrough.json`. Ini browser smoke internal, bukan UAT dan bukan benchmark. **G2 masih terbuka:** `check_worker` gagal `model_missing`; `artifacts/models` kosong, sehingga smoke worker dengan bundle nyata belum dapat diulang. Perlu bundle tepercaya yang cocok `MODEL_VERSION=baseline-v1`, dipasang read-only, lalu ulangi `check_worker` dan smoke Docker serta pastikan versi hasil nyata terlihat pada detail admin. Perbandingan validation M3.3 selesai. UAT Q2.1 dan benchmark NFR-03 M4.1/D2.3 adalah pekerjaan Sprint 3, bukan kriteria eksplisit G2; jangan mengklaimnya sebelum dikerjakan.
+
+**Keputusan mulai Sprint 3 paralel (2026-11-30):** anggota tidak perlu menunggu G2 untuk mulai tugas Sprint 3 yang dependensinya siap. Sprint 2 tetap menjadi gate yang belum selesai; jangan mengubah status G2, menyatakan pekerjaan tertunda sebagai lulus, atau mempromosikan `sprint-2` ke `main` sebelum bukti G2 lengkap. Gunakan branch fitur sesuai RULES, cantumkan ID tugas Sprint 3, dan uji hasil sendiri. Bagian Sprint 3 tetap `[ ]` sampai output dan tes tiap task benar-benar tersedia.
+
+#### Mulai dari mana per anggota
+
+Catatan: arahan di bawah adalah snapshot kickoff 2026-11-30. G2 dinyatakan tertutup pada 2026-12-01; checklist Sprint 3 di bawah bagian ini menunjukkan status task terbaru.
+
+- **A1 Guna — Q1.3, Q2.1, D2.4:** mulai black-box Q1.3 pada fitur yang sudah dapat dijalankan; catat hasil per kasus pada matriks/FR execution dan tandai yang belum diuji. Siapkan skenario, persetujuan, serta jadwal UAT Q2.1 sekarang, tetapi lakukan sesi dan catat hasil hanya bersama responden yang benar-benar setuju. Buat daftar bukti NFR D2.4 dan isi setelah data pengukuran A5 tersedia. Browser smoke internal bukan UAT.
+- **A2 Agung — M4.2, M5, bantuan G2:** siapkan lembar keputusan M4.2 dari hasil validation yang sudah ada dan berikan bundle `baseline-v1` tepercaya beserta manifest/checksum kepada A5 melalui kanal artefak tim yang disetujui. Jangan menetapkan model final sebelum hasil M4.1 tersedia; jangan membuka/evaluasi split test untuk M5 sebelum freeze model dan config tercatat. Jangan menaruh bundle di Git.
+- **A3 Udhena — Q1.4, D2.2:** mulai regresi backend untuk auth, CSRF, akses admin, constraint, dan edge case impor menggunakan PostgreSQL/test database. Kerjakan backup lalu restore hanya pada database uji yang disposable; dokumentasikan command dan bukti, jangan menjalankan restore ke DB development berisi data tanpa persetujuan/backup. Task ini tidak menunggu bundle model. README quickstart dipelihara sebagai dokumentasi operasional A3.
+- **A4 Gek — Q2.2, bantuan G2:** mulai uji keyboard dan layout pada lebar 360 px serta 1366 px, catat temuan dan bukti screenshot. Uji usability dapat berjalan tanpa bundle; setelah A5 berhasil memuat model nyata, bantu verifikasi bahwa hasil dan `model_version` tampil pada detail admin. Tandai masalah sesuai pemilik file, jangan memperbaiki validasi bisnis backend di UI.
+- **A5 Chokro — M4.1, D2.1, D2.3, closeout G2:** siapkan protokol/harness M4.1 dan workload 1.000 ulasan D2.3, catat hardware, versi, tahap latensi, cold/warm, dan batas target sebelum mengukur. Minta bundle/checksum pada A2; pengukuran dua model dan klaim NFR aktual menunggu bundle serta lingkungan siap. Mulai prasyarat deployment D2.1, tetapi HTTPS eksternal menunggu host/domain yang dipilih. Untuk G2, setelah bundle terpasang, ulangi `check_worker` dan smoke model nyata; minta A4 memeriksa tampilan versi dan A1 mencatat hasil.
+
+**Dependensi yang masih berlaku per 2026-12-01:** M4.1, M4.2, dan M5 sudah selesai; tidak perlu menunggu urutan model itu. Q2.1 membutuhkan responden yang setuju; D2.1 membutuhkan host/domain deployment yang dipilih; D2.3 membutuhkan workload 1.000 ulasan dan environment pengukuran; D2.4 menunggu bukti NFR aktual, termasuk pemantauan tujuh hari; Q2.2 menunggu review A1 dan bukti `model_version` pada detail admin. Task mandiri lain dapat dikerjakan paralel; catat blocker spesifik bila dependency belum siap.
+
+### Sprint 3: Evaluation & Deployment — **berjalan; gate G2 tertutup 2026-12-01**
 
 Urutan wajib model: M4.1 → M4.2 (freeze) → M5 (test dibuka hanya setelah freeze).
 
 | ID | Pemilik | Output | Status |
 |---|---|---|---|
-| M4.1 | A5 | `reports/experiments/resource-benchmark.md`: p95 inference dan RSS worker kedua bundle (CPU) | [ ] |
-| M4.2 | A2 | `reports/experiments/model-selection.md`, tag freeze dengan hash config/bundle | [ ] |
-| M5 | A2 | Evaluasi test kedua model, confusion matrix, error analysis, laporan eksperimen | [ ] |
+| M4.1 | A5 | `reports/experiments/resource-benchmark.md`: p95 inference dan RSS worker kedua bundle (CPU) | [x] — 2026-12-01: kedua bundle 95/95 job valid; p95 inference dan VmHWM memenuhi ambang. Batas/beda metode tercatat di laporan. |
+| M4.2 | A2 | `reports/experiments/model-selection.md`, tag freeze dengan hash config/bundle | [x] — 2026-12-01: `indobert-m23` dibekukan sebelum test pada `m4.2-freeze-indobert-m23`; config dan bundle ditelusuri lewat hash. |
+| M5 | A2 | Evaluasi test kedua model, confusion matrix, error analysis, laporan eksperimen | [x] — 2026-12-01: 400 test gold untuk kedua model; metrik dan confusion matrix/error analysis ada di `reports/experiments/test-results.md`/`.json`. |
 | D2.1 | A5 | Deployment HTTPS, settings produksi, probe uptime | [ ] |
-| D2.2 | A3 | Backup `pg_dump` dan restore pada database uji | [ ] |
+| D2.2 | A3 | Backup `pg_dump` dan restore pada database uji | [x] — 2026-12-01: `docs/backup-restore.md` dibuat; `pg_dump` dijalankan (107 KB), restore ke `hotelins_restore_test` (exit 0), 20 tabel dan row count identik, DB uji dihapus setelah verifikasi. |
 | D2.3 | A5 | Benchmark NFR-03 (1.000 ulasan) per tahap dan end-to-end, p95 submit/dashboard | [ ] |
 | D2.4 | A1 | `reports/testing/nonfunctional.md`: NFR-01–08, hasil gagal ditulis gagal | [ ] |
 | Q1.3 | A1 | Black-box final, retest perbaikan | [ ] |
-| Q1.4 | A3 | Regresi backend: auth, CSRF, XSS, akses admin, constraint DB, impor edge case | [ ] |
+| Q1.4 | A3 | Regresi backend: auth, CSRF, XSS, akses admin, constraint DB, impor edge case | [x] — 2026-12-01: `tests/integration/test_backend_regression.py` 39/39 lulus setelah fixture mengirim mapping dan assertion memakai field schema `accepted`/`invalid`; suite `apps tests` 154 ditemukan, satu real-model opt-in skip. Ruff check/format lulus. |
 | Q2.1 | A1 | `reports/testing/uat.md`: UAT-01–10 dengan persetujuan responden | [ ] |
-| Q2.2 | A4 | Responsif 360/1366 px, keyboard, usability, bukti screenshot | [ ] |
+| Q2.2 | A4 | Responsif 360/1366 px, keyboard, usability, bukti screenshot | [~] — 2026-12-01: bukti mesin publik+admin shell lulus (`reports/testing/usability.md`, `q22-*-evidence.json`, screenshot); sidebar U2/U3.2 diaktifkan. **Belum `[x]`**: review A1 dan verifikasi `model_version` hasil nyata pada detail admin; `check_worker` kini ready, tetapi bundle hanya dipasang di worker. |
 
 **Gate G3:** model dibekukan berdasarkan validation dan benchmark sebelum test dibuka, dengan metrik test dapat ditelusuri ke hash/config; hasil FR, UAT, dan usability terdokumentasi; deployment HTTPS terverifikasi dari luar host, backup/restore teruji, NFR terukur dan dilaporkan jujur.
+
+**Status 2026-12-01: G3 belum tertutup.** Bukti M4.1/M4.2/M5 dan D2.2 tersedia; Q1.4 lulus. Readiness lokal HTTP 200 dan `check_worker` ready tidak membuktikan deployment HTTPS eksternal atau kesiapan G3. Pekerjaan manual yang tersisa:
+
+- **A1 — Q1.3:** jalankan/retest FR black-box yang belum tercatat dan perbarui `reports/testing/fr-execution.md`; bedakan hasil otomatis dari UAT.
+- **A1 — Q2.1:** lakukan UAT-01–10 dengan responden sungguhan yang menyetujui; catat peran anonim, hasil, kendala, dan umpan balik di `reports/testing/uat.md`. Jangan mengisi hasil sebelum sesi benar-benar terjadi.
+- **A4 + review A1 — Q2.2:** minta review usability; submit satu ulasan sintetis melalui aplikasi lokal, tunggu worker sampai selesai, lalu buka detail admin dan catat `model_version=indobert-m23` serta tujuh aspek. Ambil bukti screenshot. Bundle model hanya terpasang ke service worker, jadi jangan menjalankan smoke model dari service web.
+- **A5 — D2.1:** pilih host/domain yang disetujui, deploy dengan TLS, lalu verifikasi sertifikat dan `/health/ready/` dari perangkat/jaringan di luar host. Stack lokal yang hanya bind ke `127.0.0.1` bukan bukti HTTPS eksternal.
+- **A5 — D2.3:** jalankan workload 1.000 ulasan dan ukur submit/queue, inference, penyimpanan, render/dashboard, serta end-to-end; catat hardware, model, cold/warm, dan p95 terhadap target NFR-03 3 detik. Benchmark resource 95 job M4.1 tidak menggantikan pengukuran ini.
+- **A1 — D2.4:** rangkum bukti NFR-01–08 di `reports/testing/nonfunctional.md`, termasuk hasil gagal/parsial apa adanya; NFR-05 baru dapat dinilai setelah pemantauan tujuh hari.
+
+Jangan tutup G3 bila bukti tersebut belum tersedia; bila presentasi mendahului penyelesaian, nyatakan butir yang masih parsial dan blocker-nya.
 
 ### Sprint 4: Paper & Final Delivery
 

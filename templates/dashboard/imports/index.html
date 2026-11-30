@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Upload Data | HOTELINS{% endblock %}
+
+{% block body_class %}hi-page-admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="hi-admin-shell">
+  {% include "dashboard/_admin_sidebar.html" with admin_nav="imports" %}
+
+  <div class="hi-main-col">
+    {% include "dashboard/_admin_topbar.html" with topbar_title="Upload Data" topbar_sub="Impor massal ulasan CSV, JSON, atau JSONL ke sistem" %}
+
+    <div class="hi-content-wrap">
+      <section id="admin-imports" class="hi-admin-stack" style="max-width: 58rem;" data-api-root="/api/v1/admin/imports/" data-hotel-id="{{ hotel_id }}">
+        <div class="hi-page-intro">
+          <p class="hi-page-sub">
+            Unggah file CSV, JSON, atau JSONL UTF-8 (maksimum 10 MiB dan 10.000 baris). Preview tidak menyimpan ulasan sebelum Anda mengonfirmasi.
+          </p>
+        </div>
+
+        {% if not hotel_id %}
+        <div class="hi-alert-complaint">
+          <svg class="hi-alert-svg" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+          <div>
+            <p class="hi-alert-complaint-title">Data hotel belum tersedia</p>
+            <p class="hi-alert-complaint-sub">Konfigurasikan profil hotel terlebih dahulu sebelum mengomit impor ulasan.</p>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="hi-admin-panel">
+          <div class="hi-page-head">
+            <h2>Unggah &amp; Pemetaan Kolom</h2>
+            <p class="hi-page-sub">Sesuaikan nama kolom file Anda dengan field sistem HOTELINS.</p>
+          </div>
+
+          <form id="import-form" class="hi-admin-form">
+            {% csrf_token %}
+            <div class="hi-upload-box mb-4">
+              <label class="form-label" for="import-file">Pilih file ulasan (.csv, .json, .jsonl)</label>
+              <input class="form-control" id="import-file" type="file" accept=".csv,.json,.jsonl" required>
+            </div>
+
+            <div class="hi-form-grid">
+              <div class="hi-form-field">
+                <label class="form-label" for="import-text-column">Kolom teks</label>
+                <input class="form-control" id="import-text-column" value="text" required>
+              </div>
+              <div class="hi-form-field">
+                <label class="form-label" for="import-rating-column">Kolom rating</label>
+                <input class="form-control" id="import-rating-column" value="rating" required>
+              </div>
+              <div class="hi-form-field">
+                <label class="form-label" for="import-guest-column">Kolom nama tamu (opsional)</label>
+                <input class="form-control" id="import-guest-column" placeholder="guest_name">
+              </div>
+              <div class="hi-form-field">
+                <label class="form-label" for="import-date-column">Kolom tanggal (opsional)</label>
+                <input class="form-control" id="import-date-column" placeholder="reviewed_at">
+              </div>
+              <div class="hi-form-field">
+                <label class="form-label" for="import-source-column">Kolom ID sumber (opsional)</label>
+                <input class="form-control" id="import-source-column" placeholder="source_review_id">
+              </div>
+              <div class="hi-form-field">
+                <label class="form-label" for="import-hotel-column">Kolom hotel (opsional)</label>
+                <input class="form-control" id="import-hotel-column" placeholder="hotel">
+              </div>
+            </div>
+
+            <div class="hi-form-actions">
+              <button class="btn hi-btn-navy" type="submit">Lihat preview</button>
+            </div>
+          </form>
+        </div>
+
+        <p id="import-status" class="small text-secondary mb-0" role="status" aria-live="polite"></p>
+
+        <section id="import-preview" class="hi-table-card" hidden aria-labelledby="import-preview-heading">
+          <div class="hi-card-header hi-card-header--cream">
+            <div>
+              <h2 id="import-preview-heading" class="hi-card-title">Preview impor</h2>
+              <p id="import-summary" class="hi-card-sub mb-0"></p>
+            </div>
+            <button id="import-commit" class="btn hi-btn-gold" type="button" {% if not hotel_id %}disabled{% endif %}>
+              Konfirmasi dan impor baris valid
+            </button>
+          </div>
+          <div class="p-4">
+            <p id="import-ignored" class="small text-secondary mb-2"></p>
+            <ul id="import-errors" class="small text-secondary mb-0"></ul>
+          </div>
+        </section>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/admin-imports.js' %}" defer></script>
+{% endblock %}

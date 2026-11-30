@@ -1,0 +1,44 @@
+<div class="hi-filter-card">
+  <form id="analytics-filters" class="row g-3 align-items-end" aria-label="Filter analitik">
+    <div class="col-12 col-md-4">
+      <label class="form-label" for="analytics-q">Cari ulasan</label>
+      <input class="form-control" id="analytics-q" name="q" type="search" placeholder="Cari teks atau nama tamu…">
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="analytics-rating">Rating</label>
+      <select class="form-select" id="analytics-rating" name="rating">
+        <option value="">Semua</option>
+        <option value="1">1 Bintang</option>
+        <option value="2">2 Bintang</option>
+        <option value="3">3 Bintang</option>
+        <option value="4">4 Bintang</option>
+        <option value="5">5 Bintang</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="analytics-aspect">Aspek</label>
+      <select class="form-select" id="analytics-aspect" name="aspect">
+        <option value="">Semua Aspek</option>
+        {% for code, label in aspect_choices %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="analytics-polarity">Polaritas</label>
+      <select class="form-select" id="analytics-polarity" name="polarity">
+        <option value="">Semua Polaritas</option>
+        {% for code, label in polarity_choices %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="analytics-from">Dari tanggal</label>
+      <input class="form-control" id="analytics-from" name="date_from" type="date">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="analytics-to">Sampai tanggal</label>
+      <input class="form-control" id="analytics-to" name="date_to" type="date">
+    </div>
+    <div class="col-12 col-md-3 ms-md-auto">
+      <button class="btn hi-btn-navy w-100" type="submit">Terapkan filter</button>
+    </div>
+  </form>
+</div>

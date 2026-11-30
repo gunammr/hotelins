@@ -3,83 +3,235 @@
 
 {% block title %}Jenis Kamar | HOTELINS{% endblock %}
 
+{% block body_class %}hi-page-public{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/public.css' %}">
 {% endblock %}
 
 {% block content %}
-<section class="hi-room-hero" aria-labelledby="rooms-heading">
-  <a class="hi-back-link" href="{% url 'hotels:home' %}">← Beranda</a>
-  <h1 id="rooms-heading">Jenis Kamar</h1>
-  <p>Temukan kamar yang sesuai untuk pengalaman menginap Anda.</p>
+<section class="hi-figma-page-hero" aria-labelledby="rooms-heading">
+  <div class="hi-figma-hero-photo" aria-hidden="true">
+    <img src="{% static 'images/hotel/rooms/deluxe.jpg' %}" alt="">
+  </div>
+  <div class="hi-figma-hero-atmosphere" aria-hidden="true">
+    <span class="hi-figma-orb hi-figma-orb--gold"></span>
+    <span class="hi-figma-grain"></span>
+    <span class="hi-figma-vignette"></span>
+  </div>
+  <div class="hi-figma-wrap">
+    <a class="hi-back-link hi-back-link--light" href="{% url 'hotels:home' %}">← Beranda</a>
+    <h1 id="rooms-heading">Jenis Kamar</h1>
+    <p>Temukan kamar yang sesuai untuk pengalaman menginap Anda.</p>
+  </div>
 </section>
 
-<div class="hi-room-strip" aria-label="Ringkasan kamar">
-  <div class="hi-room-strip-inner">
+<section class="hi-figma-strip" aria-label="Ringkasan kamar">
+  <div class="hi-figma-wrap hi-figma-strip-inner">
     {% if room_types %}
-    <div><strong>{{ room_types|length }} tipe kamar</strong><span>Dari katalog hotel</span></div>
-    <div><strong>Kapasitas bervariasi</strong><span>Lihat detail tiap tipe</span></div>
-    <div><strong>Fasilitas lengkap</strong><span>Sesuai tipe kamar</span></div>
+    <div class="hi-strip-item">
+      <span class="hi-strip-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>
+      </span>
+      <div><strong>{{ room_types|length }} tipe kamar</strong><span>Dari katalog hotel</span></div>
+    </div>
+    <div class="hi-strip-item">
+      <span class="hi-strip-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </span>
+      <div><strong>Kapasitas bervariasi</strong><span>Lihat detail tiap tipe</span></div>
+    </div>
+    <div class="hi-strip-item">
+      <span class="hi-strip-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+      </span>
+      <div><strong>Fasilitas kamar</strong><span>Sesuai tipe</span></div>
+    </div>
     {% else %}
-    <div><strong>3 tipe kamar</strong><span>Standard, Deluxe &amp; Suite</span></div>
-    <div><strong>2–4 tamu</strong><span>Kapasitas per kamar</span></div>
-    <div><strong>Pilihan nyaman</strong><span>Untuk bisnis dan liburan</span></div>
+    <div class="hi-strip-item">
+      <span class="hi-strip-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>
+      </span>
+      <div><strong>3 tipe kamar</strong><span>Standard, Deluxe &amp; Suite</span></div>
+    </div>
+    <div class="hi-strip-item">
+      <span class="hi-strip-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </span>
+      <div><strong>2–4 tamu</strong><span>Kapasitas per kamar</span></div>
+    </div>
+    <div class="hi-strip-item">
+      <span class="hi-strip-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+      </span>
+      <div><strong>Pilihan nyaman</strong><span>Untuk bisnis dan liburan</span></div>
+    </div>
     {% endif %}
   </div>
-</div>
+</section>
 
-<section class="hi-home-section">
-  <div class="hi-grid-3-home">
-    {% if room_types %}
-      {% for room in room_types %}
-      <article class="hi-home-card">
-        <div class="hi-room-thumb">{{ room.name|upper }}</div>
-        <strong>{{ room.name }}</strong>
-        <p>{{ room.description|default:"Deskripsi belum diisi." }}</p>
-        <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);border-top:1px solid var(--hi-color-border);padding-top:0.5rem;">
-          {{ room.capacity }} tamu
-          {% if room.area_m2 %} · {{ room.area_m2 }} m²{% endif %}
-          {% if room.bed_info %} · {{ room.bed_info }}{% endif %}
-          {% if room.floor_info %} · {{ room.floor_info }}{% endif %}
-        </div>
-      </article>
-      {% endfor %}
-    {% else %}
-      <article class="hi-home-card">
-        <div class="hi-room-thumb">STANDARD ROOM</div>
-        <strong>Standard Room</strong>
-        <p>Kamar praktis dengan fasilitas dasar untuk perjalanan singkat.</p>
-        <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);border-top:1px solid var(--hi-color-border);padding-top:0.5rem;">2 tamu · 24 m² · Wi-Fi</div>
-      </article>
-      <article class="hi-home-card">
-        <div class="hi-room-thumb">DELUXE ROOM</div>
-        <strong>Deluxe Room</strong>
-        <p>Ruang lebih luas dengan pencahayaan hangat dan balkon.</p>
-        <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);border-top:1px solid var(--hi-color-border);padding-top:0.5rem;">3 tamu · 32 m² · Balkon</div>
-      </article>
-      <article class="hi-home-card">
-        <div class="hi-room-thumb">SUITE ROOM</div>
-        <strong>Suite Room</strong>
-        <p>Kamar premium dengan ruang tamu terpisah.</p>
-        <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);border-top:1px solid var(--hi-color-border);padding-top:0.5rem;">4 tamu · 48 m² · Ruang tamu</div>
-      </article>
-    {% endif %}
-  </div>
+<section class="hi-figma-section">
+  <div class="hi-figma-wrap">
+    <div class="hi-figma-room-grid hi-figma-room-grid--stack">
+      {% if room_types %}
+        {% for room in room_types %}
+        {% cycle "images/hotel/rooms/standard.jpg" "images/hotel/rooms/deluxe.jpg" "images/hotel/rooms/suite.jpg" as room_photo silent %}
+        {% with room_img=room.images.first %}
+        <article class="hi-figma-room-card hi-figma-room-card--detail">
+          <div class="hi-room-media-col">
+            <div class="hi-figma-room-media hi-figma-room-media--tall">
+              {% if room_img %}
+              <img src="{% static room_img.asset_key %}" alt="{{ room_img.alt_text|default:room.name }}">
+              {% else %}
+              <img src="{% static room_photo %}" alt="{{ room.name }}">
+              {% endif %}
+            </div>
+            <div class="hi-room-specs-strip" aria-label="Spesifikasi {{ room.name }}">
+              <div class="hi-room-spec-cell">
+                <svg class="hi-room-spec-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <strong>{{ room.capacity }} tamu</strong>
+                <span>Kapasitas</span>
+              </div>
+              <div class="hi-room-spec-cell">
+                <svg class="hi-room-spec-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                <strong>{% if room.area_m2 %}{{ room.area_m2 }} m²{% else %}—{% endif %}</strong>
+                <span>Luas Kamar</span>
+              </div>
+              <div class="hi-room-spec-cell">
+                <svg class="hi-room-spec-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>
+                <strong>{% if room.floor_info %}{{ room.floor_info }}{% else %}Tersedia{% endif %}</strong>
+                <span>Lantai</span>
+              </div>
+            </div>
+          </div>
+          <div class="hi-figma-room-body hi-room-body-detail">
+            <div class="hi-room-type-badge-row">
+              <span class="hi-room-type-badge">TIPE {{ forloop.counter }}</span>
+              {% if room.bed_info %}
+              <span class="hi-room-bed-pill">{{ room.bed_info }}</span>
+              {% endif %}
+            </div>
+            <h2>{{ room.name }}</h2>
+            <p class="hi-room-detail-desc">{{ room.description|default:"Deskripsi belum diisi." }}</p>
+            {% if room.amenities %}
+            <div class="hi-room-amenities-section">
+              <div class="hi-room-amenities-label">Fasilitas Kamar</div>
+              <ul class="hi-room-amenities-grid" aria-label="Fasilitas {{ room.name }}">
+                {% for item in room.amenities %}
+                <li>
+                  <svg class="hi-room-amenity-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>{{ item }}</span>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% endif %}
+          </div>
+        </article>
+        {% endwith %}
+        {% endfor %}
+      {% else %}
+        <article class="hi-figma-room-card hi-figma-room-card--detail">
+          <div class="hi-room-media-col">
+            <div class="hi-figma-room-media hi-figma-room-media--tall">
+              <img src="{% static 'images/hotel/rooms/standard.jpg' %}" alt="Standard Room">
+            </div>
+            <div class="hi-room-specs-strip">
+              <div class="hi-room-spec-cell">
+                <svg class="hi-room-spec-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                <strong>2 tamu</strong><span>Kapasitas</span>
+              </div>
+              <div class="hi-room-spec-cell">
+                <svg class="hi-room-spec-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                <strong>28 m²</strong><span>Luas Kamar</span>
+              </div>
+              <div class="hi-room-spec-cell">
+                <svg class="hi-room-spec-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/></svg>
+                <strong>King / Twin</strong><span>Tempat Tidur</span>
+              </div>
+            </div>
+          </div>
+          <div class="hi-figma-room-body hi-room-body-detail">
+            <div class="hi-room-type-badge-row"><span class="hi-room-type-badge">STANDARD</span></div>
+            <h2>Standard Room</h2>
+            <p class="hi-room-detail-desc">Kamar praktis dengan fasilitas dasar untuk perjalanan singkat.</p>
+          </div>
+        </article>
+        <article class="hi-figma-room-card hi-figma-room-card--detail">
+          <div class="hi-room-media-col">
+            <div class="hi-figma-room-media hi-figma-room-media--tall">
+              <img src="{% static 'images/hotel/rooms/deluxe.jpg' %}" alt="Deluxe Room">
+            </div>
+            <div class="hi-room-specs-strip">
+              <div class="hi-room-spec-cell">
+                <svg class="hi-room-spec-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                <strong>3 tamu</strong><span>Kapasitas</span>
+              </div>
+              <div class="hi-room-spec-cell">
+                <svg class="hi-room-spec-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                <strong>40 m²</strong><span>Luas Kamar</span>
+              </div>
+              <div class="hi-room-spec-cell">
+                <svg class="hi-room-spec-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/></svg>
+                <strong>King Bed</strong><span>Tempat Tidur</span>
+              </div>
+            </div>
+          </div>
+          <div class="hi-figma-room-body hi-room-body-detail">
+            <div class="hi-room-type-badge-row"><span class="hi-room-type-badge">DELUXE</span></div>
+            <h2>Deluxe Room</h2>
+            <p class="hi-room-detail-desc">Ruang lebih luas dengan pencahayaan hangat dan balkon.</p>
+          </div>
+        </article>
+        <article class="hi-figma-room-card hi-figma-room-card--detail">
+          <div class="hi-room-media-col">
+            <div class="hi-figma-room-media hi-figma-room-media--tall">
+              <img src="{% static 'images/hotel/rooms/suite.jpg' %}" alt="Suite Room">
+            </div>
+            <div class="hi-room-specs-strip">
+              <div class="hi-room-spec-cell">
+                <svg class="hi-room-spec-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                <strong>4 tamu</strong><span>Kapasitas</span>
+              </div>
+              <div class="hi-room-spec-cell">
+                <svg class="hi-room-spec-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                <strong>65 m²</strong><span>Luas Kamar</span>
+              </div>
+              <div class="hi-room-spec-cell">
+                <svg class="hi-room-spec-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/></svg>
+                <strong>Ruang Tamu</strong><span>Suite</span>
+              </div>
+            </div>
+          </div>
+          <div class="hi-figma-room-body hi-room-body-detail">
+            <div class="hi-room-type-badge-row"><span class="hi-room-type-badge">SUITE</span></div>
+            <h2>Suite Room</h2>
+            <p class="hi-room-detail-desc">Kamar premium dengan ruang tamu terpisah.</p>
+          </div>
+        </article>
+      {% endif %}
+    </div>
 
-  <div class="hi-room-note">
-    Informasi kamar ditampilkan untuk katalog HOTELINS.
-    Untuk keterangan lebih lanjut, hubungi resepsionis hotel.
+    <div class="hi-room-note hi-room-note--icon">
+      <svg class="hi-room-note-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      <span>
+        Informasi kamar ditampilkan dari data hotel operasional.
+        Untuk keterangan lebih lanjut, hubungi resepsionis hotel.
+      </span>
+    </div>
   </div>
 </section>
 
 <section class="hi-room-cta-band">
-  <h2 style="margin:0 0 0.4rem;font-family:var(--hi-font-display);font-size:1.75rem;">Sudah Pernah Menginap?</h2>
-  <p style="margin:0 auto 1.1rem;max-width:32rem;font-size:0.9rem;color:#cbd5e1;">
-    Bagikan pengalaman menginap Anda dan bantu tamu lain memilih kamar.
-  </p>
-  <div class="hi-public-actions" style="justify-content:center;margin-top:0;">
-    <a class="hi-btn-gold" href="{% url 'reviews:review_list' %}">Lihat Ulasan Tamu</a>
-    <a class="hi-btn-outline-light" href="{% url 'reviews:review_create' %}">Berikan Ulasan</a>
+  <div class="hi-figma-wrap" style="text-align:center;">
+    <h2 style="margin:0 0 0.4rem;font-family:var(--hi-font-display);font-size:1.75rem;">Sudah Pernah Menginap?</h2>
+    <p style="margin:0 auto 1.1rem;max-width:32rem;font-size:0.9rem;color:#cbd5e1;">
+      Bagikan pengalaman menginap Anda dan bantu tamu lain memilih kamar.
+    </p>
+    <div class="hi-public-actions" style="justify-content:center;margin-top:0;">
+      <a class="hi-btn-gold" href="{% url 'reviews:review_list' %}">Lihat Ulasan Tamu</a>
+      <a class="hi-btn-outline-light" href="{% url 'reviews:review_create' %}">Berikan Ulasan</a>
+    </div>
   </div>
 </section>
 {% endblock %}

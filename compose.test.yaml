@@ -1,0 +1,91 @@
+name: ${TEST_COMPOSE_PROJECT:?Set TEST_COMPOSE_PROJECT in the test env file}
+
+x-test-database-environment: &test-database-environment
+  POSTGRES_DB: ${TEST_POSTGRES_DB:?Set TEST_POSTGRES_DB in the test env file}
+  POSTGRES_USER: ${TEST_POSTGRES_USER:?Set TEST_POSTGRES_USER in the test env file}
+  POSTGRES_PASSWORD: ${TEST_POSTGRES_PASSWORD:?Set TEST_POSTGRES_PASSWORD in the test env file}
+
+x-test-app-environment: &test-app-environment
+  <<: *test-database-environment
+  DJANGO_SETTINGS_MODULE: config.settings.dev
+  DJANGO_SECRET_KEY: ${TEST_DJANGO_SECRET_KEY:?Set TEST_DJANGO_SECRET_KEY in the test env file}
+  DJANGO_DEBUG: "1"
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+  DJANGO_CSRF_TRUSTED_ORIGINS: http://127.0.0.1:${TEST_WEB_PORT:?Set TEST_WEB_PORT in the test env file}
+  DB_HOST: db
+  DB_PORT: "5432"
+
+services:
+  db:
+    image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    restart: "no"
+    networks:
+      - test_internal
+    environment: *test-database-environment
+    volumes:
+      - test_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  init:
+    build:
+      context: .
+      target: runtime
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_hotel"]
+    environment: *test-app-environment
+    networks:
+      - test_internal
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    build:
+      context: .
+      target: development
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+    environment:
+      <<: *test-app-environment
+      MODEL_VERSION: baseline-v1
+    networks:
+      - test_internal
+      - test_ingress
+    ports:
+      - "127.0.0.1:${TEST_WEB_PORT:?Set TEST_WEB_PORT in the test env file}:8000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: "no"
+
+  worker:
+    build:
+      context: .
+      target: inference
+    command: ["python", "manage.py", "run_absa_worker"]
+    environment:
+      <<: *test-app-environment
+      MODEL_DIR: /models
+      MODEL_VERSION: baseline-v1
+    networks:
+      - test_internal
+    volumes:
+      - ./artifacts/models/baseline-v1:/models:ro
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: "no"
+
+volumes:
+  test_postgres_data:
+    labels:
+      com.hotelins.purpose: disposable-test
+
+networks:
+  test_internal:
+    internal: true
+  test_ingress:
+    internal: false

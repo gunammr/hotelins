@@ -3,92 +3,141 @@
 
 {% block title %}Berikan Ulasan | HOTELINS{% endblock %}
 
+{% block body_class %}hi-page-public{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/public.css' %}">
 {% endblock %}
 
 {% block content %}
-<section class="hi-form-hero" aria-labelledby="review-form-heading">
-  <a class="hi-back-link" href="{% url 'reviews:review_list' %}">← Ulasan Tamu</a>
-  <h1 id="review-form-heading">Bagikan Pengalaman Anda</h1>
-  <p>Bagaimana pengalaman Anda selama menginap di {{ display_name }}?</p>
+{# Hero — mengikuti Figma SubmitReviewPage.tsx #}
+<section class="hi-figma-page-hero" aria-labelledby="review-form-heading">
+  <div class="hi-figma-hero-photo" aria-hidden="true">
+    <img src="{% static 'images/hotel/gallery/resort-pool.jpg' %}" alt="">
+  </div>
+  <div class="hi-figma-hero-atmosphere" aria-hidden="true">
+    <span class="hi-figma-orb hi-figma-orb--gold"></span>
+    <span class="hi-figma-grain"></span>
+    <span class="hi-figma-vignette"></span>
+  </div>
+  <div class="hi-figma-wrap">
+    <a class="hi-back-link hi-back-link--light" href="{% url 'reviews:review_list' %}">← Ulasan Tamu</a>
+    <h1 id="review-form-heading">Bagikan Pengalaman Anda</h1>
+    <p>Bagaimana pengalaman Anda selama menginap di {{ display_name }}?</p>
+  </div>
 </section>
 
 <section class="hi-form-stage">
-  <div class="hi-review-card">
-    <div class="hi-review-hotel-hdr">
-      <div class="hi-review-hotel-icon" aria-hidden="true">H</div>
-      <div>
-        <div style="font-weight:700;font-size:0.9rem;color:var(--hi-color-brand);line-height:1.25;">
-          {{ display_name }}
+  <div class="hi-figma-wrap hi-rev-form-wrap">
+    <div class="hi-rev-form-card hi-review-card">
+
+      {# Form Header — logo + nama hotel + alamat (Figma: "H" icon + nama + alamat) #}
+      <div class="hi-rev-form-hotel-hdr">
+        <div class="hi-rev-form-hotel-mark" aria-hidden="true">
+          <img src="{% static 'images/logo-hotelins.jpg' %}" alt="Logo HOTELINS" width="48" height="48">
         </div>
-        <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);">
-          {% if hotel and hotel.address %}{{ hotel.address|truncatechars:80 }}{% else %}Jl. Sudirman No. 88, Jakarta Pusat{% endif %}
+        <div>
+          <div class="hi-rev-form-hotel-name">{{ display_name }}</div>
+          <div class="hi-rev-form-hotel-addr">
+            {% if hotel and hotel.address %}{{ hotel.address|truncatechars:80 }}{% else %}Alamat hotel belum diisi{% endif %}
+          </div>
         </div>
       </div>
+
+      {# Status banner #}
+      <div id="hi-review-status" class="hi-loading mb-3" hidden role="status"></div>
+
+      <form
+        id="hi-review-form"
+        method="post"
+        action="{% url 'reviews_api:reviews' %}"
+        data-api-url="{% url 'reviews_api:reviews' %}"
+        novalidate
+      >
+        {% csrf_token %}
+
+        {# Nama tamu (opsional) #}
+        <div class="hi-rev-form-field">
+          <label class="hi-rev-form-label" for="id_guest_name">Nama tamu <span class="hi-rev-form-optional">(opsional)</span></label>
+          <input
+            class="hi-rev-form-input"
+            type="text"
+            id="id_guest_name"
+            name="guest_name"
+            maxlength="100"
+            autocomplete="name"
+            placeholder="Contoh: Anisa Rahayu"
+          >
+          <div id="id_guest_name_error" class="invalid-feedback"></div>
+        </div>
+
+        {# Star rating picker — SVG bintang interaktif #}
+        <div class="hi-rev-form-field">
+          <span class="hi-rev-form-label" id="rating-label">Rating Anda <span class="hi-rev-form-req">*</span></span>
+          <div class="hi-rev-star-picker hi-star-picker" role="radiogroup" aria-labelledby="rating-label">
+            {% for i in "12345" %}
+            <button type="button" class="hi-rev-star-btn hi-star-pick-btn" data-value="{{ forloop.counter }}" aria-label="{{ forloop.counter }} bintang">
+              <svg class="hi-rev-pick-star" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+              </svg>
+            </button>
+            {% endfor %}
+          </div>
+          <div class="hi-rev-star-label" id="star-rating-hint" aria-live="polite">Klik bintang untuk memberikan penilaian</div>
+          <select class="visually-hidden" id="id_rating" name="rating" required tabindex="-1" aria-hidden="true">
+            <option value="">Pilih 1–5</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+          <div id="id_rating_error" class="invalid-feedback"></div>
+        </div>
+
+        {# Teks ulasan #}
+        <div class="hi-rev-form-field">
+          <label class="hi-rev-form-label" for="id_text">Ceritakan pengalaman Anda <span class="hi-rev-form-req">*</span></label>
+          <textarea
+            class="hi-rev-form-textarea"
+            id="id_text"
+            name="text"
+            minlength="10"
+            maxlength="5000"
+            required
+            rows="6"
+            placeholder="Bagaimana kondisi kamar? Bagaimana pelayanan staf? Apa yang paling Anda sukai dari {{ display_name }}?"
+          ></textarea>
+          <div class="hi-rev-form-char-row">
+            <span>Minimal 10 karakter</span>
+            <span id="review_char_count">0/5000 karakter</span>
+          </div>
+          <div id="id_text_error" class="invalid-feedback"></div>
+        </div>
+
+        {# Tips kotak — Figma menampilkan panel krem tips penulisan #}
+        <div class="hi-rev-tips-box">
+          <p class="hi-rev-tips-title">Tips ulasan yang baik</p>
+          <ul class="hi-rev-tips-list">
+            <li>Ceritakan pengalaman spesifik Anda selama menginap</li>
+            <li>Berikan penilaian yang jujur dan konstruktif</li>
+            <li>Sebutkan aspek yang Anda sukai dan yang perlu diperbaiki</li>
+          </ul>
+        </div>
+
+        {# Submit + helper text #}
+        <button type="submit" class="hi-rev-submit-btn" id="hi-review-submit">Kirim Ulasan</button>
+        <div class="hi-rev-submit-helper" id="review_submit_helper">Pilih rating terlebih dahulu</div>
+      </form>
     </div>
 
-    <div id="hi-review-status" class="hi-loading mb-3" hidden role="status"></div>
-
-    <form
-      id="hi-review-form"
-      method="post"
-      action="{% url 'reviews_api:reviews' %}"
-      data-api-url="{% url 'reviews_api:reviews' %}"
-      novalidate
-    >
-      {% csrf_token %}
-
-      <label class="hi-review-label" for="id_guest_name">Nama tamu (opsional)</label>
-      <input
-        class="hi-guest-name-input"
-        type="text"
-        id="id_guest_name"
-        name="guest_name"
-        maxlength="100"
-        autocomplete="name"
-        placeholder="Contoh: Anisa Rahayu"
-      >
-      <div id="id_guest_name_error" class="invalid-feedback"></div>
-
-      <span class="hi-review-label" id="rating-label">Rating Anda <span class="req">*</span></span>
-      <div class="hi-star-picker" role="radiogroup" aria-labelledby="rating-label">
-        <button type="button" class="hi-star-pick-btn" data-value="1" aria-label="1 bintang">★</button>
-        <button type="button" class="hi-star-pick-btn" data-value="2" aria-label="2 bintang">★</button>
-        <button type="button" class="hi-star-pick-btn" data-value="3" aria-label="3 bintang">★</button>
-        <button type="button" class="hi-star-pick-btn" data-value="4" aria-label="4 bintang">★</button>
-        <button type="button" class="hi-star-pick-btn" data-value="5" aria-label="5 bintang">★</button>
-      </div>
-      <div class="hi-star-hint" id="star-rating-hint">Klik bintang untuk memberikan penilaian</div>
-      <select class="visually-hidden" id="id_rating" name="rating" required tabindex="-1" aria-hidden="true">
-        <option value="">Pilih 1–5</option>
-        <option value="1">1</option>
-        <option value="2">2</option>
-        <option value="3">3</option>
-        <option value="4">4</option>
-        <option value="5">5</option>
-      </select>
-      <div id="id_rating_error" class="invalid-feedback"></div>
-
-      <label class="hi-review-label" for="id_text">Ceritakan pengalaman Anda <span class="req">*</span></label>
-      <textarea
-        class="hi-review-textarea"
-        id="id_text"
-        name="text"
-        minlength="10"
-        maxlength="5000"
-        required
-        placeholder="Pelayanan sangat memuaskan, lokasi strategis, kamar bersih..."
-      ></textarea>
-      <div class="hi-review-meta">
-        <span>Minimal 10 karakter</span>
-        <span id="review_char_count">0/5000 karakter</span>
-      </div>
-      <div id="id_text_error" class="invalid-feedback"></div>
-
-      <button type="submit" class="hi-submit-review-btn">Kirim Ulasan</button>
-      <div class="hi-submit-helper" id="review_submit_helper">Pilih rating terlebih dahulu</div>
-    </form>
+    {# Side note — Figma menampilkan kotak kecil di bawah form #}
+    <div class="hi-rev-form-footnote">
+      <svg class="hi-rev-form-footnote-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/>
+      </svg>
+      <p>Ulasan Anda akan segera tersimpan dan membantu tamu lain. Ulasan dikirim secara anonim dan tidak memerlukan akun.</p>
+    </div>
   </div>
 </section>
 {% endblock %}

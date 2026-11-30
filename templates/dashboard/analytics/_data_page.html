@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | HOTELINS{% endblock %}
+
+{% block body_class %}hi-page-admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="hi-admin-shell">
+  {% include "dashboard/_admin_sidebar.html" with admin_nav=admin_nav|default:page_kind %}
+
+  <div class="hi-main-col">
+    {% include "dashboard/_admin_topbar.html" with topbar_title=page_title topbar_sub="Analitik ABSA aktif · Pembaruan langsung dari API" %}
+
+    <div class="hi-content-wrap">
+      <section
+        id="analytics-page"
+        class="hi-admin-stack"
+        data-kind="{{ page_kind }}"
+        data-summary-url="{% url 'analytics_api:summary' %}"
+        data-aspects-url="{% url 'analytics_api:aspects' %}"
+        data-trends-url="{% url 'analytics_api:trends' %}"
+        data-by-rating-url="{% url 'analytics_api:by_rating' %}"
+        data-reviews-url="{% url 'reviews_admin_api:admin_reviews' %}"
+        data-review-list-url="{% url 'analytics:admin_review_list' %}"
+      >
+        <div class="hi-page-intro">
+          <p class="hi-page-sub">
+            Hasil model aktif dari ulasan yang sudah dianalisis. Ulasan pending dan gagal ditampilkan terpisah.
+          </p>
+          <div class="hi-meta-bar">
+            <span class="hi-status-inline" id="analytics-status" role="status" aria-live="polite">Memuat data…</span>
+            <p class="hi-model-badge" id="analytics-model"></p>
+          </div>
+        </div>
+
+        {% include "dashboard/analytics/_filters.html" %}
+
+        <div id="analytics-content" class="hi-admin-stack"></div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block chart_js %}
+<script src="{% static 'vendor/chart.js/4.4.6/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/analytics-live.js' %}" defer></script>
+{% endblock %}
