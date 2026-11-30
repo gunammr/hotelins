@@ -2,71 +2,113 @@
 {% load static %}
 <aside class="hi-sidebar" aria-label="Navigasi admin">
   <div>
+    {# ── Brand / Logo ── #}
     <div class="hi-sidebar-brand">
-      <img
-        class="hi-logo hi-logo--sidebar"
-        src="{% static 'images/logo-hotelins.jpg' %}"
-        alt="Logo HOTELINS"
-        width="30"
-        height="30"
-      >
+      <div class="hi-sidebar-logo-box" aria-hidden="true">H</div>
       <div>
         <div class="hi-brand-title">HOTELINS</div>
         <div class="hi-brand-sub">Admin Panel</div>
       </div>
     </div>
+
+    {# ── Nav Items ── #}
     <nav class="hi-nav-list" aria-label="Menu dashboard">
-      <a
-        class="hi-nav-item {% if admin_nav == 'dashboard' %}is-active{% endif %}"
-        href="{% url 'analytics:dashboard_home' %}"
-      >
-        <span class="hi-nav-left"><span aria-hidden="true">▦</span><span>Dashboard</span></span>
-        {% if admin_nav == 'dashboard' %}<span class="hi-nav-dot" aria-hidden="true"></span>{% endif %}
-      </a>
-      <a
-        class="hi-nav-item {% if admin_nav == 'hotel' %}is-active{% endif %}"
-        href="{% url 'hotels:dashboard_hotel' %}"
-      >
-        <span class="hi-nav-left"><span aria-hidden="true">▤</span><span>Informasi Hotel</span></span>
+
+      {# Hotel Info #}
+      <a class="hi-nav-item {% if admin_nav == 'hotel' %}is-active{% endif %}"
+         href="{% url 'hotels:dashboard_hotel' %}">
+        <span class="hi-nav-left">
+          <svg class="hi-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"
+              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+          </svg>
+          <span>Informasi Hotel</span>
+        </span>
         {% if admin_nav == 'hotel' %}<span class="hi-nav-dot" aria-hidden="true"></span>{% endif %}
       </a>
-      <a
-        class="hi-nav-item {% if admin_nav == 'reviews' %}is-active{% endif %}"
-        href="{% url 'analytics:admin_review_list' %}"
-      >
-        <span class="hi-nav-left"><span aria-hidden="true">✉</span><span>Manajemen ulasan</span></span>
+
+      {# Dashboard #}
+      <a class="hi-nav-item {% if admin_nav == 'dashboard' %}is-active{% endif %}"
+         href="{% url 'analytics:dashboard_home' %}">
+        <span class="hi-nav-left">
+          <svg class="hi-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"
+              d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+          </svg>
+          <span>Dashboard</span>
+        </span>
+        {% if admin_nav == 'dashboard' %}<span class="hi-nav-dot" aria-hidden="true"></span>{% endif %}
+      </a>
+
+      {# Manajemen Ulasan #}
+      <a class="hi-nav-item {% if admin_nav == 'reviews' %}is-active{% endif %}"
+         href="{% url 'analytics:admin_review_list' %}">
+        <span class="hi-nav-left">
+          <svg class="hi-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"
+              d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+          </svg>
+          <span>Manajemen Ulasan</span>
+        </span>
         {% if admin_nav == 'reviews' %}<span class="hi-nav-dot" aria-hidden="true"></span>{% endif %}
       </a>
-      <a
-        class="hi-nav-item {% if admin_nav == 'sentiment' %}is-active{% endif %}"
-        href="{% url 'analytics:sentiment' %}"
-      >
-        <span class="hi-nav-left"><span aria-hidden="true">◔</span><span>Analisis Sentimen</span></span>
+
+      {# Analisis Sentimen #}
+      <a class="hi-nav-item {% if admin_nav == 'sentiment' %}is-active{% endif %}"
+         href="{% url 'analytics:sentiment' %}">
+        <span class="hi-nav-left">
+          <svg class="hi-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"
+              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          <span>Analisis Sentimen</span>
+        </span>
         {% if admin_nav == 'sentiment' %}<span class="hi-nav-dot" aria-hidden="true"></span>{% endif %}
       </a>
-      <a
-        class="hi-nav-item {% if admin_nav == 'aspects' %}is-active{% endif %}"
-        href="{% url 'analytics:aspects' %}"
-      >
-        <span class="hi-nav-left"><span aria-hidden="true">❖</span><span>Analisis Aspek</span></span>
+
+      {# Analisis Aspek #}
+      <a class="hi-nav-item {% if admin_nav == 'aspects' %}is-active{% endif %}"
+         href="{% url 'analytics:aspects' %}">
+        <span class="hi-nav-left">
+          <svg class="hi-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"
+              d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+          </svg>
+          <span>Analisis Aspek</span>
+        </span>
         {% if admin_nav == 'aspects' %}<span class="hi-nav-dot" aria-hidden="true"></span>{% endif %}
       </a>
-      <a
-        class="hi-nav-item {% if admin_nav == 'complaints' %}is-active{% endif %}"
-        href="{% url 'analytics:complaints' %}"
-      >
-        <span class="hi-nav-left"><span aria-hidden="true">△</span><span>Indikasi Keluhan</span></span>
+
+      {# Indikasi Keluhan #}
+      <a class="hi-nav-item {% if admin_nav == 'complaints' %}is-active{% endif %}"
+         href="{% url 'analytics:complaints' %}">
+        <span class="hi-nav-left">
+          <svg class="hi-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+          <span>Indikasi Keluhan</span>
+        </span>
         {% if admin_nav == 'complaints' %}<span class="hi-nav-dot" aria-hidden="true"></span>{% endif %}
       </a>
-      <a
-        class="hi-nav-item {% if admin_nav == 'imports' %}is-active{% endif %}"
-        href="{% url 'analytics:admin_imports' %}"
-      >
-        <span class="hi-nav-left"><span aria-hidden="true">⇪</span><span>Impor ulasan</span></span>
+
+      {# Upload / Impor Data #}
+      <a class="hi-nav-item {% if admin_nav == 'imports' %}is-active{% endif %}"
+         href="{% url 'analytics:admin_imports' %}">
+        <span class="hi-nav-left">
+          <svg class="hi-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"
+              d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+          </svg>
+          <span>Upload Data</span>
+        </span>
         {% if admin_nav == 'imports' %}<span class="hi-nav-dot" aria-hidden="true"></span>{% endif %}
       </a>
+
     </nav>
   </div>
+
+  {# ── Footer: user card + logout ── #}
   <div class="hi-sidebar-footer">
     <div class="hi-admin-user-card">
       <span class="hi-avatar-circle" aria-hidden="true">
@@ -76,13 +118,17 @@
         <div style="font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
           {{ user.get_username|default:"Admin" }}
         </div>
-        <div style="font-size:10.5px;color:#cbd5e1;">Operator hotel</div>
+        <div style="font-size:10.5px;color:#94a3b8;">Administrator</div>
       </div>
     </div>
     <form method="post" action="{% url 'accounts:logout' %}">
       {% csrf_token %}
       <button type="submit" class="hi-logout-btn">
-        <span aria-hidden="true">↪</span><span>Keluar</span>
+        <svg class="hi-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"
+            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+        <span>Keluar</span>
       </button>
     </form>
   </div>

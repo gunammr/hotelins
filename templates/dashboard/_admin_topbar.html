@@ -1,0 +1,25 @@
+{# Topbar admin bersama ala Figma AdminLayout. Parameter: topbar_title, topbar_sub (opsional), topbar_public_url (opsional) #}
+<header class="hi-topbar">
+  <div class="hi-topbar-heading">
+    <h1 class="hi-topbar-title">{{ topbar_title }}</h1>
+    {% if topbar_sub %}
+    <p class="hi-topbar-breadcrumb">{{ topbar_sub }}</p>
+    {% endif %}
+  </div>
+  <div class="hi-topbar-right">
+    {% if topbar_public_url %}
+    <a class="btn btn-sm hi-btn-outline-navy" href="{{ topbar_public_url }}" target="_blank" rel="noopener">
+      Lihat publik
+    </a>
+    {% endif %}
+    <div class="hi-topbar-user">
+      <span class="hi-avatar-circle hi-avatar-circle--navy" aria-hidden="true">
+        {% if user.get_username %}{{ user.get_username|make_list|first|upper }}{% else %}A{% endif %}
+      </span>
+      <div class="hi-topbar-user-meta">
+        <strong class="hi-topbar-user-name">{{ user.get_username|default:"Admin" }}</strong>
+        <span class="hi-topbar-user-role">Administrator</span>
+      </div>
+    </div>
+  </div>
+</header>

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Detail ulasan | HOTELINS{% endblock %}
+{% block title %}Detail Ulasan | HOTELINS{% endblock %}
 
 {% block body_class %}hi-page-admin{% endblock %}
 
@@ -16,54 +16,78 @@
   {% include "dashboard/_admin_sidebar.html" with admin_nav="reviews" %}
 
   <div class="hi-main-col">
-    <header class="hi-topbar">
-      <h1 class="hi-topbar-title">Detail ulasan</h1>
-      <div class="d-flex align-items-center gap-2">
-        <span class="hi-avatar-circle" aria-hidden="true">
-          {% if user.get_username %}{{ user.get_username|make_list|first|upper }}{% else %}A{% endif %}
-        </span>
-      </div>
-    </header>
+    {% include "dashboard/_admin_topbar.html" with topbar_title="Detail Ulasan" topbar_sub="Ulasan tamu & hasil analisis tujuh aspek ABSA" %}
 
     <div class="hi-content-wrap">
       <section
         id="admin-review-detail"
+        class="hi-admin-stack"
+        style="max-width: 58rem;"
         data-api-url="{% url 'reviews_admin_api:admin_review_detail' review_id=review_id %}"
         data-retry-url="{% url 'reviews_admin_api:admin_review_retry' review_id=review_id %}"
         data-list-url="{% url 'analytics:admin_review_list' %}"
       >
-        <a class="btn btn-sm btn-outline-secondary mb-3" href="{% url 'analytics:admin_review_list' %}">← Kembali ke ulasan</a>
-        <h2 class="h4">Ulasan #{{ review_id }}</h2>
-        <p id="review-detail-status" role="status" aria-live="polite">Memuat ulasan…</p>
-        <p id="review-analysis-status"></p>
-        <form id="review-edit" class="mb-4" hidden>
-          {% csrf_token %}
-          <div class="mb-3">
-            <label class="form-label" for="review-guest">Nama tamu</label>
-            <input class="form-control" id="review-guest" maxlength="100">
+        <div class="hi-page-intro">
+          <a class="hi-btn-outline-navy" href="{% url 'analytics:admin_review_list' %}">← Kembali ke Manajemen Ulasan</a>
+          <div class="hi-meta-bar">
+            <span id="review-detail-status" class="hi-status-inline" role="status" aria-live="polite">Memuat ulasan…</span>
+            <span id="review-analysis-status" class="hi-pill hi-pill--none">Memuat…</span>
           </div>
-          <div class="mb-3">
-            <label class="form-label" for="review-rating">Rating</label>
-            <select class="form-select" id="review-rating" required>
-              <option value="1">1</option><option value="2">2</option>
-              <option value="3">3</option><option value="4">4</option>
-              <option value="5">5</option>
-            </select>
+        </div>
+
+        <div class="hi-admin-panel">
+          <div class="hi-page-head d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <h2>Informasi &amp; Sunting Ulasan</h2>
+              <p class="hi-page-sub mb-0">Perubahan rating atau teks otomatis menjadwalkan analisis ulang.</p>
+            </div>
+            <code class="small px-2 py-1 rounded bg-light text-secondary">ID: {{ review_id }}</code>
           </div>
-          <div class="mb-3">
-            <label class="form-label" for="review-text">Ulasan</label>
-            <textarea class="form-control" id="review-text" rows="6" minlength="10" maxlength="5000" required></textarea>
+
+          <form id="review-edit" class="hi-admin-form" hidden>
+            {% csrf_token %}
+            <div class="hi-form-grid">
+              <div class="hi-form-field">
+                <label class="form-label" for="review-guest">Nama tamu</label>
+                <input class="form-control" id="review-guest" maxlength="100">
+              </div>
+              <div class="hi-form-field">
+                <label class="form-label" for="review-rating">Rating</label>
+                <select class="form-select" id="review-rating" required>
+                  <option value="1">1 Bintang</option>
+                  <option value="2">2 Bintang</option>
+                  <option value="3">3 Bintang</option>
+                  <option value="4">4 Bintang</option>
+                  <option value="5">5 Bintang</option>
+                </select>
+              </div>
+              <div class="hi-form-field hi-form-field--full">
+                <label class="form-label" for="review-text">Ulasan</label>
+                <textarea class="form-control" id="review-text" rows="5" minlength="10" maxlength="5000" required></textarea>
+              </div>
+            </div>
+            <div class="hi-form-actions">
+              <button class="btn hi-btn-navy" type="submit">Simpan perubahan</button>
+              <button id="review-retry" class="btn hi-btn-gold" type="button" disabled>Ulang analisis</button>
+              <button id="review-delete" class="btn btn-outline-danger rounded-3 ms-auto" type="button">Hapus ulasan</button>
+            </div>
+          </form>
+        </div>
+
+        <section class="hi-table-card" aria-labelledby="review-aspects-heading">
+          <div class="hi-card-header hi-card-header--cream">
+            <div class="d-flex align-items-center gap-3">
+              <span class="hi-sidebar-logo-box" style="background:#0f2044;color:#ffffff;width:2rem;height:2rem;font-size:0.75rem;font-family:var(--hi-font-sans);" aria-hidden="true">AI</span>
+              <div>
+                <h2 id="review-aspects-heading" class="hi-card-title">Analisis Berdasarkan Aspek (ABSA)</h2>
+                <p class="hi-card-sub">Aspect-Based Sentiment Analysis — hasil tujuh aspek kanonik</p>
+              </div>
+            </div>
+            <p id="review-model-version" class="hi-model-badge mb-0"></p>
           </div>
-          <div class="d-flex flex-wrap gap-2">
-            <button class="btn btn-primary" type="submit">Simpan perubahan</button>
-            <button id="review-retry" class="btn btn-outline-primary" type="button" disabled>Ulang analisis</button>
-            <button id="review-delete" class="btn btn-outline-danger" type="button">Hapus ulasan</button>
+          <div class="p-4">
+            <ul id="review-aspects" class="hi-absa-grid"></ul>
           </div>
-        </form>
-        <section aria-labelledby="review-aspects-heading">
-          <h2 id="review-aspects-heading" class="h4">Hasil tujuh aspek</h2>
-          <p id="review-model-version"></p>
-          <ul id="review-aspects"></ul>
         </section>
       </section>
     </div>

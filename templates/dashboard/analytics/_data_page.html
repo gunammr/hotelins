@@ -16,30 +16,33 @@
   {% include "dashboard/_admin_sidebar.html" with admin_nav=admin_nav|default:page_kind %}
 
   <div class="hi-main-col">
-    <header class="hi-topbar">
-      <h1 class="hi-topbar-title">{{ page_title }}</h1>
-      <div class="d-flex align-items-center gap-2">
-        <span class="hi-avatar-circle" aria-hidden="true">
-          {% if user.get_username %}{{ user.get_username|make_list|first|upper }}{% else %}A{% endif %}
-        </span>
-      </div>
-    </header>
+    {% include "dashboard/_admin_topbar.html" with topbar_title=page_title topbar_sub="Analitik ABSA aktif · Pembaruan langsung dari API" %}
 
     <div class="hi-content-wrap">
       <section
         id="analytics-page"
+        class="hi-admin-stack"
         data-kind="{{ page_kind }}"
         data-summary-url="{% url 'analytics_api:summary' %}"
         data-aspects-url="{% url 'analytics_api:aspects' %}"
         data-trends-url="{% url 'analytics_api:trends' %}"
         data-by-rating-url="{% url 'analytics_api:by_rating' %}"
         data-reviews-url="{% url 'reviews_admin_api:admin_reviews' %}"
+        data-review-list-url="{% url 'analytics:admin_review_list' %}"
       >
-        <p class="hi-page-sub">Hasil model aktif dari ulasan yang sudah dianalisis. Ulasan pending dan gagal ditampilkan terpisah.</p>
+        <div class="hi-page-intro">
+          <p class="hi-page-sub">
+            Hasil model aktif dari ulasan yang sudah dianalisis. Ulasan pending dan gagal ditampilkan terpisah.
+          </p>
+          <div class="hi-meta-bar">
+            <span class="hi-status-inline" id="analytics-status" role="status" aria-live="polite">Memuat data…</span>
+            <p class="hi-model-badge" id="analytics-model"></p>
+          </div>
+        </div>
+
         {% include "dashboard/analytics/_filters.html" %}
-        <p id="analytics-status" role="status" aria-live="polite">Memuat data…</p>
-        <p id="analytics-model"></p>
-        <div id="analytics-content"></div>
+
+        <div id="analytics-content" class="hi-admin-stack"></div>
       </section>
     </div>
   </div>

@@ -16,76 +16,172 @@
   {% include "dashboard/_admin_sidebar.html" with admin_nav="dashboard" %}
 
   <div class="hi-main-col">
-    <header class="hi-topbar">
-      <h1 class="hi-topbar-title">Dashboard</h1>
-      <div class="d-flex align-items-center gap-2">
-        <span class="hi-avatar-circle" aria-hidden="true">
-          {% if user.get_username %}{{ user.get_username|make_list|first|upper }}{% else %}A{% endif %}
-        </span>
-        <div>
-          <strong style="display:block;font-size:12px;line-height:1.2;">{{ user.get_username|default:"Admin" }}</strong>
-          <span style="display:block;font-size:10.5px;color:var(--hi-color-ink-muted);">Administrator</span>
-        </div>
-      </div>
-    </header>
+    {% include "dashboard/_admin_topbar.html" with topbar_title="Dashboard" topbar_sub="Ringkasan analitik ulasan tamu HOTELINS" %}
 
-    <div class="hi-content-wrap" id="hi-dashboard-root"
+    <div class="hi-content-wrap hi-admin-stack" id="hi-dashboard-root"
          data-summary-url="{% url 'analytics_api:summary' %}"
-         data-aspects-url="{% url 'analytics_api:aspects' %}">
-      <section aria-labelledby="dashboard-heading">
-        <div class="hi-page-head">
-          <h2 id="dashboard-heading">Dashboard</h2>
-          <p class="hi-page-sub">
-            Ringkasan analitik ulasan dan aspek layanan hotel.
-          </p>
+         data-aspects-url="{% url 'analytics_api:aspects' %}"
+         data-trends-url="{% url 'analytics_api:trends' %}"
+         data-reviews-url="{% url 'reviews_admin_api:admin_reviews' %}"
+         data-review-list-url="{% url 'analytics:admin_review_list' %}">
+
+      <section aria-labelledby="dashboard-heading" class="hi-admin-stack">
+        <div class="hi-page-intro">
+          <div>
+            <h2 id="dashboard-heading" class="visually-hidden">Ringkasan Dashboard</h2>
+            <p class="hi-page-sub">Ringkasan analisis ulasan tamu dan aspek layanan HOTELINS.</p>
+          </div>
+          <div class="hi-meta-bar">
+            <span class="hi-status-inline" id="analytics-status" role="status" aria-live="polite">Memuat ringkasan…</span>
+            <p class="hi-model-badge" id="analytics-model"></p>
+          </div>
         </div>
 
         {% include "dashboard/analytics/_filters.html" %}
-        <div class="hi-loading mb-3" id="analytics-status" role="status" aria-live="polite">Memuat ringkasan…</div>
-        <p id="analytics-model"></p>
 
+        {# ── 5 KPI Cards (Figma Dashboard.tsx) ── #}
         <div class="hi-kpi-5">
           <div class="hi-kpi-card">
-            <div class="hi-kpi-top"><span>Total Ulasan</span></div>
+            <div class="hi-kpi-top">
+              <span class="hi-kpi-icon" aria-hidden="true">💬</span>
+              <span class="hi-kpi-badge hi-kpi-badge--up" aria-hidden="true">↑</span>
+            </div>
             <div class="hi-kpi-val" id="kpi-total">—</div>
+            <div class="hi-kpi-label">Total Ulasan</div>
             <div class="hi-kpi-meta" id="kpi-coverage">Coverage analisis</div>
           </div>
+
           <div class="hi-kpi-card">
-            <div class="hi-kpi-top"><span>Rating Rata-rata</span></div>
+            <div class="hi-kpi-top">
+              <span class="hi-kpi-icon" aria-hidden="true">⭐</span>
+              <span class="hi-kpi-badge hi-kpi-badge--up" aria-hidden="true">↑</span>
+            </div>
             <div class="hi-kpi-val" id="kpi-rating">—</div>
-            <div class="hi-kpi-meta">dari 5</div>
+            <div class="hi-kpi-label">Rating Rata-rata</div>
+            <div class="hi-kpi-meta">dari 5 bintang</div>
           </div>
+
           <div class="hi-kpi-card">
-            <div class="hi-kpi-top"><span>Positif</span></div>
-            <div class="hi-kpi-val" id="kpi-pos">—</div>
-            <div class="hi-kpi-meta">% penyebutan</div>
+            <div class="hi-kpi-top">
+              <span class="hi-kpi-icon" aria-hidden="true">😊</span>
+              <span class="hi-kpi-badge hi-kpi-badge--up" aria-hidden="true">↑</span>
+            </div>
+            <div class="hi-kpi-val" id="kpi-pos" style="color:#15803d;">—</div>
+            <div class="hi-kpi-label">Sentimen Positif</div>
+            <div class="hi-kpi-meta" id="kpi-pos-meta">% penyebutan aspek</div>
           </div>
+
           <div class="hi-kpi-card">
-            <div class="hi-kpi-top"><span>Negatif</span></div>
-            <div class="hi-kpi-val" id="kpi-neg">—</div>
-            <div class="hi-kpi-meta">% penyebutan</div>
+            <div class="hi-kpi-top">
+              <span class="hi-kpi-icon" aria-hidden="true">😟</span>
+              <span class="hi-kpi-badge hi-kpi-badge--down" aria-hidden="true">↓</span>
+            </div>
+            <div class="hi-kpi-val" id="kpi-neg" style="color:#b91c1c;">—</div>
+            <div class="hi-kpi-label">Sentimen Negatif</div>
+            <div class="hi-kpi-meta" id="kpi-neg-meta">% penyebutan aspek</div>
           </div>
+
           <div class="hi-kpi-card">
-            <div class="hi-kpi-top"><span>Netral</span></div>
-            <div class="hi-kpi-val" id="kpi-neu">—</div>
+            <div class="hi-kpi-top">
+              <span class="hi-kpi-icon" aria-hidden="true">😐</span>
+              <span class="hi-kpi-badge hi-kpi-badge--neu" aria-hidden="true">~</span>
+            </div>
+            <div class="hi-kpi-val" id="kpi-neu" style="color:#b45309;">—</div>
+            <div class="hi-kpi-label">Ulasan Netral</div>
             <div class="hi-kpi-meta">TIDAK_DISEBUT terpisah</div>
           </div>
         </div>
 
-        <div class="hi-grid-2">
+        {# ── Row 1: Distribusi Rating (2fr) + Distribusi Sentimen Donut (1fr) ── #}
+        <div class="hi-grid-2-1">
           <div class="hi-card">
             <h3 class="hi-card-title">Distribusi Rating</h3>
-            <p class="hi-card-sub">Jumlah ulasan per bintang</p>
+            <p class="hi-card-sub">Jumlah ulasan berdasarkan bintang</p>
             <div class="hi-chart-wrap">
               <canvas id="hi-chart-rating" aria-label="Grafik distribusi rating"></canvas>
             </div>
           </div>
+
           <div class="hi-card">
-            <h3 class="hi-card-title">Aspek Paling Dibicarakan</h3>
-            <p class="hi-card-sub">Penyebutan per aspek</p>
+            <h3 class="hi-card-title">Distribusi Sentimen</h3>
+            <p class="hi-card-sub" id="kpi-donut-sub">Proporsi polaritas penyebutan aspek</p>
+            <div class="hi-chart-wrap hi-chart-wrap--donut">
+              <canvas id="hi-chart-sentiment" aria-label="Grafik donat sentimen"></canvas>
+            </div>
+            <div class="hi-donut-legend">
+              <div class="hi-donut-row">
+                <span class="hi-donut-label"><span class="hi-donut-dot" style="background:#22c55e;"></span>Positif</span>
+                <strong id="kpi-donut-pos">—</strong>
+              </div>
+              <div class="hi-donut-row">
+                <span class="hi-donut-label"><span class="hi-donut-dot" style="background:#f59e0b;"></span>Netral</span>
+                <strong id="kpi-donut-neu">—</strong>
+              </div>
+              <div class="hi-donut-row">
+                <span class="hi-donut-label"><span class="hi-donut-dot" style="background:#ef4444;"></span>Negatif</span>
+                <strong id="kpi-donut-neg">—</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {# ── Row 2: Aspek Dibicarakan + Sentimen Berdasarkan Aspek ── #}
+        <div class="hi-grid-2">
+          <div class="hi-card">
+            <h3 class="hi-card-title">Aspek Paling Banyak Dibicarakan</h3>
+            <p class="hi-card-sub">Total penyebutan per aspek dalam ulasan</p>
             <div class="hi-chart-wrap">
               <canvas id="hi-chart-aspects" aria-label="Grafik aspek"></canvas>
             </div>
+          </div>
+
+          <div class="hi-card">
+            <h3 class="hi-card-title">Sentimen Berdasarkan Aspek</h3>
+            <p class="hi-card-sub">Persentase positif / netral / negatif per aspek</p>
+            <div class="hi-chart-wrap">
+              <canvas id="hi-chart-aspect-sentiment" aria-label="Grafik sentimen per aspek"></canvas>
+            </div>
+          </div>
+        </div>
+
+        {# ── Row 3: Tren Sentimen 6 Bulan Terakhir ── #}
+        <div class="hi-card">
+          <h3 class="hi-card-title">Tren Sentimen 6 Bulan Terakhir</h3>
+          <p class="hi-card-sub">Persentase sentimen bulanan</p>
+          <div class="hi-chart-wrap">
+            <canvas id="hi-chart-trend" aria-label="Grafik tren sentimen bulanan"></canvas>
+          </div>
+        </div>
+
+        {# ── Row 4: Ulasan Terbaru ── #}
+        <div class="hi-table-card">
+          <div class="hi-card-header">
+            <div>
+              <h3 class="hi-card-title">Ulasan Terbaru</h3>
+              <p class="hi-card-sub">Ulasan tamu terkini yang masuk</p>
+            </div>
+            <a href="{% url 'analytics:admin_review_list' %}" class="text-decoration-none fw-semibold small" style="color:#a8853a;">
+              Lihat semua →
+            </a>
+          </div>
+          <div class="table-responsive">
+            <table class="hi-figma-table">
+              <thead>
+                <tr>
+                  <th scope="col">Tamu</th>
+                  <th scope="col">Rating</th>
+                  <th scope="col">Ulasan</th>
+                  <th scope="col">Status Analisis</th>
+                  <th scope="col">Tanggal</th>
+                  <th scope="col">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="hi-recent-reviews-body">
+                <tr>
+                  <td colspan="6" class="text-center text-secondary py-4">Memuat ulasan terbaru…</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
