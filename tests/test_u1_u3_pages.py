@@ -65,8 +65,9 @@ class PublicReviewPagesTests(TestCase):
         self.assertNotContains(hotel_response, "DEMO ·")
         self.assertEqual(rooms_response.status_code, 200)
         self.assertContains(rooms_response, "Jenis Kamar")
-        self.assertContains(rooms_response, "Jenis kamar belum tersedia")
-        self.assertNotContains(rooms_response, "Standard Room")
+        self.assertContains(rooms_response, "Standard Room")
+        self.assertContains(rooms_response, "Deluxe Room")
+        self.assertContains(rooms_response, "Suite Room")
         self.assertNotContains(rooms_response, "DEMO —")
 
 
