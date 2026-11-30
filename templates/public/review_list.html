@@ -62,7 +62,7 @@
             </svg>
           </div>
           <div class="hi-rev-dist-track">
-            <div class="hi-rev-dist-fill" style="width:{% widthratio count total 100 %}%"></div>
+            <div class="hi-rev-dist-fill" data-width="{% widthratio count total 100 %}"></div>
           </div>
           <span class="hi-rev-dist-count">{{ count }}</span>
         </div>
@@ -82,7 +82,7 @@
               <span class="hi-rev-sent-pct" style="color:#22c55e;">{{ pos|floatformat:1 }}%</span>
             </div>
             <div class="hi-rev-sent-track" style="background:#dcfce7;">
-              <div class="hi-rev-sent-fill" style="width:{{ pos|floatformat:0 }}%;background:#22c55e;"></div>
+              <div class="hi-rev-sent-fill" data-width="{{ pos|floatformat:0 }}" style="background:#22c55e;"></div>
             </div>
           </div>
           <div class="hi-rev-sent-row">
@@ -91,7 +91,7 @@
               <span class="hi-rev-sent-pct" style="color:#f59e0b;">{{ net|floatformat:1 }}%</span>
             </div>
             <div class="hi-rev-sent-track" style="background:#fef3c7;">
-              <div class="hi-rev-sent-fill" style="width:{{ net|floatformat:0 }}%;background:#f59e0b;"></div>
+              <div class="hi-rev-sent-fill" data-width="{{ net|floatformat:0 }}" style="background:#f59e0b;"></div>
             </div>
           </div>
           <div class="hi-rev-sent-row">
@@ -100,7 +100,7 @@
               <span class="hi-rev-sent-pct" style="color:#ef4444;">{{ neg|floatformat:1 }}%</span>
             </div>
             <div class="hi-rev-sent-track" style="background:#fee2e2;">
-              <div class="hi-rev-sent-fill" style="width:{{ neg|floatformat:0 }}%;background:#ef4444;"></div>
+              <div class="hi-rev-sent-fill" data-width="{{ neg|floatformat:0 }}" style="background:#ef4444;"></div>
             </div>
           </div>
           {% endwith %}
@@ -308,4 +308,9 @@
     <a class="hi-btn-brand" href="{% url 'reviews:review_create' %}">Berikan Ulasan Anda</a>
   </div>
 </section>
+<script>
+document.querySelectorAll("[data-width]").forEach(function (el) {
+  el.style.width = el.getAttribute("data-width") + "%";
+});
+</script>
 {% endblock %}
