@@ -57,3 +57,5 @@ Bukti command dan batas pengujian: `reports/testing/data-qa.md` (A1); F3 Django:
 2026-11-30 — A2 Agung menjalankan grid M2.3 dan membandingkan hasil M3.3. Bukti: reports/experiments/validation-comparison.md. Reload offline dan pemeriksaan metrik validation lulus; benchmark CPU menunggu A5.
 
 2026-11-30 — A2 menambahkan adapter CPU indobert-m23 di PR #47. Smoke di container eksperimen via apps.analysis.worker.load_worker_predictor dengan MODEL_DIR menunjuk selected: dua ulasan, masing-masing tujuh hasil valid, exit 0. Pengukuran worker pada stack A5 masih diperlukan.
+
+2026-11-30 — Pengambilalihan teknis lintas A1–A5 atas instruksi pengguna, branch lokal `feature/S2-integration-takeover`: menggabungkan PR #43/#50 dan Q1.2, memperbaiki Ruff PR #50, menyatukan loader baseline/IndoBERT, menambah reanalysis, init/seed dan quickstart, halaman U2/U3.2, serta form B2.2. `manage.py test apps tests`: 102 OK; suite ML: 27 OK; Ruff dan Compose config lulus. `check_worker`: `model_missing` karena bundle lokal kosong. Uji browser, model rilis nyata, review pemilik, dan merge belum dilakukan. Rincian: `reports/testing/integration.md`.

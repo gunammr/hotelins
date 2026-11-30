@@ -203,22 +203,24 @@ Tujuan: semua komponen terhubung. Alur: tamu mengirim ulasan → tersimpan → w
 | M1.4 | A2 | Bundle `baseline-v1` + manifest/checksum, loader di `ml/inference.py`, gagal jelas bila bundle hilang/rusak. Bukti: [handoff baseline-v1](reports/experiments/baseline-v1-handoff.md), menunggu review A5 | [ ] |
 | M2.3 | A2 | Grid IndoBERT, checkpoint terpilih via validation, bundle dapat dimuat offline | [ ] |
 | M3.3 | A2 | `reports/experiments/validation-comparison.md` kedua model (test belum dibuka) | [ ] |
-| I1.3 | A5 | Worker memakai bundle nyata, `check_worker` lengkap, `reanalyze_reviews` | [ ] |
+| I1.3 | A5 | Worker memakai bundle nyata, `check_worker` lengkap, `reanalyze_reviews` | [~] — command reanalysis dan tes stale claim lulus lokal; smoke bundle rilis masih terbuka. |
 | I2.2 | A5 | Endpoint summary, aspects, trends, by-rating, filter bersama | [ ] |
-| D1.2 | A5 | Init menjalankan `seed_hotel`, model mount read-only, quickstart README Docker | [ ] |
+| D1.2 | A5 | Init menjalankan `seed_hotel`, model mount read-only, quickstart README Docker | [~] — konfigurasi/quickstart tersedia; startup ulang dengan bundle rilis belum diuji. |
 | I3.2 | A5 | `tests/integration/test_worker_flow.py` + smoke dengan bundle nyata di Docker | [ ] |
 | B1.2 | A3 | Admin API list/detail/PATCH (version, 409)/DELETE/retry; field analisis dan status | [~] |
 | B3 | A3 | Impor CSV/JSON/JSONL preview/commit, ImportBatch, ekspor, filter bersama | [~] |
 | I3.1 | A3 | Test integrasi submit, edit, hapus, impor, status job, konsistensi agregasi | [~] |
-| U2 | A4 | Login template, daftar/detail ulasan admin + retry, layar impor | [ ] |
-| U3.2 | A4 | Dashboard dan tiga halaman analisis terhubung endpoint nyata dengan filter | [ ] |
-| B2.2 | A4 | Form/view/template dashboard hotel; perubahan tampil di halaman publik | [ ] |
-| I3.3 | A1 | `reports/testing/integration.md`: skenario end-to-end di Docker, bug dicatat | [ ] |
+| U2 | A4 | Login template, daftar/detail ulasan admin + retry, layar impor | [~] — halaman dan JS terhubung API; tes render/API lulus, walkthrough browser terbuka. |
+| U3.2 | A4 | Dashboard dan tiga halaman analisis terhubung endpoint nyata dengan filter | [~] — fixture DEMO dilepas; halaman dan endpoint terhubung, walkthrough browser terbuka. |
+| B2.2 | A4 | Form/view/template dashboard hotel; perubahan tampil di halaman publik | [~] — profil/fasilitas/kamar teruji; galeri menunggu aset terverifikasi. |
+| I3.3 | A1 | `reports/testing/integration.md`: skenario end-to-end di Docker, bug dicatat | [~] — bukti tes lokal dicatat; smoke model nyata belum dapat dijalankan. |
 | Q1.2 | A1 | Eksekusi test case FR; lulus/gagal/belum diuji dicatat apa adanya | [~] — pemetaan awal T-01–T-19 di `reports/testing/fr-execution.md`. Build ulang dari lock terbaru lulus; 93 tes Django pada PostgreSQL dan 24 tes ML lulus, readiness HTTP 200. Beberapa FR/UI dan model nyata belum diuji penuh. |
 
 **Progres A3 2026-11-30 (parsial):** Implementasi, delapan test integrasi DB, dan dua test parser murni untuk B1.2/B3/I3.1 tersedia; dua test parser lulus. `manage.py check`, Ruff, format, dan pemeriksaan diff lulus; `makemigrations --check --dry-run` tidak menemukan perubahan, tetapi tidak dapat memeriksa riwayat DB karena koneksi timeout. `python manage.py test tests.integration.test_review_flow.ReviewAdminAndImportFlowTests` belum mengeksekusi delapan test karena PostgreSQL timeout saat membuat test database; ketiga task tetap parsial sampai tes tersebut dijalankan. I3.1 end-to-end penuh masih menunggu M1.4, I1.3, I2.2, D1.2, U2, dan U3.2 milik anggota terkait. Perintah `purge_import_previews` tersedia, tetapi penjadwalan rutinnya belum dikonfigurasi.
 
 **Progres A5 2026-11-30 (parsial):** `Dockerfile` memiliki target `inference` dari lock CPU; worker memakai bundle ter-mount read-only dan `MODEL_VERSION=indobert-m23`, diselaraskan pula pada web karena `enqueue_review()` membaca setting yang sama. Config Compose production/development valid; image inference berhasil dibangun. Loader `/models`, prediksi CPU tujuh aspek, `check_worker`, dan satu job sintetis nyata (DONE, satu attempt, versi `indobert-m23`) terverifikasi; data uji dibersihkan. `manage.py test tests.integration.test_worker_flow tests.test_worker_health`: 18 OK. Setelah satu job, proses container PID 1 (`python manage.py run_absa_worker`) mencatat `VmHWM=1,431,273,472` bytes (1,364.97 MiB). I1.3/D1.2/I3.2 tetap belum dicentang: `reanalyze_reviews` belum tersedia, init belum menjalankan `seed_hotel`, quickstart Docker README belum ada, dan branch belum diintegrasikan.
+
+**Pembaruan integrasi lokal 2026-11-30:** Pengguna menginstruksikan pengambilalihan pekerjaan teknis lintas anggota. Pada `feature/S2-integration-takeover`, PR #43, head PR #50 dan commit Q1.2 digabung lokal; konflik loader baseline/IndoBERT diselesaikan tanpa mengganti kontrak. Reanalysis, init/seed, quickstart, halaman admin/analitik nyata, serta form hotel ditambahkan. `manage.py test apps tests` 102 OK, suite ML 27 OK, Ruff dan `docker compose config --quiet` lulus; rincian pada `reports/testing/integration.md`. Folder bundle lokal kosong, `check_worker` keluar 1 `model_missing`; belum ada smoke model rilis pada branch ini, walkthrough browser, review pemilik, atau merge ke `sprint-2`. Status tugas terkait tetap parsial.
 
 **Gate G2:** (1) alur end-to-end jalan di Docker dengan bundle nyata, bukan mock; (2) edit, retry, hapus memperbarui agregasi dan versi model terlihat admin; (3) halaman terhubung tanpa fixture aktif; (4) perbandingan validation kedua model selesai, atau blocker IndoBERT dicatat dengan keputusan tim; (5) bug yang menghalangi tercatat dan ada yang memperbaiki.
 

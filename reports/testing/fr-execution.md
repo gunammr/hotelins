@@ -43,3 +43,9 @@ Hasil di bawah memetakan tes otomatis yang benar-benar dijalankan ke rencana [`t
 3. Ulangi T-01–T-19 setelah modul Sprint 2 lengkap; 93 tes Django dan 24 tes ML pada image terbaru membuktikan regresi otomatis saat ini, bukan kelulusan seluruh FR.
 
 Q1.2 tetap **berjalan**, belum selesai. Belum ada klaim FR penuh, UAT, kualitas model, atau gate G2 lulus.
+
+## Pembaruan integrasi lokal 30 November 2026
+
+Pada branch lokal `feature/S2-integration-takeover`, suite Django bertambah menjadi 102 tes lulus. Tes baru membuktikan render dan akses halaman U2/U3.2, penyimpanan profil/fasilitas/kamar serta tampilan publik, dan antre ulang worker yang menolak claim lama. Dashboard kini mengambil endpoint analitik nyata, bukan fixture DEMO; angka contoh publik diganti data terhitung atau state kosong. Bukti command dan batasnya ada di [`integration.md`](integration.md).
+
+T-01, T-05, T-07, T-12, T-13, dan T-19 tetap **teruji parsial** karena interaksi browser belum diperiksa. T-10/T-11 tetap parsial karena bundle rilis tidak tersedia pada workspace ini (`check_worker` mengembalikan `model_missing`). Status Q1.2 dan gate G2 belum berubah menjadi selesai.
