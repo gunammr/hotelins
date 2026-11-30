@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | HOTELINS{% endblock %}
+{% block dashboard_nav %}{% include "dashboard/_nav.html" %}{% endblock %}
+{% block content %}
+<section class="container-xl py-4" id="analytics-page" data-kind="{{ page_kind }}"
+         data-summary-url="{% url 'analytics_api:summary' %}"
+         data-aspects-url="{% url 'analytics_api:aspects' %}"
+         data-trends-url="{% url 'analytics_api:trends' %}"
+         data-by-rating-url="{% url 'analytics_api:by_rating' %}"
+         data-reviews-url="{% url 'reviews_admin_api:admin_reviews' %}">
+  <h1>{{ page_title }}</h1>
+  <p>Hasil model aktif dari ulasan yang sudah dianalisis. Ulasan pending dan gagal ditampilkan terpisah.</p>
+  {% include "dashboard/analytics/_filters.html" %}
+  <p id="analytics-status" role="status" aria-live="polite">Memuat data…</p>
+  <p id="analytics-model"></p>
+  <div id="analytics-content"></div>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/analytics-live.js' %}" defer></script>{% endblock %}

@@ -1,12 +1,12 @@
 # Rencana pengujian HOTELINS
 
-Status: draf Q1.1; skenario dan oracle direncanakan, belum dijalankan. Tidak ada hasil lulus/gagal yang diklaim. Per 29 November 2026 Sprint 0/G0 masih terbuka; seluruh fitur produk dan route pada plan ini tetap berstatus target sampai terbukti di build.
+Status: rencana kasus Q1.1. Kolom status di tabel fungsional mencatat keadaan saat rencana disusun pada 29 November 2026, bukan hasil terkini. Eksekusi awal Q1.2 pada Sprint 2 dicatat terpisah di [`fr-execution.md`](fr-execution.md), termasuk hasil parsial dan kasus yang belum diuji.
 
 ## Dasar dan aturan pencatatan
 
-- Kebutuhan: dokumen proyek `docs/rtm/2408561_Kelompok 3_HOTEL MANAGEMENT AND GUEST REVIEW ANALYTICS SYSTEM (1).pdf`, §3.4.1–3.4.2 dan §3.9; PDF sumber berada di folder kerja lokal dan sengaja tidak disertakan pada branch ini. Traceability rinci ada di [`docs/rtm-matrix.md`](../../docs/rtm-matrix.md); reviewer perlu memperoleh dokumen RTM asli dari tim.
+- Kebutuhan: dokumen proyek `docs/rtm/2408561_Kelompok 3_HOTEL MANAGEMENT AND GUEST REVIEW ANALYTICS SYSTEM (1).pdf`, §3.4.1–3.4.2 dan §3.9. PDF sumber tersedia di `docs/rtm/`; traceability rinci ada di [`docs/rtm-matrix.md`](../../docs/rtm-matrix.md).
 - Kontrak route, validasi, enum, dan agregasi: [`RULES.md`](../../RULES.md), bagian 4–7, 10. Uji memakai PostgreSQL untuk alur transaksi/locking sesuai kontrak.
-- Route produk belum tersedia dalam `config/urls.py`; status setiap kasus tetap **Belum dijalankan** sampai implementasi terkait tersedia.
+- Rute dan implementasi perlu diperiksa pada branch integrasi yang diuji. Hasil aktual tidak disimpulkan dari kolom status historis di bawah; gunakan laporan eksekusi Q1.2.
 - Test plumbing ML/worker boleh memakai fake predictor berlabel TEST; itu bukan bukti akurasi model. UAT memerlukan responden yang setuju dan tidak boleh direkayasa.
 - Jika kontrak preprocessing belum menetapkan keluaran transformasi, A2 harus menetapkan test vector/config terlebih dahulu. Jangan menebak token keluaran atau mengubah teks review tersimpan.
 

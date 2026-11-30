@@ -10,9 +10,15 @@
   },
   "seed": 42,
   "dropout": 0.1,
-  "learning_rate": 0.00002,
+  "learning_rate": 2e-05,
   "weight_decay": 0.01,
   "max_length": 256,
   "effective_batch_size": 16,
-  "microbatch_size": 2
+  "microbatch_size": 2,
+  "learning_rates": [
+    2e-05,
+    3e-05
+  ],
+  "max_epochs": 5,
+  "patience": 2
 }

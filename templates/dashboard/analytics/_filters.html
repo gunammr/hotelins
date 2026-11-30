@@ -1,0 +1,40 @@
+<form id="analytics-filters" class="row g-3 mb-4" aria-label="Filter analitik">
+  <div class="col-12 col-md-4">
+    <label class="form-label" for="analytics-q">Cari ulasan</label>
+    <input class="form-control" id="analytics-q" name="q" type="search">
+  </div>
+  <div class="col-6 col-md-2">
+    <label class="form-label" for="analytics-rating">Rating</label>
+    <select class="form-select" id="analytics-rating" name="rating">
+      <option value="">Semua</option>
+      <option value="1">1</option><option value="2">2</option>
+      <option value="3">3</option><option value="4">4</option>
+      <option value="5">5</option>
+    </select>
+  </div>
+  <div class="col-6 col-md-3">
+    <label class="form-label" for="analytics-aspect">Aspek</label>
+    <select class="form-select" id="analytics-aspect" name="aspect">
+      <option value="">Semua</option>
+      {% for code, label in aspect_choices %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-3">
+    <label class="form-label" for="analytics-polarity">Polaritas</label>
+    <select class="form-select" id="analytics-polarity" name="polarity">
+      <option value="">Semua</option>
+      {% for code, label in polarity_choices %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-3">
+    <label class="form-label" for="analytics-from">Dari tanggal</label>
+    <input class="form-control" id="analytics-from" name="date_from" type="date">
+  </div>
+  <div class="col-6 col-md-3">
+    <label class="form-label" for="analytics-to">Sampai tanggal</label>
+    <input class="form-control" id="analytics-to" name="date_to" type="date">
+  </div>
+  <div class="col-12 col-md-3 d-flex align-items-end">
+    <button class="btn btn-primary w-100" type="submit">Terapkan filter</button>
+  </div>
+</form>

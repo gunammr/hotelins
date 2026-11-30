@@ -19,7 +19,7 @@ services:
     build:
       context: .
       target: runtime
-    command: ["python", "manage.py", "migrate", "--noinput"]
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_hotel"]
     env_file:
       - .env
     environment:
@@ -49,6 +49,7 @@ services:
       - .env
     environment:
       DB_HOST: db
+      MODEL_VERSION: ${MODEL_VERSION:-baseline-v1}
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -58,7 +59,7 @@ services:
   worker:
     build:
       context: .
-      target: runtime
+      target: inference
     command: ["python", "manage.py", "run_absa_worker"]
     restart: unless-stopped
     env_file:
@@ -66,8 +67,9 @@ services:
     environment:
       DB_HOST: db
       MODEL_DIR: /models
+      MODEL_VERSION: ${MODEL_VERSION:-baseline-v1}
     volumes:
-      - ${MODEL_HOST_DIR:-./artifacts/models}:/models:ro
+      - ${MODEL_HOST_DIR:-./artifacts/models}/${MODEL_VERSION:-baseline-v1}:/models:ro
     depends_on:
       init:
         condition: service_completed_successfully

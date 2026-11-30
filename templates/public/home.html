@@ -27,7 +27,7 @@
         Lobi &amp; Area Tamu {{ display_name }}
       </div>
       <div style="font-size:0.8rem; color:#e2e8f0;">
-        {% if hotel and hotel.address %}{{ hotel.address|truncatechars:80 }}{% else %}Suasana hangat dengan sentuhan klasik modern.{% endif %}
+        {% if hotel and hotel.address %}{{ hotel.address|truncatechars:80 }}{% else %}Alamat belum tersedia.{% endif %}
       </div>
     </div>
     <div>
@@ -38,9 +38,9 @@
         {{ display_description|truncatechars:280 }}
       </p>
       <div class="hi-about-metrics" aria-label="Ringkasan rating">
-        <div><strong>4,3</strong><span>Rating Tamu</span></div>
-        <div><strong>1.200+</strong><span>Ulasan Tamu</span></div>
-        <div><strong>62%</strong><span>Sentimen Positif</span></div>
+        <div><strong>{% if summary.total_reviews %}{{ summary.average_rating|floatformat:1 }}{% else %}—{% endif %}</strong><span>Rating Tamu</span></div>
+        <div><strong>{{ summary.total_reviews }}</strong><span>Ulasan Tamu</span></div>
+        <div><strong>{% if summary.mention_count %}{{ summary.satisfaction_pct|floatformat:1 }}%{% else %}—{% endif %}</strong><span>Positif dari aspek disebut</span></div>
       </div>
       <a class="btn hi-btn-primary btn-primary btn-sm" href="{% url 'hotels:hotel' %}">Pelajari Tentang Kami</a>
     </div>
@@ -61,10 +61,7 @@
       </article>
       {% endfor %}
     {% else %}
-      <article class="hi-home-card"><strong>Wi-Fi</strong><p>Koneksi di kamar dan area umum.</p></article>
-      <article class="hi-home-card"><strong>Kolam Renang</strong><p>Area bersantai untuk tamu.</p></article>
-      <article class="hi-home-card"><strong>Restoran</strong><p>Sarapan dan hidangan harian.</p></article>
-      <article class="hi-home-card"><strong>Resepsionis 24 Jam</strong><p>Bantuan tamu kapan saja.</p></article>
+      <article class="hi-home-card"><strong>Fasilitas belum tersedia</strong><p>Admin belum mengisi daftar fasilitas terverifikasi.</p></article>
     {% endif %}
   </div>
 </section>
@@ -80,28 +77,14 @@
       <article class="hi-home-card">
         <div class="hi-room-thumb">{{ room.name|upper }}</div>
         <strong>{{ room.name }}</strong>
-        <p>{{ room.description|default:"Kamar nyaman untuk menginap."|truncatechars:110 }}</p>
+        <p>{{ room.description|default:"Deskripsi belum tersedia."|truncatechars:110 }}</p>
         <div style="font-size:0.75rem; color:var(--hi-color-ink-muted); border-top:1px solid var(--hi-color-border); padding-top:0.5rem; margin-top:0.65rem;">
           {{ room.capacity }} tamu{% if room.area_m2 %} · {{ room.area_m2 }} m²{% endif %}
         </div>
       </article>
       {% endfor %}
     {% else %}
-      <article class="hi-home-card">
-        <div class="hi-room-thumb">STANDARD ROOM</div>
-        <strong>Standard Room</strong>
-        <p>Kamar praktis untuk perjalanan singkat.</p>
-      </article>
-      <article class="hi-home-card">
-        <div class="hi-room-thumb">DELUXE ROOM</div>
-        <strong>Deluxe Room</strong>
-        <p>Ruang lebih luas dengan pencahayaan hangat.</p>
-      </article>
-      <article class="hi-home-card">
-        <div class="hi-room-thumb">SUITE ROOM</div>
-        <strong>Suite Room</strong>
-        <p>Kamar premium dengan kenyamanan ekstra.</p>
-      </article>
+      <article class="hi-home-card"><strong>Jenis kamar belum tersedia</strong><p>Admin belum mengisi katalog kamar.</p></article>
     {% endif %}
   </div>
   <div class="text-center mt-4">
@@ -115,18 +98,17 @@
   <div class="hi-about-grid">
     <div>
       <div style="font-size:2.2rem; font-weight:700; color:#e5b559; line-height:1.1;">
-        4,3 <span style="font-size:0.9rem; color:#cbd5e1; font-weight:400;">dari 5,0</span>
+        {% if summary.total_reviews %}{{ summary.average_rating|floatformat:1 }}{% else %}—{% endif %}
+        <span style="font-size:0.9rem; color:#cbd5e1; font-weight:400;">dari 5,0</span>
       </div>
       <div class="hi-public-actions">
         <a class="hi-btn-gold" href="{% url 'reviews:review_list' %}">Buka Halaman Ulasan</a>
       </div>
     </div>
     <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); border-radius:0.65rem; padding:0.9rem;">
-      <div class="hi-star-row"><span>5 ★</span><div class="hi-star-track"><div class="hi-star-fill" style="width:76%;"></div></div><span>680</span></div>
-      <div class="hi-star-row"><span>4 ★</span><div class="hi-star-track"><div class="hi-star-fill" style="width:45%;"></div></div><span>310</span></div>
-      <div class="hi-star-row"><span>3 ★</span><div class="hi-star-track"><div class="hi-star-fill" style="width:22%;"></div></div><span>120</span></div>
-      <div class="hi-star-row"><span>2 ★</span><div class="hi-star-track"><div class="hi-star-fill" style="width:12%;"></div></div><span>55</span></div>
-      <div class="hi-star-row" style="margin-bottom:0;"><span>1 ★</span><div class="hi-star-track"><div class="hi-star-fill" style="width:8%;"></div></div><span>35</span></div>
+      {% for rating, count in summary.rating_counts.items %}
+      <div class="hi-star-row"><span>{{ rating }} ★</span><strong>{{ count }}</strong></div>
+      {% endfor %}
     </div>
   </div>
 </section>

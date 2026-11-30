@@ -26,28 +26,30 @@
 
       <div class="hi-stat-2x2" aria-label="Ringkasan profil">
         <div class="hi-home-card" style="padding:0.75rem 0.85rem;">
-          <div style="font-size:1.1rem;font-weight:700;color:var(--hi-color-brand);">{% if hotel and hotel.established_year %}{{ hotel.established_year }}{% else %}2018{% endif %}</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--hi-color-brand);">{% if hotel and hotel.established_year %}{{ hotel.established_year }}{% else %}—{% endif %}</div>
           <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);">Beroperasi</div>
         </div>
         <div class="hi-home-card" style="padding:0.75rem 0.85rem;">
-          <div style="font-size:1.1rem;font-weight:700;color:var(--hi-color-brand);">{% if hotel and hotel.total_rooms %}{{ hotel.total_rooms }}{% else %}120{% endif %}</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--hi-color-brand);">{% if hotel and hotel.total_rooms %}{{ hotel.total_rooms }}{% else %}—{% endif %}</div>
           <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);">Kamar tersedia</div>
         </div>
         <div class="hi-home-card" style="padding:0.75rem 0.85rem;">
-          <div style="font-size:1.1rem;font-weight:700;color:var(--hi-color-brand);">{% if hotel and hotel.star_level %}{{ hotel.star_level }} / 5{% else %}4 / 5{% endif %}</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--hi-color-brand);">{% if hotel and hotel.star_level %}{{ hotel.star_level }} / 5{% else %}—{% endif %}</div>
           <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);">Bintang</div>
         </div>
         <div class="hi-home-card" style="padding:0.75rem 0.85rem;">
-          <div style="font-size:1.1rem;font-weight:700;color:var(--hi-color-brand);">4,3 / 5</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--hi-color-brand);">{% if summary.total_reviews %}{{ summary.average_rating|floatformat:1 }} / 5{% else %}—{% endif %}</div>
           <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);">Rating rata-rata</div>
         </div>
       </div>
     </div>
 
     <div class="hi-photo-collage" aria-label="Galeri visual hotel">
-      <div class="hi-photo-main"><span>Lobby &amp; Area Tamu</span></div>
-      <div class="hi-photo-sub"><span>Kamar Nyaman</span></div>
-      <div class="hi-photo-sub"><span>Area Santai</span></div>
+      {% if images %}
+        <div class="hi-photo-main"><img src="{{ images.0.url }}" alt="{{ images.0.alt_text }}"></div>
+      {% else %}
+        <div class="hi-photo-main"><span>Foto hotel belum tersedia</span></div>
+      {% endif %}
     </div>
   </div>
 </section>
@@ -58,12 +60,11 @@
     <p>Suasana properti dan area layanan tamu.</p>
   </div>
   <div class="hi-gallery-grid">
-    <div class="hi-gallery-item"><span>Lobi Utama</span></div>
-    <div class="hi-gallery-item"><span>Kamar Tamu</span></div>
-    <div class="hi-gallery-item"><span>Area Umum</span></div>
-    <div class="hi-gallery-item"><span>Restoran</span></div>
-    <div class="hi-gallery-item"><span>Fasilitas</span></div>
-    <div class="hi-gallery-item"><span>Suasana</span></div>
+    {% for image in images %}
+      <div class="hi-gallery-item"><img src="{{ image.url }}" alt="{{ image.alt_text }}" loading="lazy"></div>
+    {% empty %}
+      <div class="hi-gallery-item"><span>Belum ada aset foto terverifikasi.</span></div>
+    {% endfor %}
   </div>
 </section>
 
@@ -81,10 +82,7 @@
       </article>
       {% endfor %}
     {% else %}
-      <article class="hi-home-card"><strong>Wi-Fi</strong><p>Koneksi di kamar dan area umum.</p></article>
-      <article class="hi-home-card"><strong>Kolam Renang</strong><p>Area bersantai untuk tamu.</p></article>
-      <article class="hi-home-card"><strong>Restoran</strong><p>Sarapan dan hidangan harian.</p></article>
-      <article class="hi-home-card"><strong>Resepsionis 24 Jam</strong><p>Bantuan tamu kapan saja.</p></article>
+      <article class="hi-home-card"><strong>Fasilitas belum tersedia</strong><p>Admin belum mengisi daftar fasilitas terverifikasi.</p></article>
     {% endif %}
   </div>
 </section>
@@ -107,9 +105,7 @@
       </article>
       {% endfor %}
     {% else %}
-      <article class="hi-home-card"><div class="hi-room-thumb">STANDARD</div><strong>Standard Room</strong><p>Kamar praktis untuk perjalanan singkat.</p><div style="font-size:0.75rem;color:var(--hi-color-ink-muted);border-top:1px solid var(--hi-color-border);padding-top:0.5rem;">2 tamu · 24 m²</div></article>
-      <article class="hi-home-card"><div class="hi-room-thumb">DELUXE</div><strong>Deluxe Room</strong><p>Ruang lebih luas dengan pencahayaan hangat.</p><div style="font-size:0.75rem;color:var(--hi-color-ink-muted);border-top:1px solid var(--hi-color-border);padding-top:0.5rem;">3 tamu · 32 m²</div></article>
-      <article class="hi-home-card"><div class="hi-room-thumb">SUITE</div><strong>Suite Room</strong><p>Kamar premium dengan kenyamanan ekstra.</p><div style="font-size:0.75rem;color:var(--hi-color-ink-muted);border-top:1px solid var(--hi-color-border);padding-top:0.5rem;">4 tamu · 48 m²</div></article>
+      <article class="hi-home-card"><strong>Jenis kamar belum tersedia</strong><p>Admin belum mengisi katalog kamar.</p></article>
     {% endif %}
   </div>
 </section>
@@ -119,17 +115,17 @@
     <div>
       <h2 id="location-heading" style="margin:0 0 0.5rem;font-family:var(--hi-font-display);font-size:1.5rem;color:var(--hi-color-brand);">Lokasi &amp; Kontak</h2>
       <p style="margin:0 0 0.85rem;font-size:0.9rem;color:var(--hi-color-ink-muted);">
-        {% if hotel and hotel.address %}{{ hotel.address }}{% else %}Jl. Sudirman No. 88, Jakarta Pusat{% endif %}
+        {% if hotel and hotel.address %}{{ hotel.address }}{% else %}Alamat belum tersedia.{% endif %}
       </p>
       <dl class="hi-public-meta">
-        <div><dt>Email</dt><dd>{% if hotel and hotel.contact_email %}{{ hotel.contact_email }}{% else %}info@hotelins.co.id{% endif %}</dd></div>
-        <div><dt>Telepon</dt><dd>{% if hotel and hotel.contact_phone %}{{ hotel.contact_phone }}{% else %}+62 21 5555 8888{% endif %}</dd></div>
+        <div><dt>Email</dt><dd>{% if hotel and hotel.contact_email %}{{ hotel.contact_email }}{% else %}Belum tersedia{% endif %}</dd></div>
+        <div><dt>Telepon</dt><dd>{% if hotel and hotel.contact_phone %}{{ hotel.contact_phone }}{% else %}Belum tersedia{% endif %}</dd></div>
       </dl>
     </div>
     <div class="hi-map-box" aria-label="Lokasi hotel">
       <div class="hi-map-pin" aria-hidden="true">H</div>
       <strong style="color:var(--hi-color-brand);">{{ display_name }}</strong>
-      <span style="font-size:0.8rem;color:var(--hi-color-ink-muted);margin-top:0.25rem;">Kawasan strategis</span>
+      <span style="font-size:0.8rem;color:var(--hi-color-ink-muted);margin-top:0.25rem;">Lokasi sesuai profil hotel</span>
     </div>
   </div>
 </section>
@@ -138,9 +134,9 @@
   <h2 id="contact-heading" style="margin:0 0 0.4rem;font-family:var(--hi-font-display);font-size:1.75rem;">Kontak</h2>
   <p style="margin:0 auto;max-width:34rem;font-size:0.9rem;color:#cbd5e1;">Informasi bantuan dan layanan tamu.</p>
   <div class="hi-contact-cards">
-    <div class="hi-contact-card"><div style="font-weight:700;color:#e5b559;font-size:0.8rem;">Telepon</div><div style="font-size:0.85rem;margin-top:0.25rem;">{% if hotel and hotel.contact_phone %}{{ hotel.contact_phone }}{% else %}+62 21 5555 8888{% endif %}</div></div>
-    <div class="hi-contact-card"><div style="font-weight:700;color:#e5b559;font-size:0.8rem;">Email</div><div style="font-size:0.85rem;margin-top:0.25rem;">{% if hotel and hotel.contact_email %}{{ hotel.contact_email }}{% else %}info@hotelins.co.id{% endif %}</div></div>
-    <div class="hi-contact-card"><div style="font-weight:700;color:#e5b559;font-size:0.8rem;">Alamat</div><div style="font-size:0.85rem;margin-top:0.25rem;">{% if hotel and hotel.address %}{{ hotel.address|truncatechars:60 }}{% else %}Jl. Sudirman No. 88, Jakarta Pusat{% endif %}</div></div>
+    <div class="hi-contact-card"><div style="font-weight:700;color:#e5b559;font-size:0.8rem;">Telepon</div><div style="font-size:0.85rem;margin-top:0.25rem;">{% if hotel and hotel.contact_phone %}{{ hotel.contact_phone }}{% else %}Belum tersedia{% endif %}</div></div>
+    <div class="hi-contact-card"><div style="font-weight:700;color:#e5b559;font-size:0.8rem;">Email</div><div style="font-size:0.85rem;margin-top:0.25rem;">{% if hotel and hotel.contact_email %}{{ hotel.contact_email }}{% else %}Belum tersedia{% endif %}</div></div>
+    <div class="hi-contact-card"><div style="font-weight:700;color:#e5b559;font-size:0.8rem;">Alamat</div><div style="font-size:0.85rem;margin-top:0.25rem;">{% if hotel and hotel.address %}{{ hotel.address|truncatechars:60 }}{% else %}Belum tersedia{% endif %}</div></div>
   </div>
   <div class="hi-public-actions" style="justify-content:center;">
     <a class="hi-btn-gold" href="{% url 'reviews:review_create' %}">Berikan Ulasan</a>

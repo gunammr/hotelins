@@ -1,8 +1,11 @@
 from django.conf import settings
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.http import QueryDict
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 
 from apps.analysis.models import ASPECT_CODES
+from apps.analytics.services import get_analytics_data
+from apps.analytics.views import _is_staff
 from apps.hotels.models import Hotel
 from apps.hotels.presentation import public_hotel_copy
 from apps.reviews.filters import ReviewFilterError, filter_public_reviews
@@ -54,10 +57,12 @@ def review_list(request):
     page_size = 20
     total = 0
     reviews: list[dict] = []
+    summary = get_analytics_data(Review.objects.none())["summary"]
 
     try:
         queryset, page, page_size = filter_public_reviews(queryset, request.GET)
         total = queryset.count()
+        summary = get_analytics_data(queryset)["summary"]
         offset = (page - 1) * page_size
         rows = list(queryset[offset : offset + page_size])
         reviews = [
@@ -109,6 +114,7 @@ def review_list(request):
             "page": page,
             "page_size": page_size,
             "total": total,
+            "summary": summary,
             "total_pages": total_pages,
             "has_prev": page > 1,
             "has_next": page < total_pages,
@@ -134,4 +140,32 @@ def review_create(request):
             "page_title": "Berikan Ulasan",
             **public_hotel_copy(hotel),
         },
+    )
+
+
+@login_required(login_url="accounts:login")
+@user_passes_test(_is_staff, login_url="accounts:login")
+def admin_review_list(request):
+    return render(request, "dashboard/reviews/list.html")
+
+
+@login_required(login_url="accounts:login")
+@user_passes_test(_is_staff, login_url="accounts:login")
+def admin_review_detail(request, review_id):
+    get_object_or_404(Review, pk=review_id)
+    return render(
+        request,
+        "dashboard/reviews/detail.html",
+        {"review_id": review_id},
+    )
+
+
+@login_required(login_url="accounts:login")
+@user_passes_test(_is_staff, login_url="accounts:login")
+def admin_imports(request):
+    hotel = Hotel.objects.filter(singleton_key=1).first()
+    return render(
+        request,
+        "dashboard/imports/index.html",
+        {"hotel_id": str(hotel.pk) if hotel else ""},
     )

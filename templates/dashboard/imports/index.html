@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Impor ulasan | HOTELINS{% endblock %}
+{% block dashboard_nav %}{% include "dashboard/_nav.html" %}{% endblock %}
+{% block content %}
+<section class="container-xl py-4" id="admin-imports"
+         data-api-root="/api/v1/admin/imports/" data-hotel-id="{{ hotel_id }}">
+  <h1>Impor ulasan</h1>
+  <p>Unggah CSV, JSON, atau JSONL UTF-8. Maksimum 10 MiB dan 10.000 baris. Preview tidak menyimpan ulasan.</p>
+  {% if not hotel_id %}<p class="alert alert-warning">Data hotel belum tersedia; impor belum dapat dikomit.</p>{% endif %}
+  <form id="import-form" class="row g-3 mb-4">
+    {% csrf_token %}
+    <div class="col-12">
+      <label class="form-label" for="import-file">File ulasan</label>
+      <input class="form-control" id="import-file" type="file" accept=".csv,.json,.jsonl" required>
+    </div>
+    <div class="col-12 col-md-6">
+      <label class="form-label" for="import-text-column">Kolom teks</label>
+      <input class="form-control" id="import-text-column" value="text" required>
+    </div>
+    <div class="col-12 col-md-6">
+      <label class="form-label" for="import-rating-column">Kolom rating</label>
+      <input class="form-control" id="import-rating-column" value="rating" required>
+    </div>
+    <div class="col-12 col-md-6">
+      <label class="form-label" for="import-guest-column">Kolom nama tamu (opsional)</label>
+      <input class="form-control" id="import-guest-column" placeholder="guest_name">
+    </div>
+    <div class="col-12 col-md-6">
+      <label class="form-label" for="import-date-column">Kolom tanggal (opsional)</label>
+      <input class="form-control" id="import-date-column" placeholder="reviewed_at">
+    </div>
+    <div class="col-12 col-md-6">
+      <label class="form-label" for="import-source-column">Kolom ID sumber (opsional)</label>
+      <input class="form-control" id="import-source-column" placeholder="source_review_id">
+    </div>
+    <div class="col-12 col-md-6">
+      <label class="form-label" for="import-hotel-column">Kolom hotel (opsional)</label>
+      <input class="form-control" id="import-hotel-column" placeholder="hotel">
+    </div>
+    <div class="col-12"><button class="btn btn-primary" type="submit">Lihat preview</button></div>
+  </form>
+  <p id="import-status" role="status" aria-live="polite"></p>
+  <section id="import-preview" hidden aria-labelledby="import-preview-heading">
+    <h2 id="import-preview-heading" class="h4">Preview impor</h2>
+    <p id="import-summary"></p>
+    <ul id="import-errors"></ul>
+    <p id="import-ignored"></p>
+    <button id="import-commit" class="btn btn-primary" type="button" {% if not hotel_id %}disabled{% endif %}>Konfirmasi dan impor baris valid</button>
+  </section>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/admin-imports.js' %}" defer></script>{% endblock %}

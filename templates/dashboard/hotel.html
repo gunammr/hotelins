@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Kelola hotel | HOTELINS{% endblock %}
+{% block dashboard_nav %}{% include "dashboard/_nav.html" %}{% endblock %}
+{% block content %}
+<div class="container-xl py-4">
+  <h1>Kelola hotel</h1>
+  <p>Perubahan profil, fasilitas aktif, dan jenis kamar langsung terlihat pada halaman publik.</p>
+  {% if not hotel %}
+    <p class="alert alert-warning" role="alert">Data hotel belum ada. Jalankan init atau perintah seed_hotel terlebih dahulu.</p>
+  {% else %}
+  <section class="card mb-4" aria-labelledby="hotel-profile-heading">
+    <div class="card-body">
+      <h2 class="h4" id="hotel-profile-heading">Profil hotel</h2>
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="profile">
+        {% for field in hotel_form %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="text-danger" role="alert">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        {% for error in hotel_form.non_field_errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
+        <button class="btn btn-primary" type="submit">Simpan profil</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="card mb-4" aria-labelledby="hotel-facilities-heading">
+    <div class="card-body">
+      <h2 class="h4" id="hotel-facilities-heading">Fasilitas hotel</h2>
+      <p>Baris kosong terakhir dapat dipakai untuk menambah fasilitas. Centang hapus untuk menghapus baris lama.</p>
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="facilities">
+        {{ facility_forms.management_form }}
+        {% for error in facility_forms.non_form_errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
+        {% for form in facility_forms %}
+          <fieldset class="border rounded p-3 mb-3">
+            <legend class="h6">Fasilitas {{ forloop.counter }}</legend>
+            {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+            {% for field in form.visible_fields %}
+              <div class="mb-2">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<div class="text-danger" role="alert">{{ error }}</div>{% endfor %}
+              </div>
+            {% endfor %}
+            {% for error in form.non_field_errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
+          </fieldset>
+        {% endfor %}
+        <button class="btn btn-primary" type="submit">Simpan fasilitas</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="card mb-4" aria-labelledby="hotel-rooms-heading">
+    <div class="card-body">
+      <h2 class="h4" id="hotel-rooms-heading">Jenis kamar</h2>
+      <p>Baris kosong terakhir dapat dipakai untuk menambah jenis kamar.</p>
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="rooms">
+        {{ room_forms.management_form }}
+        {% for error in room_forms.non_form_errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
+        {% for form in room_forms %}
+          <fieldset class="border rounded p-3 mb-3">
+            <legend class="h6">Jenis kamar {{ forloop.counter }}</legend>
+            {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+            {% for field in form.visible_fields %}
+              <div class="mb-2">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<div class="text-danger" role="alert">{{ error }}</div>{% endfor %}
+              </div>
+            {% endfor %}
+            {% for error in form.non_field_errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
+          </fieldset>
+        {% endfor %}
+        <button class="btn btn-primary" type="submit">Simpan jenis kamar</button>
+      </form>
+    </div>
+  </section>
+
+  <section aria-labelledby="hotel-gallery-heading">
+    <h2 class="h4" id="hotel-gallery-heading">Galeri</h2>
+    {% if image_asset_available %}
+      <p>Pilih foto yang sumbernya sudah dicatat di allowlist proyek. Baris kosong dapat dipakai untuk menambah foto.</p>
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="images">
+        {{ image_forms.management_form }}
+        {% for error in image_forms.non_form_errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
+        {% for form in image_forms %}
+          <fieldset class="border rounded p-3 mb-3">
+            <legend class="h6">Foto {{ forloop.counter }}</legend>
+            {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+            {% for field in form.visible_fields %}
+              <div class="mb-2">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<div class="text-danger" role="alert">{{ error }}</div>{% endfor %}
+              </div>
+            {% endfor %}
+            {% for error in form.non_field_errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
+          </fieldset>
+        {% endfor %}
+        <button class="btn btn-primary" type="submit">Simpan galeri</button>
+      </form>
+    {% else %}
+      <p>Belum ada aset galeri terverifikasi. Tim perlu mencatat sumber foto dan menambah kuncinya ke allowlist sebelum galeri dapat diisi.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
