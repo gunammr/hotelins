@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard | HOTELINS{% endblock %}
+
+{% block body_class %}hi-page-admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="hi-admin-shell">
+  <aside class="hi-sidebar" aria-label="Navigasi admin">
+    <div>
+      <div class="hi-sidebar-brand">
+        <span class="hi-brand-badge" aria-hidden="true">H</span>
+        <div>
+          <div class="hi-brand-title">HOTELINS</div>
+          <div class="hi-brand-sub">Admin Panel</div>
+        </div>
+      </div>
+      <nav class="hi-nav-list" aria-label="Menu dashboard">
+        <a class="hi-nav-item is-active" href="{% url 'analytics:dashboard_home' %}">
+          <span class="hi-nav-left"><span aria-hidden="true">▦</span><span>Dashboard</span></span>
+          <span class="hi-nav-dot" aria-hidden="true"></span>
+        </a>
+        <span class="hi-nav-item is-disabled" title="Menunggu B2.2" aria-disabled="true">
+          <span class="hi-nav-left"><span aria-hidden="true">▤</span><span>Kelola hotel</span></span>
+        </span>
+        <span class="hi-nav-item is-disabled" title="Menunggu U2" aria-disabled="true">
+          <span class="hi-nav-left"><span aria-hidden="true">✉</span><span>Manajemen ulasan</span></span>
+        </span>
+        <span class="hi-nav-item is-disabled" title="Menunggu U3" aria-disabled="true">
+          <span class="hi-nav-left"><span aria-hidden="true">◔</span><span>Analisis Sentimen</span></span>
+        </span>
+        <span class="hi-nav-item is-disabled" title="Menunggu U3" aria-disabled="true">
+          <span class="hi-nav-left"><span aria-hidden="true">❖</span><span>Analisis Aspek</span></span>
+        </span>
+        <span class="hi-nav-item is-disabled" title="Menunggu U3" aria-disabled="true">
+          <span class="hi-nav-left"><span aria-hidden="true">△</span><span>Indikasi Keluhan</span></span>
+        </span>
+        <span class="hi-nav-item is-disabled" title="Menunggu U2" aria-disabled="true">
+          <span class="hi-nav-left"><span aria-hidden="true">⇪</span><span>Impor ulasan</span></span>
+        </span>
+      </nav>
+    </div>
+    <div class="hi-sidebar-footer">
+      <div class="hi-admin-user-card">
+        <span class="hi-avatar-circle" aria-hidden="true">
+          {% if user.get_username %}{{ user.get_username|make_list|first|upper }}{% else %}A{% endif %}
+        </span>
+        <div style="min-width:0;">
+          <div style="font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            {{ user.get_username|default:"Admin" }}
+          </div>
+          <div style="font-size:10.5px;color:#cbd5e1;">Operator hotel</div>
+        </div>
+      </div>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="hi-logout-btn">
+          <span aria-hidden="true">↪</span><span>Keluar</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="hi-main-col">
+    <header class="hi-topbar">
+      <h1 class="hi-topbar-title">Dashboard</h1>
+      <div class="d-flex align-items-center gap-2">
+        <span class="hi-avatar-circle" aria-hidden="true">
+          {% if user.get_username %}{{ user.get_username|make_list|first|upper }}{% else %}A{% endif %}
+        </span>
+        <div>
+          <strong style="display:block;font-size:12px;line-height:1.2;">{{ user.get_username|default:"Admin" }}</strong>
+          <span style="display:block;font-size:10.5px;color:var(--hi-color-ink-muted);">Administrator</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="hi-content-wrap" id="hi-dashboard-root">
+      <section aria-labelledby="dashboard-heading">
+        <div class="hi-page-head">
+          <h2 id="dashboard-heading">Dashboard</h2>
+          <p class="hi-page-sub">
+            Ringkasan analitik ulasan dan aspek layanan hotel.
+          </p>
+        </div>
+
+        <div class="hi-loading mb-3" role="status">Memuat ringkasan…</div>
+
+        <div class="hi-kpi-5">
+          <div class="hi-kpi-card">
+            <div class="hi-kpi-top"><span>Total Ulasan</span></div>
+            <div class="hi-kpi-val" id="kpi-total">—</div>
+            <div class="hi-kpi-meta" id="kpi-coverage">Coverage analisis</div>
+          </div>
+          <div class="hi-kpi-card">
+            <div class="hi-kpi-top"><span>Rating Rata-rata</span></div>
+            <div class="hi-kpi-val" id="kpi-rating">—</div>
+            <div class="hi-kpi-meta">dari 5</div>
+          </div>
+          <div class="hi-kpi-card">
+            <div class="hi-kpi-top"><span>Positif</span></div>
+            <div class="hi-kpi-val" id="kpi-pos">—</div>
+            <div class="hi-kpi-meta">% penyebutan</div>
+          </div>
+          <div class="hi-kpi-card">
+            <div class="hi-kpi-top"><span>Negatif</span></div>
+            <div class="hi-kpi-val" id="kpi-neg">—</div>
+            <div class="hi-kpi-meta">% penyebutan</div>
+          </div>
+          <div class="hi-kpi-card">
+            <div class="hi-kpi-top"><span>Netral</span></div>
+            <div class="hi-kpi-val" id="kpi-neu">—</div>
+            <div class="hi-kpi-meta">TIDAK_DISEBUT terpisah</div>
+          </div>
+        </div>
+
+        <div class="hi-grid-2">
+          <div class="hi-card">
+            <h3 class="hi-card-title">Distribusi Rating</h3>
+            <p class="hi-card-sub">Jumlah ulasan per bintang</p>
+            <div class="hi-chart-wrap">
+              <canvas id="hi-chart-rating" aria-label="Grafik distribusi rating"></canvas>
+            </div>
+          </div>
+          <div class="hi-card">
+            <h3 class="hi-card-title">Aspek Paling Dibicarakan</h3>
+            <p class="hi-card-sub">Penyebutan per aspek</p>
+            <div class="hi-chart-wrap">
+              <canvas id="hi-chart-aspects" aria-label="Grafik aspek"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block chart_js %}
+<script src="{% static 'vendor/chart.js/4.4.6/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.HotelinsCharts) {
+      HotelinsCharts.mountDashboard(
+        document.getElementById("hi-dashboard-root"),
+        HotelinsCharts.DEMO_SUMMARY
+      );
+    }
+  });
+</script>
+{% endblock %}

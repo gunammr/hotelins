@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>HOTELINS — Admin Panel</title>
+  <style>
+    :root {
+      --hi-bg: #f6f4ef;
+      --hi-surface: #ffffff;
+      --hi-surface-soft: #faf8f4;
+      --hi-surface-muted: #ece7dc;
+      --hi-navy: #0f2342;
+      --hi-navy-dark: #09172e;
+      --hi-navy-hover: rgba(255, 255, 255, 0.08);
+      --hi-gold: #9a6b19;
+      --hi-gold-bright: #c8963e;
+      --hi-gold-soft: #b88428;
+      --hi-ink: #10203a;
+      --hi-ink-muted: #5b687c;
+      --hi-border: #e5dfd3;
+      --hi-input-border: #d5cebe;
+      --hi-focus: #1d4ed8;
+      --hi-pos: #166534;
+      --hi-pos-bar: #16a34a;
+      --hi-pos-bg: #dcfce7;
+      --hi-neu: #854d0e;
+      --hi-neu-bar: #eab308;
+      --hi-neu-bg: #fef9c3;
+      --hi-neg: #b42318;
+      --hi-neg-bar: #ef4444;
+      --hi-neg-bg: #fdecea;
+      --hi-font-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --hi-font-serif: Georgia, "Times New Roman", serif;
+      --hi-sidebar-w: 224px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--hi-font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--hi-ink);
+      background: var(--hi-bg);
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--hi-focus);
+      outline-offset: 2px;
+    }
+
+    .hi-admin-shell {
+      display: grid;
+      grid-template-columns: var(--hi-sidebar-w) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* ==================== SIDEBAR ==================== */
+    .hi-sidebar {
+      background: var(--hi-navy);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .hi-sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hi-brand-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: #f3cf8b;
+      color: var(--hi-navy);
+      font-family: var(--hi-font-serif);
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hi-brand-title {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+
+    .hi-brand-sub {
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.2;
+    }
+
+    .hi-nav-list {
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hi-nav-item {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #dbe3ef;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .hi-nav-item:hover {
+      background: var(--hi-navy-hover);
+      color: #ffffff;
+    }
+
+    .hi-nav-item.is-active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .hi-nav-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hi-nav-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: #e5b559;
+      display: none;
+    }
+
+    .hi-nav-item.is-active .hi-nav-dot {
+      display: inline-block;
+    }
+
+    .hi-sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hi-admin-user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      margin-bottom: 6px;
+    }
+
+    .hi-avatar-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: #1e3a66;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hi-logout-btn {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      border-radius: 7px;
+      padding: 8px 10px;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hi-logout-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    /* ==================== MAIN AREA ==================== */
+    .hi-main-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .hi-topbar {
+      background: var(--hi-surface);
+      border-bottom: 1px solid var(--hi-border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .hi-topbar-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--hi-navy);
+      line-height: 1.25;
+    }
+
+    .hi-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+    }
+
+    .hi-icon-btn {
+      position: relative;
+      background: transparent;
+      border: 0;
+      color: var(--hi-ink-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hi-icon-btn:hover {
+      background: var(--hi-surface-soft);
+      color: var(--hi-navy);
+    }
+
+    .hi-notif-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #d97706;
+    }
+
+    .hi-profile-trigger {
+      background: transparent;
+      border: 0;
+      padding: 4px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .hi-profile-trigger:hover {
+      background: var(--hi-surface-soft);
+    }
+
+    .hi-profile-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 220px;
+      background: var(--hi-surface);
+      border: 1px solid var(--hi-border);
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(15, 35, 66, 0.12);
+      padding: 8px;
+      z-index: 50;
+    }
+
+    .hi-profile-dropdown.is-open {
+      display: block;
+    }
+
+    .hi-content-wrap {
+      padding: 20px 24px 36px;
+      max-width: 1380px;
+      width: 100%;
+    }
+
+    .hi-page-head {
+      margin-bottom: 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hi-page-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--hi-ink-muted);
+    }
+
+    /* ==================== CARDS & GRIDS ==================== */
+    .hi-card {
+      background: var(--hi-surface);
+      border: 1px solid var(--hi-border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .hi-card-title {
+      margin: 0 0 2px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--hi-ink);
+    }
+
+    .hi-card-sub {
+      margin: 0 0 14px;
+      font-size: 11.5px;
+      color: var(--hi-ink-muted);
+    }
+
+    .hi-kpi-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .hi-kpi-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .hi-kpi-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .hi-kpi-card {
+      background: var(--hi-surface);
+      border: 1px solid var(--hi-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .hi-kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--hi-ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .hi-kpi-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--hi-ink);
+      line-height: 1.2;
+    }
+
+    .hi-kpi-meta {
+      font-size: 11px;
+      color: var(--hi-ink-muted);
+      margin-top: 2px;
+    }
+
+    .hi-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .hi-grid-2-uneven {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    /* ==================== BARS & CHARTS ==================== */
+    .hi-bar-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 42px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .hi-bar-track {
+      height: 9px;
+      border-radius: 999px;
+      background: #f1ede4;
+      overflow: hidden;
+    }
+
+    .hi-bar-fill-gold {
+      height: 100%;
+      background: var(--hi-gold-bright);
+      border-radius: 999px;
+    }
+
+    .hi-bar-fill-navy {
+      height: 100%;
+      background: #2b4c7e;
+      border-radius: 999px;
+    }
+
+    .hi-bar-fill-red {
+      height: 100%;
+      background: #ef4444;
+      border-radius: 999px;
+    }
+
+    .hi-stacked-row {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+    }
+
+    .hi-stacked-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #f1ede4;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .hi-seg-pos { background: var(--hi-pos-bar); height: 100%; }
+    .hi-seg-neu { background: var(--hi-neu-bar); height: 100%; }
+    .hi-seg-neg { background: var(--hi-neg-bar); height: 100%; }
+
+    .hi-legend-inline {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--hi-ink-muted);
+      margin-top: 10px;
+    }
+
+    .hi-dot-pos { color: var(--hi-pos-bar); font-weight: 700; }
+    .hi-dot-neu { color: var(--hi-neu-bar); font-weight: 700; }
+    .hi-dot-neg { color: var(--hi-neg-bar); font-weight: 700; }
+
+    /* ==================== BADGES & BUTTONS ==================== */
+    .hi-badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .hi-badge-pos { background: var(--hi-pos-bg); color: var(--hi-pos); }
+    .hi-badge-neu { background: var(--hi-neu-bg); color: var(--hi-neu); }
+    .hi-badge-neg { background: var(--hi-neg-bg); color: var(--hi-neg); }
+    .hi-badge-muted { background: #f1f5f9; color: #64748b; }
+
+    .hi-btn-primary {
+      background: var(--hi-navy);
+      color: #ffffff;
+      border: 1px solid var(--hi-navy);
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hi-btn-primary:hover {
+      background: var(--hi-navy-dark);
+    }
+
+    .hi-btn-outline {
+      background: var(--hi-surface);
+      color: var(--hi-ink);
+      border: 1px solid var(--hi-border);
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hi-btn-outline:hover {
+      background: var(--hi-surface-soft);
+    }
+
+    .hi-btn-gold {
+      background: var(--hi-gold-soft);
+      color: #ffffff;
+      border: 0;
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==================== TABLE ==================== */
+    .hi-table-wrap {
+      overflow-x: auto;
+    }
+
+    .hi-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .hi-table th {
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--hi-ink-muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--hi-border);
+      background: #fbfaf7;
+    }
+
+    .hi-table td {
+      padding: 12px;
+      border-bottom: 1px solid #f1ede4;
+      vertical-align: middle;
+    }
+
+    .hi-table tr:hover td {
+      background: #fcfbf8;
+    }
+
+    /* ==================== CONTROLS & FORMS ==================== */
+    .hi-filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .hi-input,
+    .hi-select,
+    .hi-textarea {
+      border: 1px solid var(--hi-input-border);
+      border-radius: 7px;
+      background: var(--hi-surface);
+      color: var(--hi-ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 7px 11px;
+    }
+
+    .hi-aspect-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .hi-aspect-mini-card {
+      background: var(--hi-surface);
+      border: 1px solid var(--hi-border);
+      border-radius: 9px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--hi-ink);
+    }
+
+    .hi-aspect-mini-card.is-selected {
+      border-color: var(--hi-navy);
+      box-shadow: 0 0 0 1px var(--hi-navy);
+    }
+
+    .hi-dropzone {
+      border: 1.5px dashed var(--hi-input-border);
+      border-radius: 10px;
+      background: #fcfbf9;
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .hi-dropzone:hover,
+    .hi-dropzone.is-dragover {
+      border-color: var(--hi-navy);
+      background: #f3f6fb;
+    }
+
+    .hi-seg-switch {
+      display: inline-flex;
+      border: 1px solid var(--hi-border);
+      border-radius: 7px;
+      overflow: hidden;
+      background: var(--hi-surface);
+    }
+
+    .hi-seg-btn {
+      border: 0;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--hi-ink-muted);
+      cursor: pointer;
+    }
+
+    .hi-seg-btn.is-active {
+      background: var(--hi-navy);
+      color: #ffffff;
+    }
+
+    .hi-feedback-msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      display: none;
+    }
+
+    .hi-feedback-msg.is-show {
+      display: block;
+      background: var(--hi-pos-bg);
+      color: var(--hi-pos);
+      border: 1px solid #bbf7d0;
+    }
+
+    @media (max-width: 1100px) {
+      .hi-kpi-5,
+      .hi-aspect-detail-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .hi-kpi-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .hi-admin-shell {
+        grid-template-columns: 1fr;
+      }
+      .hi-sidebar {
+        position: static;
+        height: auto;
+      }
+      .hi-grid-2,
+      .hi-grid-2-uneven,
+      .hi-kpi-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="hi-admin-shell">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="hi-sidebar" aria-label="Navigasi Admin Panel">
+      <div>
+        <div class="hi-sidebar-brand">
+          <span class="hi-brand-badge" aria-hidden="true">H</span>
+          <div>
+            <div class="hi-brand-title">HOTELINS</div>
+            <div class="hi-brand-sub">Admin Panel</div>
+          </div>
+        </div>
+
+        <nav class="hi-nav-list" role="navigation">
+          <button type="button" class="hi-nav-item is-active" id="menu-dashboard" onclick="navigateAdmin('dashboard')">
+            <span class="hi-nav-left"><span>▦</span><span>Dashboard</span></span>
+            <span class="hi-nav-dot"></span>
+          </button>
+
+          <button type="button" class="hi-nav-item" id="menu-informasi" onclick="navigateAdmin('informasi')">
+            <span class="hi-nav-left"><span>▤</span><span>Informasi Hotel</span></span>
+            <span class="hi-nav-dot"></span>
+          </button>
+
+          <button type="button" class="hi-nav-item" id="menu-manajemen" onclick="navigateAdmin('manajemen')">
+            <span class="hi-nav-left"><span>✉</span><span>Manajemen Sentimen</span></span>
+            <span class="hi-nav-dot"></span>
+          </button>
+
+          <button type="button" class="hi-nav-item" id="menu-analisis-sentimen" onclick="navigateAdmin('analisis-sentimen')">
+            <span class="hi-nav-left"><span>◔</span><span>Analisis Sentimen</span></span>
+            <span class="hi-nav-dot"></span>
+          </button>
+
+          <button type="button" class="hi-nav-item" id="menu-analisis-aspek" onclick="navigateAdmin('analisis-aspek')">
+            <span class="hi-nav-left"><span>❖</span><span>Analisis Aspek</span></span>
+            <span class="hi-nav-dot"></span>
+          </button>
+
+          <button type="button" class="hi-nav-item" id="menu-keluhan" onclick="navigateAdmin('keluhan')">
+            <span class="hi-nav-left"><span>△</span><span>Indikasi Keluhan</span></span>
+            <span class="hi-nav-dot"></span>
+          </button>
+
+          <button type="button" class="hi-nav-item" id="menu-upload" onclick="navigateAdmin('upload')">
+            <span class="hi-nav-left"><span>⇪</span><span>Upload Data</span></span>
+            <span class="hi-nav-dot"></span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="hi-sidebar-footer">
+        <div class="hi-admin-user-card">
+          <span class="hi-avatar-circle" id="sidebar-avatar">AD</span>
+          <div style="min-width:0;">
+            <div style="font-size:12px; font-weight:700; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="sidebar-admin-name">Admin HOTELINS</div>
+            <div style="font-size:10.5px; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="sidebar-admin-email">Administrator</div>
+          </div>
+        </div>
+        <button type="button" class="hi-logout-btn" onclick="logoutAdminSession()">
+          <span>↪</span>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div class="hi-main-col">
+      <header class="hi-topbar">
+        <h1 class="hi-topbar-title" id="topbar-page-title">Dashboard</h1>
+
+        <div class="hi-topbar-right">
+          <button type="button" class="hi-icon-btn" aria-label="Notifikasi keluhan" onclick="navigateAdmin('keluhan')">
+            <span style="font-size:15px;">🔔</span>
+            <span class="hi-notif-dot"></span>
+          </button>
+
+          <button type="button" class="hi-profile-trigger" id="topbar-profile-btn" onclick="toggleAdminProfileMenu()" aria-expanded="false">
+            <span class="hi-avatar-circle" id="topbar-avatar" style="width:28px; height:28px; font-size:10.5px;">AD</span>
+            <span>
+              <strong style="display:block; font-size:12px; color:var(--hi-ink); line-height:1.2;" id="topbar-admin-name">Admin</strong>
+              <span style="display:block; font-size:10.5px; color:var(--hi-ink-muted); line-height:1.2;" id="topbar-admin-sub">Administrator</span>
+            </span>
+          </button>
+
+          <div class="hi-profile-dropdown" id="topbar-profile-dropdown" role="menu">
+            <div id="dropdown-email-text" style="padding:6px 8px; font-size:11px; color:var(--hi-ink-muted); border-bottom:1px solid #f0ece3; margin-bottom:4px; word-break:break-all;">admin@hotelins.com</div>
+            <button type="button" class="hi-logout-btn" style="color:#b42318; font-weight:600;" onclick="logoutAdminSession()">
+              <span>↪</span>
+              <span>Keluar ke Halaman Login</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="hi-content-wrap">
+        <!-- 1. DASHBOARD -->
+        <section id="view-dashboard" aria-label="Dashboard">
+          <div class="hi-page-head">
+            <div>
+              <h2 style="margin:0; font-size:20px; font-weight:700; color:var(--hi-ink);">Dashboard</h2>
+              <p class="hi-page-sub">Ringkasan analisis sentimen tamu HOTELINS · Diperbarui hari ini</p>
+            </div>
+          </div>
+
+          <div class="hi-kpi-5">
+            <div class="hi-kpi-card">
+              <div class="hi-kpi-top"><span>Total Sentimen</span><span style="color:#16a34a;">↗</span></div>
+              <div class="hi-kpi-val">1.200</div>
+              <div class="hi-kpi-meta" style="color:#16a34a;">+48 bulan ini</div>
+            </div>
+            <div class="hi-kpi-card">
+              <div class="hi-kpi-top"><span>Rating Rata-rata</span><span style="color:#16a34a;">↗</span></div>
+              <div class="hi-kpi-val">4.3</div>
+              <div class="hi-kpi-meta">dari 5 bintang</div>
+            </div>
+            <div class="hi-kpi-card">
+              <div class="hi-kpi-top"><span>Sentimen Aspek Positif</span><span style="color:#16a34a;">↗</span></div>
+              <div class="hi-kpi-val">62%</div>
+              <div class="hi-kpi-meta">744 ulasan</div>
+            </div>
+            <div class="hi-kpi-card">
+              <div class="hi-kpi-top"><span>Sentimen Aspek Negatif</span><span style="color:#dc2626;">↘</span></div>
+              <div class="hi-kpi-val">31%</div>
+              <div class="hi-kpi-meta">372 ulasan</div>
+            </div>
+            <div class="hi-kpi-card">
+              <div class="hi-kpi-top"><span>Sentimen Aspek Netral</span><span style="color:#eab308;">—</span></div>
+              <div class="hi-kpi-val">7%</div>
+              <div class="hi-kpi-meta">84 ulasan</div>
+            </div>
+          </div>
+
+          <div class="hi-grid-2-uneven">
+            <div class="hi-card">
+              <h3 class="hi-card-title">Distribusi Rating</h3>
+              <p class="hi-card-sub">Jumlah ulasan berdasarkan bintang</p>
+
+              <div class="hi-bar-row"><span>5 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:82%;"></div></div><span>680</span></div>
+              <div class="hi-bar-row"><span>4 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:52%;"></div></div><span>310</span></div>
+              <div class="hi-bar-row"><span>3 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:28%;"></div></div><span>120</span></div>
+              <div class="hi-bar-row"><span>2 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:16%;"></div></div><span>55</span></div>
+              <div class="hi-bar-row" style="margin-bottom:0;"><span>1 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:11%;"></div></div><span>35</span></div>
+            </div>
+
+            <div class="hi-card">
+              <h3 class="hi-card-title">Distribusi Sentimen Pada Aspek Yang Terdeteksi</h3>
+              <p class="hi-card-sub">Dari total 1.200 ulasan</p>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding-top:8px;">
+                <div style="width:136px; height:136px; border-radius:999px; background:conic-gradient(#16a34a 0% 62%, #eab308 62% 69%, #ef4444 69% 100%); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  <div style="width:76px; height:76px; border-radius:999px; background:#ffffff;"></div>
+                </div>
+
+                <div style="flex:1; font-size:12px;">
+                  <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span><span class="hi-dot-pos">●</span> Positif</span><strong>62%</strong></div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span><span class="hi-dot-neu">●</span> Netral</span><strong>7%</strong></div>
+                  <div style="display:flex; justify-content:space-between;"><span><span class="hi-dot-neg">●</span> Negatif</span><strong>31%</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hi-grid-2" style="margin-bottom:0;">
+            <div class="hi-card">
+              <h3 class="hi-card-title">Aspek Paling Banyak Dibicarakan</h3>
+              <p class="hi-card-sub">Total penyebutan per aspek dalam ulasan</p>
+
+              <div class="hi-bar-row"><span>Kamar &amp; Fas...</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:92%;"></div></div><span>960</span></div>
+              <div class="hi-bar-row"><span>Pelayanan</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:84%;"></div></div><span>880</span></div>
+              <div class="hi-bar-row"><span>Kebersihan</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:70%;"></div></div><span>740</span></div>
+              <div class="hi-bar-row"><span>Harga</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:48%;"></div></div><span>480</span></div>
+              <div class="hi-bar-row"><span>Makanan &amp; ...</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:42%;"></div></div><span>420</span></div>
+              <div class="hi-bar-row" style="margin-bottom:0;"><span>Fasilitas Pe...</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:36%;"></div></div><span>380</span></div>
+            </div>
+
+            <div class="hi-card">
+              <h3 class="hi-card-title">Sentimen Berdasarkan Aspek</h3>
+              <p class="hi-card-sub">Persentase positif / netral / negatif per aspek</p>
+
+              <div class="hi-stacked-row"><span>Kebersihan</span><div class="hi-stacked-track"><div class="hi-seg-pos" style="width:55%;"></div><div class="hi-seg-neu" style="width:20%;"></div><div class="hi-seg-neg" style="width:25%;"></div></div></div>
+              <div class="hi-stacked-row"><span>Pelayanan</span><div class="hi-stacked-track"><div class="hi-seg-pos" style="width:48%;"></div><div class="hi-seg-neu" style="width:12%;"></div><div class="hi-seg-neg" style="width:40%;"></div></div></div>
+              <div class="hi-stacked-row"><span>Kamar &amp; Fasi...</span><div class="hi-stacked-track"><div class="hi-seg-pos" style="width:52%;"></div><div class="hi-seg-neu" style="width:16%;"></div><div class="hi-seg-neg" style="width:32%;"></div></div></div>
+              <div class="hi-stacked-row"><span>Harga</span><div class="hi-stacked-track"><div class="hi-seg-pos" style="width:38%;"></div><div class="hi-seg-neu" style="width:22%;"></div><div class="hi-seg-neg" style="width:40%;"></div></div></div>
+              <div class="hi-stacked-row"><span>Makanan &amp; M...</span><div class="hi-stacked-track"><div class="hi-seg-pos" style="width:60%;"></div><div class="hi-seg-neu" style="width:18%;"></div><div class="hi-seg-neg" style="width:22%;"></div></div></div>
+              <div class="hi-stacked-row" style="margin-bottom:0;"><span>Fasilitas Pe...</span><div class="hi-stacked-track"><div class="hi-seg-pos" style="width:55%;"></div><div class="hi-seg-neu" style="width:25%;"></div><div class="hi-seg-neg" style="width:20%;"></div></div></div>
+
+              <div class="hi-legend-inline">
+                <span><span class="hi-dot-neg">●</span> Negatif</span>
+                <span><span class="hi-dot-neu">●</span> Netral</span>
+                <span><span class="hi-dot-pos">●</span> Positif</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. INFORMASI HOTEL -->
+        <section id="view-informasi" style="display:none;" aria-label="Informasi Hotel">
+          <div class="hi-page-head">
+            <div>
+              <h2 style="margin:0; font-size:20px; font-weight:700; color:var(--hi-ink);">Informasi Hotel</h2>
+              <p class="hi-page-sub">Kelola informasi umum hotel yang ditampilkan kepada tamu</p>
+            </div>
+            <button type="button" class="hi-btn-outline" id="btn-toggle-edit-hotel" onclick="toggleHotelEditMode()">✎ Edit Informasi</button>
+          </div>
+
+          <div class="hi-card" style="margin-bottom:16px;">
+            <h3 class="hi-card-title" style="margin-bottom:14px;">Identitas Hotel</h3>
+            <div class="hi-grid-2" style="margin-bottom:12px;">
+              <div>
+                <div style="font-size:10.5px; color:var(--hi-ink-muted); text-transform:uppercase;">NAMA HOTEL</div>
+                <strong id="hotel-name-display" style="font-size:13px;">HOTELINS Bali</strong>
+                <input type="text" id="hotel-name-input" class="hi-input" value="HOTELINS Bali" style="display:none; width:100%; margin-top:4px;">
+              </div>
+              <div>
+                <div style="font-size:10.5px; color:var(--hi-ink-muted); text-transform:uppercase;">TAGLINE</div>
+                <strong id="hotel-tagline-display" style="font-size:13px;">Destinasi Menginap Premium di Seminyak, Bali</strong>
+                <input type="text" id="hotel-tagline-input" class="hi-input" value="Destinasi Menginap Premium di Seminyak, Bali" style="display:none; width:100%; margin-top:4px;">
+              </div>
+              <div>
+                <div style="font-size:10.5px; color:var(--hi-ink-muted); text-transform:uppercase;">BINTANG HOTEL</div>
+                <strong style="font-size:13px;">5 Bintang</strong>
+              </div>
+              <div>
+                <div style="font-size:10.5px; color:var(--hi-ink-muted); text-transform:uppercase;">TAHUN BERDIRI</div>
+                <strong style="font-size:13px;">2010</strong>
+              </div>
+              <div>
+                <div style="font-size:10.5px; color:var(--hi-ink-muted); text-transform:uppercase;">TOTAL KAMAR</div>
+                <strong style="font-size:13px;">120 Kamar</strong>
+              </div>
+            </div>
+
+            <div style="border-top:1px solid #f1ede4; padding-top:12px;">
+              <div style="font-size:10.5px; color:var(--hi-ink-muted); text-transform:uppercase; margin-bottom:4px;">DESKRIPSI HOTEL</div>
+              <p id="hotel-desc-display" style="margin:0; font-size:12.5px; color:var(--hi-ink-muted);">
+                HOTELINS adalah hotel bintang lima yang berlokasi di kawasan Seminyak, Bali. Kami hadir untuk memberikan pengalaman menginap yang menggabungkan keanggunan, kenyamanan, dan keramahan khas Indonesia. Didirikan pada tahun 2010, HOTELINS telah menjadi pilihan utama bagi para pelancong bisnis dan wisatawan yang menginginkan akomodasi premium.
+              </p>
+              <textarea id="hotel-desc-input" class="hi-textarea" rows="3" style="display:none; width:100%; margin-top:6px;">HOTELINS adalah hotel bintang lima yang berlokasi di kawasan Seminyak, Bali. Kami hadir untuk memberikan pengalaman menginap yang menggabungkan keanggunan, kenyamanan, dan keramahan khas Indonesia.</textarea>
+            </div>
+
+            <div id="hotel-save-row" style="display:none; margin-top:12px; justify-content:flex-end; gap:8px;">
+              <button type="button" class="hi-btn-primary" onclick="saveHotelInfo()">Simpan Perubahan</button>
+            </div>
+          </div>
+
+          <div class="hi-card" style="margin-bottom:16px;">
+            <h3 class="hi-card-title" style="margin-bottom:14px;">Lokasi &amp; Kontak</h3>
+            <div style="margin-bottom:12px;">
+              <div style="font-size:10.5px; color:var(--hi-ink-muted); text-transform:uppercase;">ALAMAT LENGKAP</div>
+              <strong style="font-size:12.5px;">Jl. Kayu Aya No. 88, Seminyak, Badung, Bali 80361</strong>
+            </div>
+            <div class="hi-grid-2" style="margin-bottom:0;">
+              <div><div style="font-size:10.5px; color:var(--hi-ink-muted); text-transform:uppercase;">TELEPON</div><strong style="font-size:12.5px;">+62 21 5555 8888</strong></div>
+              <div><div style="font-size:10.5px; color:var(--hi-ink-muted); text-transform:uppercase;">EMAIL</div><strong style="font-size:12.5px;">info@hotelins.co.id</strong></div>
+              <div><div style="font-size:10.5px; color:var(--hi-ink-muted); text-transform:uppercase;">WHATSAPP</div><strong style="font-size:12.5px;">+62 812 3456 7890</strong></div>
+              <div><div style="font-size:10.5px; color:var(--hi-ink-muted); text-transform:uppercase;">WEBSITE</div><strong style="font-size:12.5px;">www.hotelins.co.id</strong></div>
+              <div><div style="font-size:10.5px; color:var(--hi-ink-muted); text-transform:uppercase;">INSTAGRAM</div><strong style="font-size:12.5px;">@hotelins.bali</strong></div>
+            </div>
+          </div>
+
+          <div class="hi-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+              <div>
+                <h3 class="hi-card-title">Fasilitas Hotel</h3>
+                <p class="hi-card-sub" style="margin:0;" id="facility-count-label">8 aktif · 0 nonaktif</p>
+              </div>
+              <button type="button" class="hi-btn-primary" onclick="toggleAddFacilityBox()">+ Tambah Fasilitas</button>
+            </div>
+
+            <div id="add-facility-box" style="display:none; background:#fcfbf8; border:1px solid var(--hi-border); border-radius:8px; padding:12px; margin-bottom:14px;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="text" id="new-facility-name" class="hi-input" placeholder="Nama fasilitas baru..." style="flex:1; min-width:180px;">
+                <input type="text" id="new-facility-desc" class="hi-input" placeholder="Deskripsi singkat..." style="flex:2; min-width:220px;">
+                <button type="button" class="hi-btn-primary" onclick="addHotelFacility()">Simpan</button>
+              </div>
+            </div>
+
+            <div class="hi-grid-2" id="hotel-facilities-grid" style="margin-bottom:0;">
+              <div class="hi-card" style="padding:14px;">
+                <strong style="display:block; font-size:13px;">Wi-Fi Gratis</strong>
+                <span style="font-size:11.5px; color:var(--hi-ink-muted);">Koneksi internet berkecepatan tinggi 100 Mbps tersedia di seluruh area hotel, termasuk kamar, lobi, restoran, dan kolam renang.</span>
+              </div>
+              <div class="hi-card" style="padding:14px;">
+                <strong style="display:block; font-size:13px;">Kolam Renang</strong>
+                <span style="font-size:11.5px; color:var(--hi-ink-muted);">Kolam renang outdoor 25×10 meter dilengkapi sun lounger, parasol, dan layanan pool bar. Buka setiap hari pukul 06.00–22.00.</span>
+              </div>
+              <div class="hi-card" style="padding:14px;">
+                <strong style="display:block; font-size:13px;">Restoran &amp; Bar</strong>
+                <span style="font-size:11.5px; color:var(--hi-ink-muted);">Restoran "Sapphire Dining" kapasitas 120 kursi, menyajikan masakan Indonesia dan internasional. Sarapan buffet pukul 06.30–10.00.</span>
+              </div>
+              <div class="hi-card" style="padding:14px;">
+                <strong style="display:block; font-size:13px;">Area Parkir</strong>
+                <span style="font-size:11.5px; color:var(--hi-ink-muted);">Parkir bawah tanah kapasitas 200 kendaraan, dilengkapi CCTV 24 jam dan security. Tersedia layanan valet parking.</span>
+              </div>
+              <div class="hi-card" style="padding:14px;">
+                <strong style="display:block; font-size:13px;">AC Sentral</strong>
+                <span style="font-size:11.5px; color:var(--hi-ink-muted);">Sistem pendingin udara premium dengan kontrol suhu individual di setiap kamar (16–28°C). Teknologi inverter hemat energi.</span>
+              </div>
+              <div class="hi-card" style="padding:14px;">
+                <strong style="display:block; font-size:13px;">Resepsionis 24 Jam</strong>
+                <span style="font-size:11.5px; color:var(--hi-ink-muted);">Tim resepsionis profesional siap melayani check-in, check-out, dan segala kebutuhan tamu kapan saja. Multi-bahasa: Indonesia &amp; Inggris.</span>
+              </div>
+              <div class="hi-card" style="padding:14px;">
+                <strong style="display:block; font-size:13px;">Pusat Kebugaran</strong>
+                <span style="font-size:11.5px; color:var(--hi-ink-muted);">Gym modern berperalatan lengkap termasuk treadmill, elliptical, free weights, dan yoga room. Tersedia instruktur personal atas permintaan.</span>
+              </div>
+              <div class="hi-card" style="padding:14px;">
+                <strong style="display:block; font-size:13px;">Spa &amp; Wellness</strong>
+                <span style="font-size:11.5px; color:var(--hi-ink-muted);">Layanan spa lengkap dengan terapis berpengalaman. Nikmati pijat tradisional Jawa, aromaterapi, dan perawatan wajah dalam suasana tenang.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. MANAJEMEN SENTIMEN -->
+        <section id="view-manajemen" style="display:none;" aria-label="Manajemen Sentimen">
+          <div class="hi-page-head">
+            <div>
+              <h2 style="margin:0; font-size:20px; font-weight:700; color:var(--hi-ink);">Manajemen Sentimen</h2>
+              <p class="hi-page-sub">Kelola ulasan tamu, analisis sentimen, dan aspek terdeteksi</p>
+            </div>
+          </div>
+
+          <div class="hi-filter-bar">
+            <input type="text" id="mgmt-search" class="hi-input" placeholder="Cari nama tamu atau isi ulasan..." style="flex:1; min-width:220px;" oninput="renderSentimentTable()">
+            <select id="mgmt-aspect" class="hi-select" onchange="renderSentimentTable()">
+              <option value="all">Semua Aspek</option>
+              <option value="Kebersihan">Kebersihan</option>
+              <option value="Pelayanan">Pelayanan</option>
+              <option value="Kamar &amp; Fasilitas">Kamar &amp; Fasilitas</option>
+              <option value="Lokasi">Lokasi</option>
+              <option value="Harga">Harga</option>
+            </select>
+            <select id="mgmt-rating" class="hi-select" onchange="renderSentimentTable()">
+              <option value="all">Semua Rating</option>
+              <option value="5">5 Bintang</option>
+              <option value="4">4 Bintang</option>
+              <option value="3">3 Bintang</option>
+              <option value="2">2 Bintang</option>
+              <option value="1">1 Bintang</option>
+            </select>
+          </div>
+
+          <div class="hi-card" style="padding:0;">
+            <div class="hi-table-wrap">
+              <table class="hi-table">
+                <thead>
+                  <tr>
+                    <th>Tamu</th>
+                    <th>Rating</th>
+                    <th>Ulasan</th>
+                    <th>Ringkasan Sentimen</th>
+                    <th>Aspek Terdeteksi</th>
+                    <th>Tanggal</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="sentiment-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3B. DETAIL SENTIMEN (ABSA) -->
+        <section id="view-detail-sentimen" style="display:none;" aria-label="Detail Sentimen">
+          <div class="hi-page-head">
+            <div>
+              <h2 style="margin:0; font-size:20px; font-weight:700; color:var(--hi-ink);">Detail Sentimen</h2>
+              <p class="hi-page-sub" id="detail-sub-label">Analisis Aspect-Based Sentiment Analysis (ABSA)</p>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <button type="button" class="hi-btn-outline" style="border:0; background:transparent; padding-left:0;" onclick="navigateAdmin('manajemen')">
+              ← Kembali ke Manajemen Sentimen
+            </button>
+          </div>
+
+          <div class="hi-card" style="margin-bottom:16px;" id="detail-review-summary"></div>
+
+          <div class="hi-card" style="margin-bottom:16px;" id="detail-absa-card"></div>
+
+          <div style="display:flex; gap:10px; align-items:center;">
+            <button type="button" class="hi-btn-outline" onclick="navigateAdmin('manajemen')">← Kembali</button>
+            <button type="button" class="hi-btn-primary" onclick="navigateAdmin('keluhan')">Lihat Semua Indikasi Keluhan</button>
+          </div>
+        </section>
+
+        <!-- 4. ANALISIS SENTIMEN -->
+        <section id="view-analisis-sentimen" style="display:none;" aria-label="Analisis Sentimen">
+          <div class="hi-page-head">
+            <div>
+              <h2 style="margin:0; font-size:20px; font-weight:700; color:var(--hi-ink);">Analisis Sentimen</h2>
+              <p class="hi-page-sub">Analisis distribusi dan tren sentimen ulasan tamu HOTELINS</p>
+            </div>
+          </div>
+
+          <div class="hi-filter-bar">
+            <span style="font-size:12px; color:var(--hi-ink-muted);">Filter:</span>
+            <select class="hi-select" id="ana-period">
+              <option value="6m">6 Bulan Terakhir</option>
+              <option value="12m">12 Bulan Terakhir</option>
+            </select>
+            <select class="hi-select" id="ana-rating">
+              <option value="all">Semua Rating</option>
+              <option value="5">5 Bintang</option>
+              <option value="4">4 Bintang</option>
+              <option value="3">3 Bintang</option>
+              <option value="2">2 Bintang</option>
+              <option value="1">1 Bintang</option>
+            </select>
+            <select class="hi-select" id="ana-aspect">
+              <option value="all">Semua Aspek</option>
+              <option value="Kebersihan">Kebersihan</option>
+              <option value="Pelayanan">Pelayanan</option>
+              <option value="Kamar &amp; Fasilitas">Kamar &amp; Fasilitas</option>
+              <option value="Lokasi">Lokasi</option>
+            </select>
+          </div>
+
+          <div class="hi-kpi-3">
+            <div class="hi-kpi-card">
+              <div class="hi-kpi-top"><span style="font-size:20px; font-weight:700; color:var(--hi-ink);">62%</span><span class="hi-dot-pos">●</span></div>
+              <div style="font-size:12px; font-weight:600;">Sentimen Aspek Positif</div>
+              <div class="hi-kpi-meta">744 ulasan · Tamu merasa puas</div>
+            </div>
+            <div class="hi-kpi-card">
+              <div class="hi-kpi-top"><span style="font-size:20px; font-weight:700; color:var(--hi-ink);">7%</span><span class="hi-dot-neu">●</span></div>
+              <div style="font-size:12px; font-weight:600;">Sentimen Aspek Netral</div>
+              <div class="hi-kpi-meta">84 ulasan · Respon biasa saja</div>
+            </div>
+            <div class="hi-kpi-card">
+              <div class="hi-kpi-top"><span style="font-size:20px; font-weight:700; color:var(--hi-ink);">31%</span><span class="hi-dot-neg">●</span></div>
+              <div style="font-size:12px; font-weight:600;">Sentimen Aspek Negatif</div>
+              <div class="hi-kpi-meta">372 ulasan · Perlu perhatian</div>
+            </div>
+          </div>
+
+          <div class="hi-grid-2">
+            <div class="hi-card">
+              <h3 class="hi-card-title">Distribusi Sentimen Pada Aspek Yang Terdeteksi</h3>
+              <p class="hi-card-sub">Proporsi dari total 1.200 ulasan</p>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+                <div style="width:128px; height:128px; border-radius:999px; background:conic-gradient(#16a34a 0% 62%, #eab308 62% 69%, #ef4444 69% 100%); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  <div style="width:72px; height:72px; border-radius:999px; background:#ffffff;"></div>
+                </div>
+                <div style="flex:1; font-size:12px;">
+                  <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span><span class="hi-dot-pos">●</span> Positif</span><strong>62%</strong></div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span><span class="hi-dot-neu">●</span> Netral</span><strong>7%</strong></div>
+                  <div style="display:flex; justify-content:space-between;"><span><span class="hi-dot-neg">●</span> Negatif</span><strong>31%</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hi-card">
+              <h3 class="hi-card-title">Sentimen Berdasarkan Rating</h3>
+              <p class="hi-card-sub">Komposisi sentimen per kelompok bintang</p>
+              <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; align-items:end; height:120px; padding-top:16px; text-align:center; font-size:11px;">
+                <div><div style="height:82px; border-radius:6px; overflow:hidden; display:flex; flex-direction:column;"><span style="height:86%; background:#16a34a;"></span><span style="height:10%; background:#eab308;"></span><span style="height:4%; background:#ef4444;"></span></div><div style="margin-top:4px;">5 ★</div></div>
+                <div><div style="height:82px; border-radius:6px; overflow:hidden; display:flex; flex-direction:column;"><span style="height:70%; background:#16a34a;"></span><span style="height:18%; background:#eab308;"></span><span style="height:12%; background:#ef4444;"></span></div><div style="margin-top:4px;">4 ★</div></div>
+                <div><div style="height:82px; border-radius:6px; overflow:hidden; display:flex; flex-direction:column;"><span style="height:32%; background:#16a34a;"></span><span style="height:38%; background:#eab308;"></span><span style="height:30%; background:#ef4444;"></span></div><div style="margin-top:4px;">3 ★</div></div>
+                <div><div style="height:82px; border-radius:6px; overflow:hidden; display:flex; flex-direction:column;"><span style="height:12%; background:#16a34a;"></span><span style="height:22%; background:#eab308;"></span><span style="height:66%; background:#ef4444;"></span></div><div style="margin-top:4px;">2 ★</div></div>
+                <div><div style="height:82px; border-radius:6px; overflow:hidden; display:flex; flex-direction:column;"><span style="height:6%; background:#16a34a;"></span><span style="height:10%; background:#eab308;"></span><span style="height:84%; background:#ef4444;"></span></div><div style="margin-top:4px;">1 ★</div></div>
+              </div>
+              <div class="hi-legend-inline">
+                <span><span class="hi-dot-neg">●</span> Negatif</span>
+                <span><span class="hi-dot-neu">●</span> Netral</span>
+                <span><span class="hi-dot-pos">●</span> Positif</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hi-card" style="margin-bottom:16px;">
+            <h3 class="hi-card-title">Tren Sentimen Bulanan</h3>
+            <p class="hi-card-sub">Perubahan sentimen dari bulan ke bulan (dalam %)</p>
+            <svg viewBox="0 0 700 150" style="width:100%; height:150px;" aria-label="Grafik Tren Sentimen Bulanan">
+              <line x1="40" y1="20" x2="680" y2="20" stroke="#f1ede4" />
+              <line x1="40" y1="55" x2="680" y2="55" stroke="#f1ede4" />
+              <line x1="40" y1="90" x2="680" y2="90" stroke="#f1ede4" />
+              <line x1="40" y1="125" x2="680" y2="125" stroke="#e5dfd3" />
+              <polyline fill="none" stroke="#16a34a" stroke-width="2" points="60,46 180,44 300,48 420,42 540,40 660,38" />
+              <polyline fill="none" stroke="#ef4444" stroke-width="2" points="60,86 180,88 300,85 420,89 540,86 660,84" />
+              <polyline fill="none" stroke="#eab308" stroke-width="2" points="60,114 180,115 300,113 420,115 540,114 660,113" />
+              <text x="60" y="142" font-size="10" fill="#5b687c" text-anchor="middle">Jun</text>
+              <text x="180" y="142" font-size="10" fill="#5b687c" text-anchor="middle">Jul</text>
+              <text x="300" y="142" font-size="10" fill="#5b687c" text-anchor="middle">Agu</text>
+              <text x="420" y="142" font-size="10" fill="#5b687c" text-anchor="middle">Sep</text>
+              <text x="540" y="142" font-size="10" fill="#5b687c" text-anchor="middle">Okt</text>
+              <text x="660" y="142" font-size="10" fill="#5b687c" text-anchor="middle">Nov</text>
+            </svg>
+          </div>
+
+          <div class="hi-card" style="margin-bottom:16px;">
+            <h3 class="hi-card-title">Perbandingan Sentimen Aspek Positif vs Negatif per Bulan</h3>
+            <p class="hi-card-sub">Jumlah ulasan positif dan negatif absolut per bulan</p>
+            <div style="display:grid; grid-template-columns:repeat(6, 1fr); gap:12px; align-items:end; height:120px; padding-top:16px; text-align:center; font-size:11px;">
+              <div><div style="display:flex; gap:3px; justify-content:center; align-items:flex-end; height:84px;"><span style="width:12px; height:76px; background:#16a34a; border-radius:3px 3px 0 0;"></span><span style="width:12px; height:32px; background:#ef4444; border-radius:3px 3px 0 0;"></span></div><div style="margin-top:6px;">Jun</div></div>
+              <div><div style="display:flex; gap:3px; justify-content:center; align-items:flex-end; height:84px;"><span style="width:12px; height:78px; background:#16a34a; border-radius:3px 3px 0 0;"></span><span style="width:12px; height:30px; background:#ef4444; border-radius:3px 3px 0 0;"></span></div><div style="margin-top:6px;">Jul</div></div>
+              <div><div style="display:flex; gap:3px; justify-content:center; align-items:flex-end; height:84px;"><span style="width:12px; height:82px; background:#16a34a; border-radius:3px 3px 0 0;"></span><span style="width:12px; height:35px; background:#ef4444; border-radius:3px 3px 0 0;"></span></div><div style="margin-top:6px;">Agu</div></div>
+              <div><div style="display:flex; gap:3px; justify-content:center; align-items:flex-end; height:84px;"><span style="width:12px; height:79px; background:#16a34a; border-radius:3px 3px 0 0;"></span><span style="width:12px; height:31px; background:#ef4444; border-radius:3px 3px 0 0;"></span></div><div style="margin-top:6px;">Sep</div></div>
+              <div><div style="display:flex; gap:3px; justify-content:center; align-items:flex-end; height:84px;"><span style="width:12px; height:75px; background:#16a34a; border-radius:3px 3px 0 0;"></span><span style="width:12px; height:29px; background:#ef4444; border-radius:3px 3px 0 0;"></span></div><div style="margin-top:6px;">Okt</div></div>
+              <div><div style="display:flex; gap:3px; justify-content:center; align-items:flex-end; height:84px;"><span style="width:12px; height:80px; background:#16a34a; border-radius:3px 3px 0 0;"></span><span style="width:12px; height:28px; background:#ef4444; border-radius:3px 3px 0 0;"></span></div><div style="margin-top:6px;">Nov</div></div>
+            </div>
+          </div>
+
+          <div class="hi-card" style="margin-bottom:0;">
+            <h3 class="hi-card-title">Distribusi Rating Tamu</h3>
+            <p class="hi-card-sub">Jumlah ulasan per kategori bintang</p>
+            <div class="hi-bar-row"><span>5 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:80%;"></div></div><span>480 ulasan</span></div>
+            <div class="hi-bar-row"><span>4 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:60%;"></div></div><span>360 ulasan</span></div>
+            <div class="hi-bar-row"><span>3 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-gold" style="width:34%;"></div></div><span>204 ulasan</span></div>
+            <div class="hi-bar-row"><span>2 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-red" style="width:18%;"></div></div><span>108 ulasan</span></div>
+            <div class="hi-bar-row" style="margin-bottom:0;"><span>1 ★</span><div class="hi-bar-track"><div class="hi-bar-fill-red" style="width:10%;"></div></div><span>48 ulasan</span></div>
+          </div>
+        </section>
+
+        <!-- 5. ANALISIS ASPEK -->
+        <section id="view-analisis-aspek" style="display:none;" aria-label="Analisis Aspek">
+          <div class="hi-page-head">
+            <div>
+              <h2 style="margin:0; font-size:20px; font-weight:700; color:var(--hi-ink);">Analisis Aspek</h2>
+              <p class="hi-page-sub">Analisis sentimen berdasarkan 7 aspek tetap dalam sistem ABSA</p>
+            </div>
+          </div>
+
+          <div class="hi-kpi-4">
+            <div class="hi-kpi-card"><div class="hi-kpi-val">7</div><div class="hi-kpi-meta">Total Aspek · Aspek yang dianalisis</div></div>
+            <div class="hi-kpi-card"><div style="font-size:15px; font-weight:700;">Kamar &amp; Fasilitas</div><div class="hi-kpi-meta">Aspek Terbanyak · 960 penyebutan</div></div>
+            <div class="hi-kpi-card"><div style="font-size:15px; font-weight:700;">Lokasi</div><div class="hi-kpi-meta">Positif Tertinggi · 68% positif</div></div>
+            <div class="hi-kpi-card"><div style="font-size:15px; font-weight:700;">2 Aspek</div><div class="hi-kpi-meta">Negatif Tertinggi (&gt;40%) · Pelayanan &amp; Harga</div></div>
+          </div>
+
+          <div class="hi-card" style="margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <div>
+                <h3 class="hi-card-title">Detail Setiap Aspek</h3>
+                <p class="hi-card-sub" style="margin:0;">Klik kartu untuk melihat detail</p>
+              </div>
+              <div class="hi-seg-switch" id="aspect-metric-switch">
+                <button type="button" class="hi-seg-btn is-active" onclick="setAspectMetricMode('total', this)">Total</button>
+                <button type="button" class="hi-seg-btn" onclick="setAspectMetricMode('pos', this)">Positif</button>
+                <button type="button" class="hi-seg-btn" onclick="setAspectMetricMode('neg', this)">Negatif</button>
+              </div>
+            </div>
+
+            <div class="hi-aspect-detail-grid" id="aspect-detail-cards"></div>
+          </div>
+
+          <div class="hi-grid-2">
+            <div class="hi-card">
+              <h3 class="hi-card-title">Jumlah Sentimen per Aspek</h3>
+              <p class="hi-card-sub">Total penyebutan aspek dalam seluruh ulasan</p>
+              <div class="hi-bar-row"><span>Kamar &amp; Fa...</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:95%;"></div></div><span>960</span></div>
+              <div class="hi-bar-row"><span>Pelayanan</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:87%;"></div></div><span>880</span></div>
+              <div class="hi-bar-row"><span>Kebersihan</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:73%;"></div></div><span>740</span></div>
+              <div class="hi-bar-row"><span>Lokasi</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:52%;"></div></div><span>520</span></div>
+              <div class="hi-bar-row"><span>Harga</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:48%;"></div></div><span>480</span></div>
+              <div class="hi-bar-row"><span>Makanan &amp; ...</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:42%;"></div></div><span>420</span></div>
+              <div class="hi-bar-row" style="margin-bottom:0;"><span>Fasilitas ...</span><div class="hi-bar-track"><div class="hi-bar-fill-navy" style="width:38%;"></div></div><span>380</span></div>
+            </div>
+
+            <div class="hi-card">
+              <h3 class="hi-card-title">Sentimen per Aspek (%)</h3>
+              <p class="hi-card-sub">Perbandingan positif, netral, negatif per aspek</p>
+              <div class="hi-stacked-row"><span>Kamar &amp; Fa...</span><div class="hi-stacked-track"><div class="hi-seg-pos" style="width:52%;"></div><div class="hi-seg-neu" style="width:16%;"></div><div class="hi-seg-neg" style="width:32%;"></div></div></div>
+              <div class="hi-stacked-row"><span>Pelayanan</span><div class="hi-stacked-track"><div class="hi-seg-pos" style="width:48%;"></div><div class="hi-seg-neu" style="width:12%;"></div><div class="hi-seg-neg" style="width:40%;"></div></div></div>
+              <div class="hi-stacked-row"><span>Kebersihan</span><div class="hi-stacked-track"><div class="hi-seg-pos" style="width:55%;"></div><div class="hi-seg-neu" style="width:20%;"></div><div class="hi-seg-neg" style="width:25%;"></div></div></div>
+              <div class="hi-stacked-row"><span>Lokasi</span><div class="hi-stacked-track"><div class="hi-seg-pos" style="width:68%;"></div><div class="hi-seg-neu" style="width:18%;"></div><div class="hi-seg-neg" style="width:14%;"></div></div></div>
+              <div class="hi-stacked-row"><span>Harga</span><div class="hi-stacked-track"><div class="hi-seg-pos" style="width:38%;"></div><div class="hi-seg-neu" style="width:22%;"></div><div class="hi-seg-neg" style="width:40%;"></div></div></div>
+              <div class="hi-stacked-row"><span>Makanan &amp; ...</span><div class="hi-stacked-track"><div class="hi-seg-pos" style="width:60%;"></div><div class="hi-seg-neu" style="width:18%;"></div><div class="hi-seg-neg" style="width:22%;"></div></div></div>
+              <div class="hi-stacked-row" style="margin-bottom:0;"><span>Fasilitas ...</span><div class="hi-stacked-track"><div class="hi-seg-pos" style="width:55%;"></div><div class="hi-seg-neu" style="width:25%;"></div><div class="hi-seg-neg" style="width:20%;"></div></div></div>
+            </div>
+          </div>
+
+          <div class="hi-card" style="margin-bottom:16px;">
+            <h3 class="hi-card-title">Radar Sentimen per Aspek</h3>
+            <p class="hi-card-sub">Perbandingan positif vs negatif dalam bentuk radar</p>
+            <div style="display:flex; justify-content:center;">
+              <svg viewBox="0 0 260 210" style="width:260px; height:210px;" aria-label="Radar Sentimen per Aspek">
+                <polygon points="130,25 198,58 214,132 166,184 94,184 46,132 62,58" fill="none" stroke="#e5dfd3" />
+                <polygon points="130,52 174,74 185,122 154,156 106,156 75,122 86,74" fill="none" stroke="#ece7dc" />
+                <polygon points="130,34 190,64 196,128 160,170 102,168 62,126 74,66" fill="rgba(22,163,74,0.16)" stroke="#16a34a" stroke-width="1.5" />
+                <polygon points="130,92 156,104 164,126 144,142 118,142 100,126 108,104" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="1.5" />
+                <text x="130" y="15" font-size="9" fill="#5b687c" text-anchor="middle">Lokasi</text>
+                <text x="208" y="56" font-size="9" fill="#5b687c">Kebersihan</text>
+                <text x="220" y="135" font-size="9" fill="#5b687c">Pelayanan</text>
+                <text x="166" y="198" font-size="9" fill="#5b687c" text-anchor="middle">Kamar &amp; Fasilitas</text>
+                <text x="90" y="198" font-size="9" fill="#5b687c" text-anchor="middle">Harga</text>
+                <text x="38" y="135" font-size="9" fill="#5b687c" text-anchor="end">Makanan &amp; Minuman</text>
+                <text x="52" y="56" font-size="9" fill="#5b687c" text-anchor="end">Fasilitas Pendukung</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="hi-card" style="padding:0;">
+            <div style="padding:16px 18px 8px;">
+              <h3 class="hi-card-title">Tabel Ringkasan Aspek</h3>
+            </div>
+            <div class="hi-table-wrap">
+              <table class="hi-table">
+                <thead>
+                  <tr>
+                    <th>Aspek</th>
+                    <th>Total Penyebutan</th>
+                    <th>Positif</th>
+                    <th>Netral</th>
+                    <th>Negatif</th>
+                    <th>Distribusi</th>
+                  </tr>
+                </thead>
+                <tbody id="aspect-summary-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. INDIKASI KELUHAN -->
+        <section id="view-keluhan" style="display:none;" aria-label="Indikasi Keluhan">
+          <div class="hi-page-head">
+            <div>
+              <h2 style="margin:0; font-size:20px; font-weight:700; color:var(--hi-ink);">Indikasi Keluhan</h2>
+              <p class="hi-page-sub">Identifikasi dan tindak lanjut ulasan tamu yang mengindikasikan keluhan</p>
+            </div>
+          </div>
+
+          <div class="hi-kpi-4">
+            <div class="hi-kpi-card"><div class="hi-kpi-val" style="color:#dc2626;">5</div><div class="hi-kpi-meta">Total Keluhan · dari 1.200 ulasan</div></div>
+            <div class="hi-kpi-card"><div style="font-size:15px; font-weight:700;">Pelayanan</div><div class="hi-kpi-meta">Aspek Terbanyak · 2 keluhan</div></div>
+            <div class="hi-kpi-card"><div style="font-size:15px; font-weight:700;">2.6 ★</div><div class="hi-kpi-meta">Rating Rata-rata · dari ulasan ber-keluhan</div></div>
+            <div class="hi-kpi-card"><div style="font-size:15px; font-weight:700;">2</div><div class="hi-kpi-meta">Perlu Tindakan · rating ≤ 2 bintang</div></div>
+          </div>
+
+          <div class="hi-card" style="margin-bottom:16px;">
+            <h3 class="hi-card-title">Aspek Paling Banyak Dikeluhkan</h3>
+            <p class="hi-card-sub">Jumlah keluhan per aspek dari seluruh indikasi keluhan</p>
+            <div class="hi-bar-row"><span>1 Pelayanan</span><div class="hi-bar-track"><div class="hi-bar-fill-red" style="width:100%;"></div></div><span>2</span></div>
+            <div class="hi-bar-row"><span>2 Kebersihan</span><div class="hi-bar-track"><div class="hi-bar-fill-red" style="width:50%;"></div></div><span>1</span></div>
+            <div class="hi-bar-row"><span>3 Kamar &amp; Fasilitas</span><div class="hi-bar-track"><div class="hi-bar-fill-red" style="width:50%;"></div></div><span>1</span></div>
+            <div class="hi-bar-row" style="margin-bottom:0;"><span>4 Harga</span><div class="hi-bar-track"><div class="hi-bar-fill-red" style="width:50%;"></div></div><span>1</span></div>
+          </div>
+
+          <div class="hi-filter-bar">
+            <input type="text" id="complaint-search" class="hi-input" placeholder="Cari tamu atau isi keluhan..." style="flex:1; min-width:220px;" oninput="renderComplaintsList()">
+            <select id="complaint-aspect" class="hi-select" onchange="renderComplaintsList()">
+              <option value="all">Semua Aspek</option>
+              <option value="Pelayanan">Pelayanan</option>
+              <option value="Kebersihan">Kebersihan</option>
+              <option value="Kamar &amp; Fasilitas">Kamar &amp; Fasilitas</option>
+              <option value="Harga">Harga</option>
+            </select>
+            <select id="complaint-rating" class="hi-select" onchange="renderComplaintsList()">
+              <option value="all">Semua Rating</option>
+              <option value="4">4 Bintang</option>
+              <option value="3">3 Bintang</option>
+              <option value="2">2 Bintang</option>
+              <option value="1">1 Bintang</option>
+            </select>
+          </div>
+
+          <div id="complaint-count-label" style="font-size:12px; color:var(--hi-ink-muted); margin-bottom:12px;">Menampilkan 5 dari 5 keluhan</div>
+
+          <div id="complaints-list-container" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </section>
+
+        <!-- 7. UPLOAD DATA -->
+        <section id="view-upload" style="display:none;" aria-label="Upload Data">
+          <div class="hi-page-head">
+            <div>
+              <h2 style="margin:0; font-size:20px; font-weight:700; color:var(--hi-ink);">Upload Data</h2>
+              <p class="hi-page-sub">Impor data ulasan tamu dalam format CSV atau JSON untuk dianalisis sistem ABSA</p>
+            </div>
+          </div>
+
+          <div class="hi-card" style="margin-bottom:16px; background:#f8fafc;">
+            <strong style="font-size:12.5px; color:var(--hi-navy);">ℹ Format yang diterima: CSV (.csv) dan JSON (.json)</strong>
+          </div>
+
+          <div class="hi-card" style="margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <h3 class="hi-card-title">Ekspor Data</h3>
+                <p class="hi-card-sub" style="margin:0;">Unduh dataset ulasan dan hasil analisis aspek</p>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="hi-seg-switch">
+                  <button type="button" class="hi-seg-btn is-active" id="export-fmt-csv" onclick="setExportFormat('csv')">CSV</button>
+                  <button type="button" class="hi-seg-btn" id="export-fmt-json" onclick="setExportFormat('json')">JSON</button>
+                </div>
+                <button type="button" class="hi-btn-gold" onclick="downloadExportData()">↓ Unduh Hasil</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hi-card">
+            <h3 class="hi-card-title" style="margin-bottom:12px;">Upload File</h3>
+
+            <input type="file" id="upload-file-input" accept=".csv,.json,application/json,text/csv" style="display:none;" onchange="handleFileUpload(this.files)">
+
+            <div
+              class="hi-dropzone"
+              id="upload-dropzone"
+              onclick="document.getElementById('upload-file-input').click()"
+              ondragover="handleDragOver(event)"
+              ondragleave="handleDragLeave(event)"
+              ondrop="handleDropFile(event)"
+            >
+              <div style="font-size:20px; color:var(--hi-ink-muted); margin-bottom:6px;">⇪</div>
+              <div style="font-size:13px; font-weight:600; color:var(--hi-ink);">Drag &amp; drop file, atau klik untuk memilih</div>
+              <div style="font-size:11.5px; color:var(--hi-ink-muted); margin-top:2px;">CSV atau JSON · Maks. 10 MB</div>
+            </div>
+
+            <div class="hi-feedback-msg" id="upload-feedback" role="status" aria-live="polite"></div>
+
+            <div id="uploaded-preview-wrap" style="display:none; margin-top:16px;">
+              <h4 style="margin:0 0 8px; font-size:13px; color:var(--hi-navy);">Pratinjau Data Terunggah</h4>
+              <div class="hi-table-wrap">
+                <table class="hi-table">
+                  <thead>
+                    <tr>
+                      <th>Tamu</th>
+                      <th>Rating</th>
+                      <th>Ulasan</th>
+                      <th>Sentimen</th>
+                    </tr>
+                  </thead>
+                  <tbody id="uploaded-preview-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    var adminReviews = [
+      {
+        id: 'REV-0001',
+        initials: 'AR',
+        name: 'Anisa Rahayu',
+        date: '15 Nov 2024',
+        stars: 5,
+        sentiment: 'Positif',
+        summaryCounts: '4 Pos',
+        quote: 'Hotel yang luar biasa! Kamar sangat bersih dan nyaman, pelayanan staf sangat ramah dan profesional. Kolam renang juga terawat.',
+        aspects: ['Kebersihan', 'Pelayanan', 'Kamar & Fasilitas', 'Fasilitas Pendukung'],
+        absa: {
+          'Kebersihan': 'Positif',
+          'Pelayanan': 'Positif',
+          'Kamar & Fasilitas': 'Positif',
+          'Fasilitas Pendukung': 'Positif',
+          'Lokasi': 'Tidak Disebut',
+          'Harga': 'Tidak Disebut',
+          'Makanan & Minuman': 'Tidak Disebut'
+        }
+      },
+      {
+        id: 'REV-0002',
+        initials: 'BS',
+        name: 'Budi Santoso',
+        date: '8 Nov 2024',
+        stars: 4,
+        sentiment: 'Positif',
+        summaryCounts: '2 Pos · 1 Neg · 2 Net',
+        quote: 'Lokasi sangat strategis, dekat pantai Seminyak. Restoran hotelnya enak. Hanya saja AC di kamar sedikit berisik.',
+        aspects: ['Lokasi', 'Kamar & Fasilitas', 'Makanan & Minuman'],
+        absa: {
+          'Lokasi': 'Positif',
+          'Makanan & Minuman': 'Positif',
+          'Kamar & Fasilitas': 'Negatif',
+          'Kebersihan': 'Tidak Disebut',
+          'Pelayanan': 'Tidak Disebut',
+          'Harga': 'Tidak Disebut',
+          'Fasilitas Pendukung': 'Tidak Disebut'
+        }
+      },
+      {
+        id: 'REV-0003',
+        initials: 'CD',
+        name: 'Citra Dewi',
+        date: '2 Nov 2024',
+        stars: 5,
+        sentiment: 'Positif',
+        summaryCounts: '5 Pos',
+        quote: 'Pengalaman menginap tidak terlupakan! Kolam renang bersih dan luas. Sarapan sangat bervariasi dan lezat.',
+        aspects: ['Kebersihan', 'Pelayanan', 'Makanan & Minuman'],
+        absa: {
+          'Kebersihan': 'Positif',
+          'Pelayanan': 'Positif',
+          'Makanan & Minuman': 'Positif',
+          'Kamar & Fasilitas': 'Positif',
+          'Fasilitas Pendukung': 'Positif',
+          'Lokasi': 'Tidak Disebut',
+          'Harga': 'Tidak Disebut'
+        }
+      },
+      {
+        id: 'REV-0004',
+        initials: 'DP',
+        name: 'Dicky Prasetyo',
+        date: '28 Okt 2024',
+        stars: 3,
+        sentiment: 'Netral',
+        summaryCounts: '3 Pos · 1 Neg',
+        quote: 'Kamarnya nyaman dan bersih, tetapi pelayanan resepsionis lambat. Waktu check-in menunggu hampir 1 jam.',
+        aspects: ['Lokasi', 'Kebersihan', 'Pelayanan'],
+        absa: {
+          'Kebersihan': 'Positif',
+          'Kamar & Fasilitas': 'Positif',
+          'Pelayanan': 'Negatif',
+          'Lokasi': 'Tidak Disebut',
+          'Harga': 'Tidak Disebut',
+          'Makanan & Minuman': 'Tidak Disebut',
+          'Fasilitas Pendukung': 'Tidak Disebut'
+        }
+      },
+      {
+        id: 'REV-0005',
+        initials: 'ES',
+        name: 'Eka Sari',
+        date: '20 Okt 2024',
+        stars: 5,
+        sentiment: 'Positif',
+        summaryCounts: '4 Pos',
+        quote: 'Sangat puas! Staf sangat sigap dan helpful. Kamar bersih dan harum.',
+        aspects: ['Lokasi', 'Kebersihan', 'Pelayanan'],
+        absa: {
+          'Pelayanan': 'Positif',
+          'Kebersihan': 'Positif',
+          'Kamar & Fasilitas': 'Positif',
+          'Lokasi': 'Tidak Disebut',
+          'Harga': 'Tidak Disebut',
+          'Makanan & Minuman': 'Tidak Disebut',
+          'Fasilitas Pendukung': 'Tidak Disebut'
+        }
+      },
+      {
+        id: 'REV-0006',
+        initials: 'FH',
+        name: 'Fahmi Hidayat',
+        date: '15 Okt 2024',
+        stars: 2,
+        sentiment: 'Negatif',
+        summaryCounts: '4 Neg',
+        quote: 'Kamar kurang bersih, ditemukan beberapa noda di karpet. Pelayanan slow response saat diminta bantuan.',
+        aspects: ['Kebersihan', 'Pelayanan', 'Kamar & Fasilitas'],
+        absa: {
+          'Kebersihan': 'Negatif',
+          'Pelayanan': 'Negatif',
+          'Kamar & Fasilitas': 'Negatif',
+          'Lokasi': 'Tidak Disebut',
+          'Harga': 'Tidak Disebut',
+          'Makanan & Minuman': 'Tidak Disebut',
+          'Fasilitas Pendukung': 'Tidak Disebut'
+        }
+      }
+    ];
+
+    var complaintsData = [
+      {
+        id: 'REV-0002',
+        initials: 'BS',
+        name: 'Budi Santoso',
+        date: '8 Nov 2024',
+        stars: 4,
+        aspect: 'Kamar & Fasilitas',
+        quote: 'Lokasi sangat strategis, dekat pantai Seminyak. Restoran hotelnya enak. Hanya saja AC di kamar sedikit berisik.'
+      },
+      {
+        id: 'REV-0004',
+        initials: 'DP',
+        name: 'Dicky Prasetyo',
+        date: '28 Okt 2024',
+        stars: 3,
+        aspect: 'Pelayanan',
+        quote: 'Kamarnya nyaman dan bersih, tetapi pelayanan resepsionis lambat. Waktu check-in menunggu hampir 1 jam.'
+      },
+      {
+        id: 'REV-0006',
+        initials: 'FH',
+        name: 'Fahmi Hidayat',
+        date: '15 Okt 2024',
+        stars: 2,
+        aspect: 'Kebersihan',
+        quote: 'Kamar kurang bersih, ditemukan beberapa noda di karpet. Pelayanan slow response saat diminta bantuan.'
+      },
+      {
+        id: 'REV-0007',
+        initials: 'HK',
+        name: 'Hendra Kurniawan',
+        date: '5 Okt 2024',
+        stars: 2,
+        aspect: 'Pelayanan',
+        quote: 'Sangat kecewa, kamar tidak sesuai pesanan, AC rusak, staf tidak responsif menangani keluhan.'
+      },
+      {
+        id: 'REV-0008',
+        initials: 'KS',
+        name: 'Kartika Sari',
+        date: '18 Sep 2024',
+        stars: 3,
+        aspect: 'Harga',
+        quote: 'Standard room cukup nyaman tapi agak sempit dan tarif kamar terasa kurang sebanding dengan pilihan menu sarapan.'
+      }
+    ];
+
+    var aspectsSummaryData = [
+      { name: 'Kamar & Fasilitas', total: 960, pos: 52, neu: 16, neg: 32 },
+      { name: 'Pelayanan', total: 880, pos: 48, neu: 12, neg: 40 },
+      { name: 'Kebersihan', total: 740, pos: 55, neu: 20, neg: 25 },
+      { name: 'Lokasi', total: 520, pos: 68, neu: 18, neg: 14 },
+      { name: 'Harga', total: 480, pos: 38, neu: 22, neg: 40 },
+      { name: 'Makanan & Minuman', total: 420, pos: 60, neu: 18, neg: 22 },
+      { name: 'Fasilitas Pendukung', total: 380, pos: 55, neu: 25, neg: 20 }
+    ];
+
+    var adminPageTitles = {
+      'dashboard': 'Dashboard',
+      'informasi': 'Informasi Hotel',
+      'manajemen': 'Manajemen Sentimen',
+      'detail-sentimen': 'Detail Sentimen',
+      'analisis-sentimen': 'Analisis Sentimen',
+      'analisis-aspek': 'Analisis Aspek',
+      'keluhan': 'Indikasi Keluhan',
+      'upload': 'Upload Data'
+    };
+
+    var selectedAspectName = 'Kamar & Fasilitas';
+    var aspectMetricMode = 'total';
+    var selectedExportFormat = 'csv';
+
+    function navigateAdmin(pageKey) {
+      var pages = [
+        'dashboard',
+        'informasi',
+        'manajemen',
+        'detail-sentimen',
+        'analisis-sentimen',
+        'analisis-aspek',
+        'keluhan',
+        'upload'
+      ];
+
+      pages.forEach(function (p) {
+        var el = document.getElementById('view-' + p);
+        if (el) el.style.display = (p === pageKey) ? 'block' : 'none';
+      });
+
+      var menuMap = {
+        'dashboard': 'menu-dashboard',
+        'informasi': 'menu-informasi',
+        'manajemen': 'menu-manajemen',
+        'detail-sentimen': 'menu-manajemen',
+        'analisis-sentimen': 'menu-analisis-sentimen',
+        'analisis-aspek': 'menu-analisis-aspek',
+        'keluhan': 'menu-keluhan',
+        'upload': 'menu-upload'
+      };
+
+      Object.keys(menuMap).forEach(function (k) {
+        var btn = document.getElementById(menuMap[k]);
+        if (btn) btn.classList.remove('is-active');
+      });
+      var activeBtn = document.getElementById(menuMap[pageKey]);
+      if (activeBtn) activeBtn.classList.add('is-active');
+
+      var titleEl = document.getElementById('topbar-page-title');
+      if (titleEl) titleEl.textContent = adminPageTitles[pageKey] || 'Dashboard';
+
+      if (pageKey === 'manajemen') renderSentimentTable();
+      if (pageKey === 'analisis-aspek') {
+        renderAspectCards();
+        renderAspectSummaryTable();
+      }
+      if (pageKey === 'keluhan') renderComplaintsList();
+
+      closeAdminProfileMenu();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function starsText(count) {
+      var out = '';
+      for (var i = 1; i <= 5; i++) {
+        out += i <= count ? '★' : '☆';
+      }
+      return out;
+    }
+
+    function sentimentBadgeHtml(sentiment) {
+      if (sentiment === 'Positif') return '<span class="hi-badge hi-badge-pos">Positif</span>';
+      if (sentiment === 'Netral') return '<span class="hi-badge hi-badge-neu">Netral</span>';
+      return '<span class="hi-badge hi-badge-neg">Negatif</span>';
+    }
+
+    function renderSentimentTable() {
+      var tbody = document.getElementById('sentiment-table-body');
+      if (!tbody) return;
+
+      var q = (document.getElementById('mgmt-search')?.value || '').trim().toLowerCase();
+      var aspectFilter = document.getElementById('mgmt-aspect')?.value || 'all';
+      var ratingFilter = document.getElementById('mgmt-rating')?.value || 'all';
+
+      var filtered = adminReviews.filter(function (r) {
+        var matchQ = !q || r.name.toLowerCase().indexOf(q) !== -1 || r.quote.toLowerCase().indexOf(q) !== -1;
+        var matchA = aspectFilter === 'all' || r.aspects.indexOf(aspectFilter) !== -1;
+        var matchR = ratingFilter === 'all' || r.stars === Number(ratingFilter);
+        return matchQ && matchA && matchR;
+      });
+
+      tbody.innerHTML = filtered.map(function (r) {
+        var badges = r.aspects.slice(0, 2).map(function (a, idx) {
+          var cls = idx % 2 === 0 ? 'hi-badge-pos' : 'hi-badge-neu';
+          return '<span class="hi-badge ' + cls + '">' + a + '</span>';
+        }).join(' ');
+
+        return (
+          '<tr>' +
+            '<td><div style="display:flex; align-items:center; gap:8px;"><span class="hi-avatar-circle" style="background:#e6ecf5; color:#0f2342; border:0;">' + r.initials + '</span><strong>' + r.name + '</strong></div></td>' +
+            '<td style="color:#c8963e; white-space:nowrap;">' + starsText(r.stars) + '</td>' +
+            '<td style="max-width:260px; color:var(--hi-ink-muted);">' + r.quote + '</td>' +
+            '<td style="white-space:nowrap; font-size:11.5px;">' + r.summaryCounts + '</td>' +
+            '<td>' + badges + '</td>' +
+            '<td style="white-space:nowrap; color:var(--hi-ink-muted);">' + r.date + '</td>' +
+            '<td><button type="button" class="hi-btn-outline" onclick="openSentimentDetail(\'' + r.id + '\')">Lihat Detail</button></td>' +
+          '</tr>'
+        );
+      }).join('');
+    }
+
+    function openSentimentDetail(reviewId) {
+      var item = adminReviews.find(function (r) { return r.id === reviewId; }) || adminReviews[0];
+      if (!item) return;
+
+      var subEl = document.getElementById('detail-sub-label');
+      if (subEl) subEl.textContent = 'Analisis Aspect-Based Sentiment Analysis (ABSA) · ' + item.id;
+
+      var summaryCard = document.getElementById('detail-review-summary');
+      if (summaryCard) {
+        summaryCard.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:10px;">' +
+            '<div style="display:flex; align-items:center; gap:10px;">' +
+              '<span class="hi-avatar-circle" style="width:36px; height:36px; background:#0f2342; color:#ffffff;">' + item.initials + '</span>' +
+              '<div><strong style="display:block; font-size:14px;">' + item.name + '</strong><span style="font-size:11.5px; color:var(--hi-ink-muted);">' + item.date + '</span></div>' +
+            '</div>' +
+            '<span class="hi-badge hi-badge-pos">' + item.summaryCounts + '</span>' +
+          '</div>' +
+          '<div style="color:#c8963e; margin-bottom:10px;">' + starsText(item.stars) + '</div>' +
+          '<div style="background:#faf8f4; border-radius:8px; padding:12px; font-style:italic; font-size:13px; margin-bottom:10px;">"' + item.quote + '"</div>' +
+          '<div style="font-size:11px; color:var(--hi-ink-muted);">ID Ulasan: <span style="background:#f1f5f9; padding:2px 6px; border-radius:4px;">' + item.id + '</span></div>';
+      }
+
+      var allAspects = [
+        'Lokasi',
+        'Kebersihan',
+        'Pelayanan',
+        'Kamar & Fasilitas',
+        'Harga',
+        'Makanan & Minuman',
+        'Fasilitas Pendukung'
+      ];
+
+      var mentioned = allAspects.filter(function (a) { return item.absa[a] !== 'Tidak Disebut'; });
+      var notMentioned = allAspects.filter(function (a) { return item.absa[a] === 'Tidak Disebut'; });
+
+      var mentionedHtml = mentioned.map(function (a) {
+        var st = item.absa[a];
+        var cls = st === 'Negatif' ? 'hi-badge-neg' : (st === 'Netral' ? 'hi-badge-neu' : 'hi-badge-pos');
+        return '<div style="border:1px solid #bbf7d0; background:#f0fdf4; border-radius:8px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;"><strong style="font-size:12.5px;">' + a + '</strong><span class="hi-badge ' + cls + '">' + st + '</span></div>';
+      }).join('');
+
+      var notMentionedHtml = notMentioned.map(function (a) {
+        return '<span class="hi-badge hi-badge-muted" style="padding:5px 10px;">' + a + ' · Tidak Disebut</span>';
+      }).join('');
+
+      var rowsHtml = allAspects.map(function (a) {
+        var st = item.absa[a];
+        var badge = st === 'Tidak Disebut'
+          ? '<span class="hi-badge hi-badge-muted">Tidak Disebut</span>'
+          : sentimentBadgeHtml(st);
+        var statusTxt = st === 'Tidak Disebut' ? 'Tidak ada penyebutan dalam ulasan' : 'Terdeteksi dalam teks ulasan';
+        return '<tr><td><strong>' + a + '</strong></td><td>' + badge + '</td><td style="color:var(--hi-ink-muted);">' + statusTxt + '</td></tr>';
+      }).join('');
+
+      var absaCard = document.getElementById('detail-absa-card');
+      if (absaCard) {
+        absaCard.innerHTML =
+          '<div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">' +
+            '<span class="hi-brand-badge" style="border-radius:6px; width:28px; height:28px; font-size:11px;">AI</span>' +
+            '<div><h3 class="hi-card-title" style="margin:0;">Analisis Berdasarkan Aspek (ABSA)</h3><p class="hi-card-sub" style="margin:0;">Aspect-Based Sentiment Analysis — 7 aspek dianalisis</p></div>' +
+          '</div>' +
+          '<div style="font-size:10.5px; font-weight:700; color:var(--hi-ink-muted); margin-bottom:8px;">ASPEK YANG DISEBUTKAN (' + mentioned.length + ')</div>' +
+          '<div class="hi-grid-2" style="margin-bottom:14px;">' + mentionedHtml + '</div>' +
+          '<div style="font-size:10.5px; font-weight:700; color:var(--hi-ink-muted); margin-bottom:8px;">TIDAK DISEBUTKAN (' + notMentioned.length + ')</div>' +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">' + notMentionedHtml + '</div>' +
+          '<div class="hi-table-wrap"><table class="hi-table"><thead><tr><th>Aspek</th><th>Sentimen</th><th>Status</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+      }
+
+      navigateAdmin('detail-sentimen');
+    }
+
+    function setAspectMetricMode(mode, btnEl) {
+      aspectMetricMode = mode;
+      var btns = document.querySelectorAll('#aspect-metric-switch .hi-seg-btn');
+      btns.forEach(function (b) { b.classList.remove('is-active'); });
+      if (btnEl) btnEl.classList.add('is-active');
+      renderAspectCards();
+    }
+
+    function renderAspectCards() {
+      var wrap = document.getElementById('aspect-detail-cards');
+      if (!wrap) return;
+
+      wrap.innerHTML = aspectsSummaryData.map(function (a) {
+        var rightVal = a.total;
+        if (aspectMetricMode === 'pos') rightVal = a.pos + '%';
+        if (aspectMetricMode === 'neg') rightVal = a.neg + '%';
+        var isSel = a.name === selectedAspectName;
+
+        return (
+          '<button type="button" class="hi-aspect-mini-card ' + (isSel ? 'is-selected' : '') + '" onclick="selectedAspectName=\'' + a.name + '\'; renderAspectCards();">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
+              '<strong style="font-size:12px;">' + a.name + '</strong>' +
+              '<span style="font-size:12px; font-weight:700;">' + rightVal + '</span>' +
+            '</div>' +
+            '<div class="hi-stacked-track" style="height:5px; margin-bottom:8px;">' +
+              '<div class="hi-seg-pos" style="width:' + a.pos + '%;"></div>' +
+              '<div class="hi-seg-neu" style="width:' + a.neu + '%;"></div>' +
+              '<div class="hi-seg-neg" style="width:' + a.neg + '%;"></div>' +
+            '</div>' +
+            '<div style="display:flex; justify-content:space-between; font-size:10.5px;">' +
+              '<span style="color:var(--hi-pos);">+' + a.pos + '%</span>' +
+              '<span style="color:var(--hi-ink-muted);">' + a.neu + '%</span>' +
+              '<span style="color:var(--hi-neg);">-' + a.neg + '%</span>' +
+            '</div>' +
+          '</button>'
+        );
+      }).join('');
+    }
+
+    function renderAspectSummaryTable() {
+      var tbody = document.getElementById('aspect-summary-tbody');
+      if (!tbody) return;
+
+      tbody.innerHTML = aspectsSummaryData.map(function (a) {
+        return (
+          '<tr>' +
+            '<td><strong>' + a.name + '</strong></td>' +
+            '<td>' + a.total + '</td>' +
+            '<td style="color:var(--hi-pos); font-weight:600;">' + a.pos + '%</td>' +
+            '<td style="color:var(--hi-ink-muted);">' + a.neu + '%</td>' +
+            '<td style="color:var(--hi-neg); font-weight:600;">' + a.neg + '%</td>' +
+            '<td style="width:150px;"><div class="hi-stacked-track" style="height:6px;"><div class="hi-seg-pos" style="width:' + a.pos + '%;"></div><div class="hi-seg-neu" style="width:' + a.neu + '%;"></div><div class="hi-seg-neg" style="width:' + a.neg + '%;"></div></div></td>' +
+          '</tr>'
+        );
+      }).join('');
+    }
+
+    function renderComplaintsList() {
+      var listEl = document.getElementById('complaints-list-container');
+      var countEl = document.getElementById('complaint-count-label');
+      if (!listEl) return;
+
+      var q = (document.getElementById('complaint-search')?.value || '').trim().toLowerCase();
+      var asp = document.getElementById('complaint-aspect')?.value || 'all';
+      var rat = document.getElementById('complaint-rating')?.value || 'all';
+
+      var filtered = complaintsData.filter(function (c) {
+        var matchQ = !q || c.name.toLowerCase().indexOf(q) !== -1 || c.quote.toLowerCase().indexOf(q) !== -1;
+        var matchA = asp === 'all' || c.aspect === asp;
+        var matchR = rat === 'all' || c.stars === Number(rat);
+        return matchQ && matchA && matchR;
+      });
+
+      if (countEl) {
+        countEl.textContent = 'Menampilkan ' + filtered.length + ' dari ' + complaintsData.length + ' keluhan';
+      }
+
+      listEl.innerHTML = filtered.map(function (c) {
+        return (
+          '<article class="hi-card">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
+              '<span style="font-size:12px; font-weight:600; color:var(--hi-neg);">△ Indikasi Keluhan — ' + c.aspect + '</span>' +
+              '<span style="font-size:11px; color:var(--hi-ink-muted);">⌄</span>' +
+            '</div>' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
+              '<div style="display:flex; align-items:center; gap:10px;">' +
+                '<span class="hi-avatar-circle" style="background:#dcfce7; color:#166534; border:0;">' + c.initials + '</span>' +
+                '<div><strong style="display:block; font-size:12.5px;">' + c.name + '</strong><span style="font-size:11px; color:var(--hi-ink-muted);">' + c.date + '</span></div>' +
+              '</div>' +
+              '<span style="color:#c8963e;">' + starsText(c.stars) + '</span>' +
+            '</div>' +
+            '<p style="margin:0 0 12px; font-size:12.5px; color:var(--hi-ink-muted);">"' + c.quote + '"</p>' +
+            '<div style="display:flex; align-items:center; gap:10px;">' +
+              '<button type="button" class="hi-btn-primary" onclick="openSentimentDetail(\'' + c.id + '\')">Lihat Detail ABSA</button>' +
+              '<span style="font-size:11px; color:var(--hi-ink-muted);">' + c.id + '</span>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+    }
+
+    function toggleHotelEditMode() {
+      var isEditing = document.getElementById('hotel-name-input').style.display !== 'none';
+      var nextState = !isEditing;
+
+      document.getElementById('hotel-name-display').style.display = nextState ? 'none' : 'block';
+      document.getElementById('hotel-name-input').style.display = nextState ? 'block' : 'none';
+      document.getElementById('hotel-tagline-display').style.display = nextState ? 'none' : 'block';
+      document.getElementById('hotel-tagline-input').style.display = nextState ? 'block' : 'none';
+      document.getElementById('hotel-desc-display').style.display = nextState ? 'none' : 'block';
+      document.getElementById('hotel-desc-input').style.display = nextState ? 'block' : 'none';
+      document.getElementById('hotel-save-row').style.display = nextState ? 'flex' : 'none';
+    }
+
+    function saveHotelInfo() {
+      document.getElementById('hotel-name-display').textContent = document.getElementById('hotel-name-input').value.trim() || 'HOTELINS Bali';
+      document.getElementById('hotel-tagline-display').textContent = document.getElementById('hotel-tagline-input').value.trim() || '-';
+      document.getElementById('hotel-desc-display').textContent = document.getElementById('hotel-desc-input').value.trim() || '-';
+      toggleHotelEditMode();
+    }
+
+    function toggleAddFacilityBox() {
+      var box = document.getElementById('add-facility-box');
+      if (!box) return;
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function addHotelFacility() {
+      var nameInput = document.getElementById('new-facility-name');
+      var descInput = document.getElementById('new-facility-desc');
+      var grid = document.getElementById('hotel-facilities-grid');
+      var countLbl = document.getElementById('facility-count-label');
+      var name = (nameInput?.value || '').trim();
+      var desc = (descInput?.value || '').trim();
+
+      if (!name || !grid) return;
+
+      var card = document.createElement('div');
+      card.className = 'hi-card';
+      card.style.padding = '14px';
+      card.innerHTML = '<strong style="display:block; font-size:13px;">' + name + '</strong><span style="font-size:11.5px; color:var(--hi-ink-muted);">' + (desc || 'Fasilitas tambahan hotel.') + '</span>';
+      grid.appendChild(card);
+
+      var totalCards = grid.querySelectorAll('.hi-card').length;
+      if (countLbl) countLbl.textContent = totalCards + ' aktif · 0 nonaktif';
+
+      nameInput.value = '';
+      descInput.value = '';
+      toggleAddFacilityBox();
+    }
+
+    function setExportFormat(fmt) {
+      selectedExportFormat = fmt;
+      document.getElementById('export-fmt-csv')?.classList.toggle('is-active', fmt === 'csv');
+      document.getElementById('export-fmt-json')?.classList.toggle('is-active', fmt === 'json');
+    }
+
+    function downloadExportData() {
+      var content = '';
+      var mime = 'text/plain;charset=utf-8';
+      var filename = 'hotelins-sentimen.' + selectedExportFormat;
+
+      if (selectedExportFormat === 'json') {
+        content = JSON.stringify(adminReviews, null, 2);
+        mime = 'application/json;charset=utf-8';
+      } else {
+        var rows = ['id,tamu,tanggal,rating,sentimen,ulasan'];
+        adminReviews.forEach(function (r) {
+          rows.push('"' + r.id + '","' + r.name + '","' + r.date + '",' + r.stars + ',"' + r.sentiment + '","' + r.quote.replace(/"/g, '""') + '"');
+        });
+        content = rows.join('\n');
+        mime = 'text/csv;charset=utf-8';
+      }
+
+      var blob = new Blob([content], { type: mime });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById('upload-dropzone')?.classList.add('is-dragover');
+    }
+
+    function handleDragLeave() {
+      document.getElementById('upload-dropzone')?.classList.remove('is-dragover');
+    }
+
+    function handleDropFile(e) {
+      e.preventDefault();
+      handleDragLeave();
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleFileUpload(e.dataTransfer.files);
+      }
+    }
+
+    function handleFileUpload(files) {
+      if (!files || !files.length) return;
+      var file = files[0];
+      var fb = document.getElementById('upload-feedback');
+      var previewWrap = document.getElementById('uploaded-preview-wrap');
+      var previewBody = document.getElementById('uploaded-preview-tbody');
+
+      var reader = new FileReader();
+      reader.onload = function () {
+        var text = String(reader.result || '');
+        var parsedRows = [];
+
+        if (file.name.toLowerCase().endsWith('.json')) {
+          try {
+            var json = JSON.parse(text);
+            var arr = Array.isArray(json) ? json : (Array.isArray(json.reviews) ? json.reviews : []);
+            parsedRows = arr.slice(0, 10).map(function (item, idx) {
+              return {
+                name: item.name || item.tamu || ('Tamu ' + (idx + 1)),
+                stars: Number(item.stars || item.rating || 4),
+                quote: item.quote || item.ulasan || JSON.stringify(item),
+                sentiment: item.sentiment || item.sentimen || 'Positif'
+              };
+            });
+          } catch (err) {}
+        } else {
+          var lines = text.split(/\r?\n/).filter(function (l) { return l.trim().length > 0; });
+          lines.slice(1, 11).forEach(function (line, idx) {
+            var cols = line.split(',');
+            parsedRows.push({
+              name: (cols[0] || ('Tamu ' + (idx + 1))).replace(/^"|"$/g, ''),
+              stars: Number((cols[1] || '4').replace(/[^1-5]/g, '')) || 4,
+              quote: (cols[2] || line).replace(/^"|"$/g, ''),
+              sentiment: (cols[3] || 'Positif').replace(/^"|"$/g, '')
+            });
+          });
+        }
+
+        if (fb) {
+          fb.className = 'hi-feedback-msg is-show';
+          fb.textContent = 'File "' + file.name + '" berhasil dibaca (' + parsedRows.length + ' baris pratinjau).';
+        }
+
+        if (previewWrap && previewBody && parsedRows.length > 0) {
+          previewWrap.style.display = 'block';
+          previewBody.innerHTML = parsedRows.map(function (row) {
+            return (
+              '<tr>' +
+                '<td><strong>' + row.name + '</strong></td>' +
+                '<td style="color:#c8963e;">' + starsText(row.stars) + '</td>' +
+                '<td>' + row.quote + '</td>' +
+                '<td>' + sentimentBadgeHtml(row.sentiment) + '</td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function toggleAdminProfileMenu() {
+      var dd = document.getElementById('topbar-profile-dropdown');
+      var btn = document.getElementById('topbar-profile-btn');
+      if (!dd) return;
+      var open = !dd.classList.contains('is-open');
+      dd.classList.toggle('is-open', open);
+      if (btn) btn.setAttribute('aria-expanded', String(open));
+    }
+
+    function closeAdminProfileMenu() {
+      var dd = document.getElementById('topbar-profile-dropdown');
+      var btn = document.getElementById('topbar-profile-btn');
+      if (dd) dd.classList.remove('is-open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', function (e) {
+      var rightArea = document.querySelector('.hi-topbar-right');
+      if (rightArea && !rightArea.contains(e.target)) {
+        closeAdminProfileMenu();
+      }
+    });
+
+    function logoutAdminSession() {
+      try {
+        sessionStorage.removeItem('hotelins_temp_auth');
+      } catch (e) {}
+      // Kembali ke situs publik/user; tombol Login siap dipakai lagi.
+      window.location.href = './f3-base-preview.html';
+    }
+
+    function resolveStoredAdminRole(parsed) {
+      if (!parsed) return null;
+      if (parsed.role === 'admin') return 'admin';
+      var email = String(parsed.email || '').trim().toLowerCase();
+      if (email.endsWith('@hotelins.com') || email.endsWith('@hotelins.co.id')) return 'admin';
+      return null;
+    }
+
+    (function guardAndHydrateAdminSession() {
+      try {
+        var raw = sessionStorage.getItem('hotelins_temp_auth');
+        if (!raw) {
+          window.location.replace('./f3-base-preview.html');
+          return;
+        }
+        var parsed = JSON.parse(raw);
+        var role = resolveStoredAdminRole(parsed);
+        if (!parsed || !parsed.email || role !== 'admin') {
+          // Jangan hapus sesi user; cukup kembalikan ke preview.
+          window.location.replace('./f3-base-preview.html');
+          return;
+        }
+
+        // Normalisasi role di storage tanpa menimpa email/waktu login.
+        sessionStorage.setItem('hotelins_temp_auth', JSON.stringify({
+          email: parsed.email,
+          role: 'admin',
+          loggedInAt: parsed.loggedInAt || new Date().toISOString()
+        }));
+
+        var localPart = parsed.email.split('@')[0] || 'Admin';
+        var initials = localPart.slice(0, 2).toUpperCase();
+
+        var sideAvatar = document.getElementById('sidebar-avatar');
+        var sideName = document.getElementById('sidebar-admin-name');
+        var sideEmail = document.getElementById('sidebar-admin-email');
+        var topAvatar = document.getElementById('topbar-avatar');
+        var topName = document.getElementById('topbar-admin-name');
+        var topSub = document.getElementById('topbar-admin-sub');
+        var ddEmail = document.getElementById('dropdown-email-text');
+
+        if (sideAvatar) sideAvatar.textContent = initials;
+        if (sideName) sideName.textContent = localPart;
+        if (sideEmail) sideEmail.textContent = parsed.email + ' · Admin';
+        if (topAvatar) topAvatar.textContent = initials;
+        if (topName) topName.textContent = localPart;
+        if (topSub) topSub.textContent = 'Administrator';
+        if (ddEmail) ddEmail.textContent = parsed.email;
+      } catch (e) {
+        window.location.replace('./f3-base-preview.html');
+      }
+    })();
+  </script>
+</body>
+</html>

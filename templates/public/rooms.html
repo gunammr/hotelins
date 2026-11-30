@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Jenis Kamar | HOTELINS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="hi-room-hero" aria-labelledby="rooms-heading">
+  <a class="hi-back-link" href="{% url 'hotels:home' %}">← Beranda</a>
+  <h1 id="rooms-heading">Jenis Kamar</h1>
+  <p>Temukan kamar yang sesuai untuk pengalaman menginap Anda.</p>
+</section>
+
+<div class="hi-room-strip" aria-label="Ringkasan kamar">
+  <div class="hi-room-strip-inner">
+    {% if room_types %}
+    <div><strong>{{ room_types|length }} tipe kamar</strong><span>Dari katalog hotel</span></div>
+    <div><strong>Kapasitas bervariasi</strong><span>Lihat detail tiap tipe</span></div>
+    <div><strong>Fasilitas lengkap</strong><span>Sesuai tipe kamar</span></div>
+    {% else %}
+    <div><strong>3 tipe kamar</strong><span>Standard, Deluxe &amp; Suite</span></div>
+    <div><strong>2–4 tamu</strong><span>Kapasitas per kamar</span></div>
+    <div><strong>Pilihan nyaman</strong><span>Untuk bisnis dan liburan</span></div>
+    {% endif %}
+  </div>
+</div>
+
+<section class="hi-home-section">
+  <div class="hi-grid-3-home">
+    {% if room_types %}
+      {% for room in room_types %}
+      <article class="hi-home-card">
+        <div class="hi-room-thumb">{{ room.name|upper }}</div>
+        <strong>{{ room.name }}</strong>
+        <p>{{ room.description|default:"Deskripsi belum diisi." }}</p>
+        <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);border-top:1px solid var(--hi-color-border);padding-top:0.5rem;">
+          {{ room.capacity }} tamu
+          {% if room.area_m2 %} · {{ room.area_m2 }} m²{% endif %}
+          {% if room.bed_info %} · {{ room.bed_info }}{% endif %}
+          {% if room.floor_info %} · {{ room.floor_info }}{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    {% else %}
+      <article class="hi-home-card">
+        <div class="hi-room-thumb">STANDARD ROOM</div>
+        <strong>Standard Room</strong>
+        <p>Kamar praktis dengan fasilitas dasar untuk perjalanan singkat.</p>
+        <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);border-top:1px solid var(--hi-color-border);padding-top:0.5rem;">2 tamu · 24 m² · Wi-Fi</div>
+      </article>
+      <article class="hi-home-card">
+        <div class="hi-room-thumb">DELUXE ROOM</div>
+        <strong>Deluxe Room</strong>
+        <p>Ruang lebih luas dengan pencahayaan hangat dan balkon.</p>
+        <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);border-top:1px solid var(--hi-color-border);padding-top:0.5rem;">3 tamu · 32 m² · Balkon</div>
+      </article>
+      <article class="hi-home-card">
+        <div class="hi-room-thumb">SUITE ROOM</div>
+        <strong>Suite Room</strong>
+        <p>Kamar premium dengan ruang tamu terpisah.</p>
+        <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);border-top:1px solid var(--hi-color-border);padding-top:0.5rem;">4 tamu · 48 m² · Ruang tamu</div>
+      </article>
+    {% endif %}
+  </div>
+
+  <div class="hi-room-note">
+    Informasi kamar ditampilkan untuk katalog HOTELINS.
+    Untuk keterangan lebih lanjut, hubungi resepsionis hotel.
+  </div>
+</section>
+
+<section class="hi-room-cta-band">
+  <h2 style="margin:0 0 0.4rem;font-family:var(--hi-font-display);font-size:1.75rem;">Sudah Pernah Menginap?</h2>
+  <p style="margin:0 auto 1.1rem;max-width:32rem;font-size:0.9rem;color:#cbd5e1;">
+    Bagikan pengalaman menginap Anda dan bantu tamu lain memilih kamar.
+  </p>
+  <div class="hi-public-actions" style="justify-content:center;margin-top:0;">
+    <a class="hi-btn-gold" href="{% url 'reviews:review_list' %}">Lihat Ulasan Tamu</a>
+    <a class="hi-btn-outline-light" href="{% url 'reviews:review_create' %}">Berikan Ulasan</a>
+  </div>
+</section>
+{% endblock %}

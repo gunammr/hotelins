@@ -1,10 +1,10 @@
-{# =============================================================================
-   F3 — templates/base.html | Pemilik: A4 Gek
-   Tujuan: layout HTML bersama untuk 14 halaman HOTELINS (publik + admin).
-   Halaman anak (U1/U2/U3/B2.2) memakai extends base.html lalu mengisi block.
-   Kontrak route: RULES bagian 6. Vendor lokal: RULES bagian 2 (tanpa CDN).
-   Catatan: jangan tulis tag template di dalam komentar; lexer Django tetap mem-parse.
-   ============================================================================= #}
+{% comment %}
+F3 — templates/base.html | Pemilik: A4 Gek
+Tujuan: layout HTML bersama untuk 14 halaman HOTELINS (publik + admin).
+Halaman anak (U1/U2/U3/B2.2) memakai extends base.html lalu mengisi block.
+Kontrak route: RULES bagian 6. Vendor lokal: RULES bagian 2 (tanpa CDN).
+Catatan: jangan tulis tag template di dalam komentar; lexer Django tetap mem-parse.
+{% endcomment %}
 
 {# Memuat tag static agar path CSS/JS mengarah ke folder static/ Django. #}
 {% load static %}
@@ -12,192 +12,199 @@
 {# lang="id": deklarasi bahasa halaman untuk aksesibilitas & SEO lokal. #}
 <html lang="id">
 <head>
-  {# Encoding teks Unicode (ulasan bahasa Indonesia). #}
-  <meta charset="utf-8">
-  {# Viewport responsif: DoD F3 menguji 360 px (seluler) dan 1366 px (desktop). #}
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  {# Paksa skema warna terang agar token kontras konsisten. #}
-  <meta name="color-scheme" content="light">
-  {# Judul default; halaman anak menimpa lewat block title. #}
-  <title>{% block title %}HOTELINS{% endblock %}</title>
-  {# Bootstrap 5.3.3 lokal (grid, navbar, form) — bukan CDN. #}
-  <link rel="stylesheet" href="{% static 'vendor/bootstrap/5.3.3/bootstrap.min.css' %}">
-  {# Token desain proyek (warna brand, sentimen, status, spacing). #}
-  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-  {# Slot CSS tambahan per halaman (mis. public.css / dashboard.css pada U1/U3). #}
-  {% block extra_css %}{% endblock %}
+ {# Encoding teks Unicode (ulasan bahasa Indonesia). #}
+ <meta charset="utf-8">
+ {# Viewport responsif: DoD F3 menguji 360 px (seluler) dan 1366 px (desktop). #}
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ {# Paksa skema warna terang agar token kontras konsisten. #}
+ <meta name="color-scheme" content="light">
+ {# Judul default; halaman anak menimpa lewat block title. #}
+ <title>{% block title %}HOTELINS{% endblock %}</title>
+ {# Bootstrap 5.3.3 lokal (grid, navbar, form) — bukan CDN. #}
+ <link rel="stylesheet" href="{% static 'vendor/bootstrap/5.3.3/bootstrap.min.css' %}">
+ {# Token desain proyek (warna brand, sentimen, status, spacing). #}
+ <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+ {# Slot CSS tambahan per halaman (mis. public.css / dashboard.css pada U1/U3). #}
+ {% block extra_css %}{% endblock %}
 </head>
 
 {# hi-shell: kerangka flex penuh tinggi layar (header–main–footer). #}
 {# body_class: opsional kelas ekstra dari halaman anak. #}
 <body class="hi-shell {% block body_class %}{% endblock %}">
-  {# Skip link: lompat ke konten utama untuk pengguna keyboard (DoD aksesibilitas). #}
-  <a class="hi-skip-link" href="#main">Lewati ke konten utama</a>
+ {# Skip link: lompat ke konten utama untuk pengguna keyboard (DoD aksesibilitas). #}
+ <a class="hi-skip-link" href="#main">Lewati ke konten utama</a>
 
-  {# Banner DEMO hanya jika view mengirim demo_banner/show_demo_banner=True. #}
-  {# Mencegah angka fixture disangka data operasional (PLANNING bagian 3). #}
-  {% if demo_banner or show_demo_banner %}
-  <div class="hi-demo-banner" role="status">
-    Data DEMO — angka dan konten ini ilustrasi, bukan data operasional hotel.
-  </div>
-  {% endif %}
+ {# Banner DEMO hanya jika view mengirim demo_banner/show_demo_banner=True. #}
+ {# Mencegah angka fixture disangka data operasional (PLANNING bagian 3). #}
+ {% if demo_banner or show_demo_banner %}
+ <div class="hi-demo-banner" role="status">
+   Data DEMO — angka dan konten ini ilustrasi, bukan data operasional hotel.
+ </div>
+ {% endif %}
 
-  {# ========== HEADER / NAVIGASI PUBLIK ========== #}
-  {# sticky-top: nav tetap terlihat saat scroll; role=banner untuk landmark. #}
-  <header class="hi-navbar navbar navbar-expand-lg sticky-top" role="banner">
-    <div class="container-xl">
-      {# Brand mengarah ke beranda (/) sesuai route RULES. #}
-      <a class="navbar-brand hi-brand" href="/">HOTELINS</a>
+ {# ========== HEADER / NAVIGASI PUBLIK ========== #}
+ {# sticky-top: nav tetap terlihat saat scroll; role=banner untuk landmark. #}
+ <header class="hi-navbar navbar navbar-expand-lg sticky-top" role="banner">
+   <div class="container-xl hi-nav-bar">
+     {# Brand mengarah ke beranda (/) sesuai route RULES. #}
+     <a class="navbar-brand hi-brand d-inline-flex align-items-center gap-2" href="{% url 'hotels:home' %}">
+       <span class="badge text-bg-light border" aria-hidden="true">HI</span>
+       <span>HOTELINS</span>
+     </a>
 
-      {# Tombol hamburger Bootstrap: muncul di layar kecil (< lg), buka #hiPrimaryNav. #}
-      <button
-        class="navbar-toggler"
-        type="button"
-        data-bs-toggle="collapse"
-        data-bs-target="#hiPrimaryNav"
-        aria-controls="hiPrimaryNav"
-        aria-expanded="false"
-        aria-label="Buka menu navigasi"
-      >
-        <span class="navbar-toggler-icon"></span>
-      </button>
+     {# Tombol hamburger Bootstrap: muncul di layar kecil (< lg), buka #hiPrimaryNav. #}
+     <button
+       class="navbar-toggler"
+       type="button"
+       data-bs-toggle="collapse"
+       data-bs-target="#hiPrimaryNav"
+       aria-controls="hiPrimaryNav"
+       aria-expanded="false"
+       aria-label="Buka menu navigasi"
+     >
+       <span class="navbar-toggler-icon"></span>
+     </button>
 
-      {# Menu yang collapse di mobile; block nav bisa diganti halaman khusus. #}
-      <div class="collapse navbar-collapse" id="hiPrimaryNav">
-        {% block nav %}
-        {# Lima tautan publik (halaman 1–5 di ui-map). class active mengikuti nama URL. #}
-        <nav class="navbar-nav me-auto" aria-label="Navigasi publik">
-          <a class="nav-link {% if request.resolver_match and request.resolver_match.url_name == 'home' %}active{% endif %}" href="/">Beranda</a>
-          <a class="nav-link {% if request.resolver_match and request.resolver_match.url_name == 'hotel' %}active{% endif %}" href="/hotel/">Tentang</a>
-          <a class="nav-link {% if request.resolver_match and request.resolver_match.url_name == 'rooms' %}active{% endif %}" href="/rooms/">Jenis Kamar</a>
-          <a class="nav-link {% if request.resolver_match and request.resolver_match.url_name == 'review_list' %}active{% endif %}" href="/reviews/">Ulasan</a>
-          <a class="nav-link {% if request.resolver_match and request.resolver_match.url_name == 'review_create' %}active{% endif %}" href="/reviews/new/">Berikan Ulasan</a>
-        </nav>
+     {# Menu collapse: publik di tengah, aksi admin di kanan (seimbang di desktop). #}
+     <div class="collapse navbar-collapse" id="hiPrimaryNav">
+       {% block nav %}
+       {# Lima tautan publik (halaman 1–5 di ui-map). class active mengikuti nama URL. #}
+       <nav class="navbar-nav hi-nav-public" aria-label="Navigasi publik">
+         <a class="nav-link {% if request.resolver_match and request.resolver_match.namespace == 'hotels' and request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'hotels:home' %}">Beranda</a>
+         <a class="nav-link {% if request.resolver_match and request.resolver_match.namespace == 'hotels' and request.resolver_match.url_name == 'hotel' %}active{% endif %}" href="{% url 'hotels:hotel' %}">Tentang Hotel</a>
+         <a class="nav-link {% if request.resolver_match and request.resolver_match.namespace == 'hotels' and request.resolver_match.url_name == 'rooms' %}active{% endif %}" href="{% url 'hotels:rooms' %}">Jenis Kamar</a>
+         <a class="nav-link {% if request.resolver_match and request.resolver_match.namespace == 'reviews' and request.resolver_match.url_name == 'review_list' %}active{% endif %}" href="{% url 'reviews:review_list' %}">Ulasan</a>
+         <a class="nav-link {% if request.resolver_match and request.resolver_match.namespace == 'reviews' and request.resolver_match.url_name == 'review_create' %}active{% endif %}" href="{% url 'reviews:review_create' %}">Berikan Ulasan</a>
+       </nav>
 
-        {# Sisi kanan: admin login ATAU dashboard+logout (bukan keduanya). #}
-        <div class="navbar-nav ms-lg-auto">
-          {% if user.is_authenticated and user.is_staff %}
-          {# Hanya staff aktif yang melihat Dashboard (definisi admin RULES). #}
-          <a class="nav-link" href="/dashboard/">Dashboard</a>
-          {# Logout wajib POST + CSRF — bukan link GET (RULES bagian 6). #}
-          <form method="post" action="/accounts/logout/" class="d-inline">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-link nav-link border-0 p-0 align-baseline">Keluar</button>
-          </form>
-          {% else %}
-          {# Tamu / non-staff: masuk ke login; tidak ada registrasi publik. #}
-          <a class="nav-link" href="/accounts/login/">Masuk admin</a>
-          {% endif %}
-        </div>
-        {% endblock %}
-      </div>
-    </div>
-  </header>
+       {# Sisi kanan: admin login ATAU dashboard+logout (bukan keduanya). #}
+       <div class="navbar-nav hi-nav-actions align-items-lg-center gap-lg-2">
+         {% if user.is_authenticated and user.is_staff %}
+         {# Hanya staff aktif yang melihat Dashboard (definisi admin RULES). #}
+         <a class="nav-link" href="{% url 'analytics:dashboard_home' %}">Dashboard</a>
+         {# Logout wajib POST + CSRF — bukan link GET (RULES bagian 6). #}
+         <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+           {% csrf_token %}
+           <button type="submit" class="btn btn-link nav-link border-0 p-0 align-baseline">Keluar</button>
+         </form>
+         {% else %}
+         {# Tamu / non-staff: masuk ke login; tidak ada registrasi publik. #}
+         <a class="btn btn-sm hi-btn-primary btn-primary px-3" href="{% url 'accounts:login' %}">Masuk admin</a>
+         {% endif %}
+       </div>
+       {% endblock %}
+     </div>
+   </div>
+ </header>
 
-  {# Slot nav sekunder admin (Dashboard · Hotel · Ulasan · …) diisi pada U2/U3. #}
-  {% block dashboard_nav %}{% endblock %}
+ {# Slot nav sekunder admin (Dashboard · Hotel · Ulasan · …) diisi pada U2/U3. #}
+ {% block dashboard_nav %}{% endblock %}
 
-  {# ========== KONTEN UTAMA ========== #}
-  {# id=main: target skip link; tabindex=-1 agar bisa difokus programatik. #}
-  <main id="main" class="hi-main" tabindex="-1">
-    {# Pesan flash Django (sukses/error) setelah redirect form. #}
-    {% if messages %}
-    <div class="mb-3" role="region" aria-label="Pesan sistem">
-      {% for message in messages %}
-      <div class="alert alert-{{ message.tags|default:'secondary' }}" role="status">{{ message }}</div>
-      {% endfor %}
-    </div>
-    {% endif %}
+ {# ========== KONTEN UTAMA ========== #}
+ {# id=main: target skip link; tabindex=-1 agar bisa difokus programatik. #}
+ <main id="main" class="hi-main" tabindex="-1">
+   {# Pesan flash Django (sukses/error) setelah redirect form. #}
+   {% if messages %}
+   <div class="mb-3" role="region" aria-label="Pesan sistem">
+     {% for message in messages %}
+     <div class="alert alert-{{ message.tags|default:'secondary' }}" role="status">{{ message }}</div>
+     {% endfor %}
+   </div>
+   {% endif %}
 
-    {# Block content: setiap halaman mengganti isi di sini.
-       Default di bawah = scaffold F3 (contoh state + form berlabel) sampai U1–U3 siap. #}
-    {% block content %}
-    <section aria-labelledby="f3-scaffold-heading">
-      {# Satu h1 per halaman; halaman anak wajib lanjutkan hierarki heading. #}
-      <h1 id="f3-scaffold-heading" class="h3 mb-3">Fondasi UI HOTELINS</h1>
-      <p class="text-secondary mb-4">
-        Layout bersama F3. Halaman penuh diisi pada U1–U3. Angka di bawah berlabel DEMO.
-      </p>
+  {% comment %}
+  Block content: setiap halaman mengganti isi di sini.
+  Default di bawah = scaffold F3 (contoh state + form berlabel) sampai U1–U3 siap.
+  {% endcomment %}
+   {% block content %}
+   <section aria-labelledby="f3-scaffold-heading">
+     {# Satu h1 per halaman; halaman anak wajib lanjutkan hierarki heading. #}
+     <h1 id="f3-scaffold-heading" class="h3 mb-3">Fondasi UI HOTELINS</h1>
+     <p class="text-secondary mb-4">
+       Layout bersama F3. Halaman penuh diisi pada U1–U3. Angka di bawah berlabel DEMO.
+     </p>
 
-      {# Contoh angka berlabel DEMO (DoD F3): jangan disamakan dengan data produksi. #}
-      <div class="hi-demo-banner mb-4 rounded" role="note">
-        DEMO — rating rata-rata 4,2 · cakupan analisis 86,0% · bukan data produksi
-      </div>
+     {# Contoh angka berlabel DEMO (DoD F3): jangan disamakan dengan data produksi. #}
+     <div class="hi-demo-banner mb-4 rounded" role="note">
+       DEMO — rating rata-rata 4,2 · cakupan analisis 86,0% · bukan data produksi
+     </div>
 
-      {# Tiga state UI wajib (loading / empty / error) — dipakai ulang di dashboard. #}
-      <div class="row g-3 mb-4">
-        <div class="col-12 col-md-4">
-          {# aria-live: pembaca layar mendengar status memuat. #}
-          <div class="hi-loading" role="status" aria-live="polite">Memuat ringkasan…</div>
-        </div>
-        <div class="col-12 col-md-4">
-          <div class="hi-empty" role="status">Belum ada data. Filter tidak menghasilkan ulasan.</div>
-        </div>
-        <div class="col-12 col-md-4">
-          {# role=alert: error diumumkan segera. #}
-          <div class="hi-error" role="alert">Gagal memuat analitik. Coba lagi nanti.</div>
-        </div>
-      </div>
+     {# Tiga state UI wajib (loading / empty / error) — dipakai ulang di dashboard. #}
+     <div class="row g-3 mb-4">
+       <div class="col-12 col-md-4">
+         {# aria-live: pembaca layar mendengar status memuat. #}
+         <div class="hi-loading" role="status" aria-live="polite">Memuat ringkasan…</div>
+       </div>
+       <div class="col-12 col-md-4">
+         <div class="hi-empty" role="status">Belum ada data. Filter tidak menghasilkan ulasan.</div>
+       </div>
+       <div class="col-12 col-md-4">
+         {# role=alert: error diumumkan segera. #}
+         <div class="hi-error" role="alert">Gagal memuat analitik. Coba lagi nanti.</div>
+       </div>
+     </div>
 
-      {# Badge polaritas RULES (POSITIF/NEGATIF/NETRAL/TIDAK_DISEBUT) + status job. #}
-      {# TIDAK_DISEBUT visualnya terpisah dari NETRAL — bukan label yang sama. #}
-      <p class="mb-2">
-        <span class="hi-status hi-status--positif">POSITIF</span>
-        <span class="hi-status hi-status--negatif">NEGATIF</span>
-        <span class="hi-status hi-status--netral">NETRAL</span>
-        <span class="hi-status hi-status--tidak-disebut">TIDAK DISEBUT</span>
-        <span class="hi-status hi-status--pending">pending</span>
-        <span class="hi-status hi-status--failed">failed</span>
-      </p>
+     {# Badge polaritas RULES (POSITIF/NEGATIF/NETRAL/TIDAK_DISEBUT) + status job. #}
+     {# TIDAK_DISEBUT visualnya terpisah dari NETRAL — bukan label yang sama. #}
+     <p class="mb-2">
+       <span class="hi-status hi-status--positif">POSITIF</span>
+       <span class="hi-status hi-status--negatif">NEGATIF</span>
+       <span class="hi-status hi-status--netral">NETRAL</span>
+       <span class="hi-status hi-status--tidak-disebut">TIDAK DISEBUT</span>
+       <span class="hi-status hi-status--pending">pending</span>
+       <span class="hi-status hi-status--failed">failed</span>
+     </p>
 
-      {# Contoh form aksesibel: setiap label terhubung via for= / id= (DoD F3).
-         Validasi bisnis tetap di server (A3); ini hanya pola UI untuk U1. #}
-      <form class="mt-4" action="#" method="post" novalidate>
-        {% csrf_token %}
-        <div class="mb-3">
-          {# Nama tamu opsional; default tampilan "Tamu anonim" di backend. #}
-          <label class="form-label" for="id_guest_name">Nama tamu (opsional)</label>
-          <input class="form-control" type="text" id="id_guest_name" name="guest_name" maxlength="100" autocomplete="name">
-        </div>
-        <div class="mb-3">
-          {# Rating integer 1–5 sesuai kontrak validasi RULES. #}
-          <label class="form-label" for="id_rating">Rating</label>
-          <select class="form-select" id="id_rating" name="rating" required>
-            <option value="">Pilih 1–5</option>
-            <option value="5">5</option>
-            <option value="4">4</option>
-            <option value="3">3</option>
-            <option value="2">2</option>
-            <option value="1">1</option>
-          </select>
-        </div>
-        <div class="mb-3">
-          {# Panjang teks 10–5000 setelah trim (bukan batas 500 mockup lama). #}
-          <label class="form-label" for="id_text">Ulasan</label>
-          <textarea class="form-control" id="id_text" name="text" rows="4" minlength="10" maxlength="5000" required></textarea>
-          <div class="form-text">Minimal 10 dan maksimal 5.000 karakter setelah trim.</div>
-        </div>
-        {# Tombol = aksi (bukan link). Warna brand dari tokens (.hi-btn-primary). #}
-        <button type="submit" class="btn hi-btn-primary btn-primary">Kirim ulasan</button>
-      </form>
-    </section>
-    {% endblock %}
-  </main>
+    {% comment %}
+    Contoh form aksesibel: setiap label terhubung via for= / id= (DoD F3).
+    Validasi bisnis tetap di server (A3); ini hanya pola UI untuk U1.
+    {% endcomment %}
+     <form class="mt-4" action="#" method="post" novalidate>
+       {% csrf_token %}
+       <div class="mb-3">
+         {# Nama tamu opsional; default tampilan "Tamu anonim" di backend. #}
+         <label class="form-label" for="id_guest_name">Nama tamu (opsional)</label>
+         <input class="form-control" type="text" id="id_guest_name" name="guest_name" maxlength="100" autocomplete="name">
+       </div>
+       <div class="mb-3">
+         {# Rating integer 1–5 sesuai kontrak validasi RULES. #}
+         <label class="form-label" for="id_rating">Rating</label>
+         <select class="form-select" id="id_rating" name="rating" required>
+           <option value="">Pilih 1–5</option>
+           <option value="5">5</option>
+           <option value="4">4</option>
+           <option value="3">3</option>
+           <option value="2">2</option>
+           <option value="1">1</option>
+         </select>
+       </div>
+       <div class="mb-3">
+         {# Panjang teks 10–5000 setelah trim (bukan batas 500 mockup lama). #}
+         <label class="form-label" for="id_text">Ulasan</label>
+         <textarea class="form-control" id="id_text" name="text" rows="4" minlength="10" maxlength="5000" required></textarea>
+         <div class="form-text">Minimal 10 dan maksimal 5.000 karakter setelah trim.</div>
+       </div>
+       {# Tombol = aksi (bukan link). Warna brand dari tokens (.hi-btn-primary). #}
+       <button type="submit" class="btn hi-btn-primary btn-primary">Kirim ulasan</button>
+     </form>
+   </section>
+   {% endblock %}
+ </main>
 
-  {# ========== FOOTER ========== #}
-  <footer class="hi-footer" role="contentinfo">
-    <div class="container-xl d-flex flex-column flex-md-row justify-content-between gap-2">
-      <span>HOTELINS — manajemen ulasan dan analitik aspek</span>
-      {# Zona waktu UI tetap Asia/Makassar; timestamp DB tetap UTC (RULES). #}
-      <span>Zona waktu tampilan: Asia/Makassar</span>
-    </div>
-  </footer>
+ {# ========== FOOTER ========== #}
+ <footer class="hi-footer" role="contentinfo">
+   <div class="container-xl d-flex flex-column flex-md-row justify-content-between gap-2">
+     <span>HOTELINS — manajemen ulasan dan analitik aspek</span>
+     {# Zona waktu UI tetap Asia/Makassar; timestamp DB tetap UTC (RULES). #}
+     <span>Zona waktu tampilan: Asia/Makassar</span>
+   </div>
+ </footer>
 
-  {# JS Bootstrap lokal: collapse navbar, dll. #}
-  <script src="{% static 'vendor/bootstrap/5.3.3/bootstrap.bundle.min.js' %}"></script>
-  {# Chart.js hanya di halaman analitik (U3) — isi block ini di template anak. #}
-  {% block chart_js %}{% endblock %}
-  {# Slot JS halaman (mis. reviews.js submit + Idempotency-Key pada U1). #}
-  {% block extra_js %}{% endblock %}
+ {# JS Bootstrap lokal: collapse navbar, dll. #}
+ <script src="{% static 'vendor/bootstrap/5.3.3/bootstrap.bundle.min.js' %}"></script>
+ {# Chart.js hanya di halaman analitik (U3) — isi block ini di template anak. #}
+ {% block chart_js %}{% endblock %}
+ {# Slot JS halaman (mis. reviews.js submit + Idempotency-Key pada U1). #}
+ {% block extra_js %}{% endblock %}
 </body>
 </html>
