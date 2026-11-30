@@ -99,6 +99,171 @@ Web tetap dapat digunakan untuk halaman dan pengembangan UI, tetapi worker tidak
 
 Jalankan command berikut pada stack development. Django membuat database uji terpisah untuk tes; database aplikasi lokal tidak di-flush.
 
+### Stack Docker disposable terisolasi (M4.1 / D2.3)
+
+`compose.test.yaml` adalah stack mandiri; jangan gabungkan dengan `compose.yaml` atau `compose.dev.yaml`. Database hanya dapat diakses melalui jaringan internal project test dan memakai volume project-scoped `test_postgres_data`. Jangan gunakan project name `hotelins` atau project yang sama untuk workload berbeda.
+
+Buat project dan file environment sementara dari root repository. Password PostgreSQL dan secret Django dibuat acak, hanya untuk test, dan tidak ditampilkan. Jangan salin nilai dari `.env` development:
+
+```powershell
+$runId = (Get-Date -Format 'yyyyMMddHHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
+$project = "hotelins-m4-baseline-$runId"
+$envFile = Join-Path $env:TEMP "$project.env"
+if (Test-Path -LiteralPath $envFile) { throw "File test env sudah ada: $envFile" }
+
+function New-TestSecret {
+    param([int]$byteCount)
+    $bytes = New-Object byte[] $byteCount
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+    return [Convert]::ToBase64String($bytes)
+}
+
+$dbPassword = New-TestSecret 32
+$djangoSecret = New-TestSecret 48
+@"
+TEST_COMPOSE_PROJECT=$project
+TEST_POSTGRES_DB=hotelins_test
+TEST_POSTGRES_USER=hotelins_test
+TEST_POSTGRES_PASSWORD=$dbPassword
+TEST_DJANGO_SECRET_KEY=$djangoSecret
+TEST_WEB_PORT=18080
+"@ | Set-Content -LiteralPath $envFile -Encoding ascii
+Remove-Variable dbPassword, djangoSecret
+$account = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+& icacls.exe $envFile /inheritance:r /grant:r "$($account):(M)" | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Gagal membatasi akses file test env.' }
+
+$composeArgs = @('-p', $project, '--env-file', $envFile, '-f', 'compose.test.yaml')
+```
+
+Simpan file env tersebut di `%TEMP%` dengan ACL hanya untuk akun Windows saat ini. Pilih port web test yang sedang bebas jika `18080` telah digunakan. Semua perintah Compose berikut harus memakai `$composeArgs`; file env ini memuat nilai test, bukan `.env` development.
+
+Validasi konfigurasi tanpa memulai container. Jangan menampilkan output lengkap `config`, karena environment efektif berisi secret. Pemeriksaan berikut hanya mencetak properti non-secret:
+
+```powershell
+docker compose @composeArgs config --quiet
+if ($LASTEXITCODE -ne 0) { throw 'Konfigurasi Compose test tidak valid.' }
+$config = (docker compose @composeArgs config --format json | ConvertFrom-Json)
+if ($LASTEXITCODE -ne 0) { throw 'Gagal membaca konfigurasi Compose test.' }
+
+$dbMount = @($config.services.db.volumes | Where-Object { $_.target -eq '/var/lib/postgresql/data' })[0]
+$testVolume = $config.volumes.test_postgres_data
+$workerMount = $config.services.worker.volumes[0]
+$externalNetworks = @($config.networks.PSObject.Properties | Where-Object { $_.Value.external -eq $true })
+if ($config.name -ne $project -or $dbMount.source -ne 'test_postgres_data' -or
+    $testVolume.name -ne "${project}_test_postgres_data" -or
+    $testVolume.name -eq 'hotelins_postgres_data' -or
+    $config.services.db.ports -or $externalNetworks.Count -gt 0) {
+    throw 'Isolasi project, volume, port, atau network test tidak sesuai.'
+}
+if ($config.services.web.environment.MODEL_VERSION -ne 'baseline-v1' -or
+    $config.services.worker.environment.MODEL_VERSION -ne 'baseline-v1' -or
+    $config.services.worker.environment.MODEL_DIR -ne '/models') {
+    throw 'Konfigurasi model web/worker tidak sesuai.'
+}
+$expectedBundle = (Resolve-Path '.\artifacts\models\baseline-v1').Path
+if ($workerMount.source -ne $expectedBundle -or $workerMount.target -ne '/models' -or
+    -not $workerMount.read_only) {
+    throw 'Mount bundle baseline worker tidak sesuai.'
+}
+
+[pscustomobject]@{
+    Project = $config.name
+    Database = $config.services.db.environment.POSTGRES_DB
+    DbHost = $config.services.worker.environment.DB_HOST
+    DbVolume = $testVolume.name
+    DbPortsPublished = [bool]$config.services.db.ports
+    ExternalNetworks = $externalNetworks.Count
+    WebPort = $config.services.web.ports[0].published
+    WebModel = $config.services.web.environment.MODEL_VERSION
+    WorkerModel = $config.services.worker.environment.MODEL_VERSION
+    WorkerModelDir = $config.services.worker.environment.MODEL_DIR
+    WorkerModelMount = "$($workerMount.source) -> $($workerMount.target)"
+    WorkerModelMountReadOnly = $workerMount.read_only
+}
+```
+
+Pastikan pula file ini tidak memuat `env_file`, referensi `hotelins_postgres_data`, atau deklarasi network external sebelum menjalankannya. Kemudian mulai **stack test saja**. `init` menjalankan migrasi dan `seed_hotel` hanya terhadap database `hotelins_test`:
+
+```powershell
+docker compose @composeArgs up --build -d
+docker compose @composeArgs ps -a
+docker compose @composeArgs exec -T worker python manage.py check_worker
+Invoke-WebRequest -Uri 'http://127.0.0.1:18080/health/ready/' -UseBasicParsing
+```
+
+Untuk smoke satu review sintetis melalui aplikasi, gunakan sesi dan CSRF, lalu pastikan job selesai dengan versi model dan tujuh aspek yang benar:
+
+```powershell
+$baseUrl = 'http://127.0.0.1:18080'
+$session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+Invoke-WebRequest -Uri "$baseUrl/reviews/new/" -WebSession $session -UseBasicParsing | Out-Null
+$csrf = $session.Cookies.GetCookies([uri]$baseUrl) |
+    Where-Object { $_.Name -eq 'csrftoken' } | Select-Object -First 1
+if (-not $csrf) { throw 'Cookie CSRF tidak ditemukan.' }
+
+$marker = 'SMOKE-BASELINE-' + [guid]::NewGuid().ToString('N')
+$headers = @{
+    'X-CSRFToken' = $csrf.Value
+    'Idempotency-Key' = [guid]::NewGuid().ToString()
+}
+$body = @{
+    rating = 4
+    text = 'Uji sintetis: kamar bersih dan pelayanan ramah.'
+    guest_name = $marker
+} | ConvertTo-Json -Compress
+$submitted = Invoke-RestMethod -Uri "$baseUrl/api/v1/reviews/" -Method Post `
+    -ContentType 'application/json' -WebSession $session -Headers $headers -Body $body
+$reviewId = $submitted.data.id
+
+$deadline = (Get-Date).AddMinutes(5)
+$publicReview = $null
+do {
+    $page = Invoke-RestMethod -Uri "$baseUrl/api/v1/reviews/" -WebSession $session
+    $publicReview = $page.data | Where-Object { $_.id -eq $reviewId } | Select-Object -First 1
+    if ($publicReview -and $publicReview.analysis) { break }
+    Start-Sleep -Seconds 2
+} while ((Get-Date) -lt $deadline)
+if (-not $publicReview -or -not $publicReview.analysis) { throw 'Hasil analisis belum tersedia.' }
+if ($publicReview.analysis.model_version -ne 'baseline-v1' -or
+    $publicReview.analysis.aspects.Count -ne 7) {
+    throw 'Hasil smoke tidak memenuhi kontrak model/aspek.'
+}
+
+$verify = "from apps.reviews.models import Review; from apps.analysis.models import AnalysisJob, AnalysisResult, AspectSentiment; review=Review.objects.get(pk='$reviewId'); job=AnalysisJob.objects.get(review=review); result=AnalysisResult.objects.get(review=review); count=AspectSentiment.objects.filter(result=result).count(); print('status=%s model_version=%s aspects=%d' % (job.status, result.model_version, count)); assert job.status == 'done' and result.model_version == 'baseline-v1' and count == 7"
+docker compose @composeArgs exec -T web python manage.py shell --no-startup -c $verify
+if ($LASTEXITCODE -ne 0) { throw 'Verifikasi hasil smoke gagal.' }
+```
+
+Untuk workload D2.3, ulangi pembuatan env dengan prefix project `hotelins-d23-1000` (bukan `hotelins-m4-baseline`) dan file env baru. Dengan demikian Compose membuat volume test baru dan data 1.000 ulasan tidak bercampur dengan M4.1. Jangan mengganti project name untuk melanjutkan workload yang masih berjalan.
+
+Setelah bukti pengujian disimpan, cleanup hanya volume test yang labelnya cocok. Tangkap dan validasi nama volume ketika container DB masih ada; jangan memakai `down -v`:
+
+```powershell
+$dbContainer = docker compose @composeArgs ps -q db
+if (-not $dbContainer) { throw 'Container DB test tidak ditemukan; volume tidak dihapus.' }
+$containerInfo = (docker inspect $dbContainer | ConvertFrom-Json)[0]
+$mount = $containerInfo.Mounts | Where-Object { $_.Destination -eq '/var/lib/postgresql/data' }
+if ($mount.Type -ne 'volume') { throw 'Mount DB test bukan named volume.' }
+$volumeName = $mount.Name
+$volumeInfo = (docker volume inspect $volumeName | ConvertFrom-Json)[0]
+if ($volumeName -eq 'hotelins_postgres_data' -or
+    $volumeInfo.Labels.'com.docker.compose.project' -ne $project -or
+    $volumeInfo.Labels.'com.docker.compose.volume' -ne 'test_postgres_data' -or
+    $volumeInfo.Labels.'com.hotelins.purpose' -ne 'disposable-test') {
+    throw 'Label volume tidak cocok; batalkan cleanup.'
+}
+
+docker compose @composeArgs down
+if ($LASTEXITCODE -ne 0) { throw 'Gagal menghentikan project test.' }
+docker volume rm $volumeName
+if ($LASTEXITCODE -ne 0) { throw 'Gagal menghapus volume test yang telah diverifikasi.' }
+Remove-Item -LiteralPath $envFile
+```
+
+Jangan hapus volume development. File env test hanya dihapus setelah stack test berhenti dan volume test yang tepat sudah dibersihkan.
+
 ```powershell
 # Pemeriksaan konfigurasi Django dan migration
 docker compose -f compose.yaml -f compose.dev.yaml exec -T web python manage.py check
