@@ -33,8 +33,7 @@ class AspectClassifier(nn.Module):
         return torch.stack([head(shared) for head in self.heads], dim=1)
 
 
-def smoke(config, checkpoint, manifest, data_dir, device):
-    started = time.monotonic()
+def verify_checkpoint(config, checkpoint):
     with (checkpoint / "pytorch_model.bin").open("rb") as weights:
         if (
             hashlib.file_digest(weights, "sha256").hexdigest()
@@ -46,6 +45,11 @@ def smoke(config, checkpoint, manifest, data_dir, device):
         header = f"blob {len(content)}\0".encode()
         if hashlib.sha1(header + content).hexdigest() != expected:
             raise ValueError(f"File checkpoint berbeda dari revisi: {filename}")
+
+
+def smoke(config, checkpoint, manifest, data_dir, device):
+    started = time.monotonic()
+    verify_checkpoint(config, checkpoint)
     set_seed(config["seed"])
     tokenizer = BertTokenizerFast.from_pretrained(checkpoint, local_files_only=True)
     truncation = {}

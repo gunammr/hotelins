@@ -1,0 +1,1033 @@
+{
+  "created_at_utc": "2026-11-30T10:38:00.298077+00:00",
+  "benchmark": "HOTELINS serial CPU model comparison",
+  "device": "cpu",
+  "cpu_threads": 1,
+  "warmup_count_per_model": 5,
+  "percentile_method": "nearest-rank",
+  "p95_rank": 91,
+  "review_count": 95,
+  "aspect_order": [
+    "LOKASI",
+    "KEBERSIHAN",
+    "PELAYANAN",
+    "KAMAR_FASILITAS",
+    "HARGA",
+    "MAKANAN_MINUMAN",
+    "FASILITAS_PENDUKUNG"
+  ],
+  "polarity_ids": {
+    "POSITIF": 0,
+    "NEGATIF": 1,
+    "NETRAL": 2,
+    "TIDAK_DISEBUT": 3
+  },
+  "dataset": {
+    "path": "Datasets/val_gold.jsonl",
+    "sha256": "7373d02d46946a05e659787ba4b575ea7228c17240523f1ceaef127eeb0822c4"
+  },
+  "sample_ids": {
+    "path": "benchmark_95_ids.txt",
+    "sha256": "9a6197bc37c17ea063eb9c94a7a9a27c88fa79125f28e4754164394c2a2c82ff",
+    "ordered_ids": [
+      2064,
+      406,
+      2505,
+      2692,
+      1135,
+      225,
+      2570,
+      1072,
+      49,
+      994,
+      244,
+      1525,
+      2125,
+      1900,
+      807,
+      2445,
+      1282,
+      561,
+      1138,
+      1819,
+      2032,
+      275,
+      2364,
+      2597,
+      2641,
+      1503,
+      940,
+      2006,
+      343,
+      438,
+      1387,
+      2293,
+      2482,
+      1065,
+      2539,
+      367,
+      432,
+      21,
+      538,
+      1258,
+      1739,
+      1303,
+      984,
+      540,
+      2440,
+      2858,
+      1319,
+      2667,
+      1603,
+      728,
+      137,
+      2783,
+      1505,
+      2314,
+      2091,
+      553,
+      1262,
+      1832,
+      1869,
+      993,
+      2276,
+      958,
+      1123,
+      1428,
+      2740,
+      1537,
+      99,
+      569,
+      1205,
+      2595,
+      841,
+      1095,
+      570,
+      795,
+      998,
+      804,
+      2383,
+      2193,
+      1431,
+      1902,
+      1973,
+      599,
+      2291,
+      2063,
+      1053,
+      832,
+      467,
+      562,
+      913,
+      1268,
+      35,
+      2628,
+      2507,
+      2431,
+      1271
+    ]
+  },
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "available_cpu_count": 12,
+    "packages": {
+      "torch": "2.7.1+cpu",
+      "transformers": "4.52.4",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.21.4",
+      "scikit-learn": "1.9.1",
+      "joblib": "1.6.0",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "Sastrawi": "1.0.1"
+    },
+    "cuda_visible_devices": ""
+  },
+  "indobert_bundle": {
+    "path": "artifacts/models/indobert-benchmark/selected/selected",
+    "classifier_sha256": "36255b9aeefde2e5b8e1f78230f0ba26b70a0edfa771a3ac6d50161808cf219b",
+    "source_ref": "review/pr-47",
+    "source_revision": "c2cd0b51ddce6580eb35263b39b0a1e5fb0a39e2"
+  },
+  "baseline_bundle": {
+    "path": "artifacts/models/baseline-v1/baseline.joblib",
+    "model_version": "baseline-v1"
+  },
+  "models": [
+    {
+      "model": "indobert-selected",
+      "model_revision": "c2cd0b51ddce6580eb35263b39b0a1e5fb0a39e2",
+      "classifier_sha256": "36255b9aeefde2e5b8e1f78230f0ba26b70a0edfa771a3ac6d50161808cf219b",
+      "device": "cpu",
+      "cpu_threads": 1,
+      "dependency_import_seconds": 5.792359990000477,
+      "model_load_seconds": 4.914207511999848,
+      "warmup": {
+        "review_count": 5,
+        "elapsed_seconds": 0.6041068889990129,
+        "review_ids": [
+          2064,
+          406,
+          2505,
+          2692,
+          1135
+        ]
+      },
+      "review_count": 95,
+      "latency": {
+        "p50_ms": 114.334099,
+        "median_ms": 114.334099,
+        "p95_ms": 403.204495,
+        "mean_ms": 145.9658529368421,
+        "max_ms": 537.099294
+      },
+      "per_review": [
+        {
+          "review_id": 2064,
+          "latency_ms": 83.392599
+        },
+        {
+          "review_id": 406,
+          "latency_ms": 126.339997
+        },
+        {
+          "review_id": 2505,
+          "latency_ms": 94.074599
+        },
+        {
+          "review_id": 2692,
+          "latency_ms": 167.033997
+        },
+        {
+          "review_id": 1135,
+          "latency_ms": 90.931498
+        },
+        {
+          "review_id": 225,
+          "latency_ms": 104.121598
+        },
+        {
+          "review_id": 2570,
+          "latency_ms": 114.831098
+        },
+        {
+          "review_id": 1072,
+          "latency_ms": 90.012898
+        },
+        {
+          "review_id": 49,
+          "latency_ms": 66.389699
+        },
+        {
+          "review_id": 994,
+          "latency_ms": 93.879099
+        },
+        {
+          "review_id": 244,
+          "latency_ms": 115.220597
+        },
+        {
+          "review_id": 1525,
+          "latency_ms": 97.733399
+        },
+        {
+          "review_id": 2125,
+          "latency_ms": 57.565099
+        },
+        {
+          "review_id": 1900,
+          "latency_ms": 177.815496
+        },
+        {
+          "review_id": 807,
+          "latency_ms": 69.780099
+        },
+        {
+          "review_id": 2445,
+          "latency_ms": 435.286292
+        },
+        {
+          "review_id": 1282,
+          "latency_ms": 121.738298
+        },
+        {
+          "review_id": 561,
+          "latency_ms": 138.112498
+        },
+        {
+          "review_id": 1138,
+          "latency_ms": 109.406798
+        },
+        {
+          "review_id": 1819,
+          "latency_ms": 56.227499
+        },
+        {
+          "review_id": 2032,
+          "latency_ms": 163.580897
+        },
+        {
+          "review_id": 275,
+          "latency_ms": 315.781396
+        },
+        {
+          "review_id": 2364,
+          "latency_ms": 227.133198
+        },
+        {
+          "review_id": 2597,
+          "latency_ms": 534.966093
+        },
+        {
+          "review_id": 2641,
+          "latency_ms": 92.124699
+        },
+        {
+          "review_id": 1503,
+          "latency_ms": 112.406699
+        },
+        {
+          "review_id": 940,
+          "latency_ms": 100.675198
+        },
+        {
+          "review_id": 2006,
+          "latency_ms": 225.941998
+        },
+        {
+          "review_id": 343,
+          "latency_ms": 79.072699
+        },
+        {
+          "review_id": 438,
+          "latency_ms": 71.115699
+        },
+        {
+          "review_id": 1387,
+          "latency_ms": 382.904695
+        },
+        {
+          "review_id": 2293,
+          "latency_ms": 122.016498
+        },
+        {
+          "review_id": 2482,
+          "latency_ms": 314.354697
+        },
+        {
+          "review_id": 1065,
+          "latency_ms": 156.202198
+        },
+        {
+          "review_id": 2539,
+          "latency_ms": 248.604497
+        },
+        {
+          "review_id": 367,
+          "latency_ms": 104.143398
+        },
+        {
+          "review_id": 432,
+          "latency_ms": 141.779899
+        },
+        {
+          "review_id": 21,
+          "latency_ms": 216.593897
+        },
+        {
+          "review_id": 538,
+          "latency_ms": 116.177799
+        },
+        {
+          "review_id": 1258,
+          "latency_ms": 114.379698
+        },
+        {
+          "review_id": 1739,
+          "latency_ms": 108.920599
+        },
+        {
+          "review_id": 1303,
+          "latency_ms": 100.805199
+        },
+        {
+          "review_id": 984,
+          "latency_ms": 89.401899
+        },
+        {
+          "review_id": 540,
+          "latency_ms": 155.164298
+        },
+        {
+          "review_id": 2440,
+          "latency_ms": 81.882999
+        },
+        {
+          "review_id": 2858,
+          "latency_ms": 182.057097
+        },
+        {
+          "review_id": 1319,
+          "latency_ms": 104.299899
+        },
+        {
+          "review_id": 2667,
+          "latency_ms": 87.785199
+        },
+        {
+          "review_id": 1603,
+          "latency_ms": 403.204495
+        },
+        {
+          "review_id": 728,
+          "latency_ms": 66.217099
+        },
+        {
+          "review_id": 137,
+          "latency_ms": 60.4482
+        },
+        {
+          "review_id": 2783,
+          "latency_ms": 151.714898
+        },
+        {
+          "review_id": 1505,
+          "latency_ms": 88.261199
+        },
+        {
+          "review_id": 2314,
+          "latency_ms": 99.393798
+        },
+        {
+          "review_id": 2091,
+          "latency_ms": 150.297499
+        },
+        {
+          "review_id": 553,
+          "latency_ms": 111.837598
+        },
+        {
+          "review_id": 1262,
+          "latency_ms": 114.334099
+        },
+        {
+          "review_id": 1832,
+          "latency_ms": 92.564799
+        },
+        {
+          "review_id": 1869,
+          "latency_ms": 104.302898
+        },
+        {
+          "review_id": 993,
+          "latency_ms": 86.486599
+        },
+        {
+          "review_id": 2276,
+          "latency_ms": 537.099294
+        },
+        {
+          "review_id": 958,
+          "latency_ms": 132.280398
+        },
+        {
+          "review_id": 1123,
+          "latency_ms": 106.146799
+        },
+        {
+          "review_id": 1428,
+          "latency_ms": 124.525498
+        },
+        {
+          "review_id": 2740,
+          "latency_ms": 107.929799
+        },
+        {
+          "review_id": 1537,
+          "latency_ms": 138.923698
+        },
+        {
+          "review_id": 99,
+          "latency_ms": 123.957999
+        },
+        {
+          "review_id": 569,
+          "latency_ms": 99.237299
+        },
+        {
+          "review_id": 1205,
+          "latency_ms": 56.656799
+        },
+        {
+          "review_id": 2595,
+          "latency_ms": 128.611998
+        },
+        {
+          "review_id": 841,
+          "latency_ms": 197.676298
+        },
+        {
+          "review_id": 1095,
+          "latency_ms": 54.596799
+        },
+        {
+          "review_id": 570,
+          "latency_ms": 108.571799
+        },
+        {
+          "review_id": 795,
+          "latency_ms": 145.472299
+        },
+        {
+          "review_id": 998,
+          "latency_ms": 249.053098
+        },
+        {
+          "review_id": 804,
+          "latency_ms": 106.947499
+        },
+        {
+          "review_id": 2383,
+          "latency_ms": 51.5986
+        },
+        {
+          "review_id": 2193,
+          "latency_ms": 157.476798
+        },
+        {
+          "review_id": 1431,
+          "latency_ms": 411.139897
+        },
+        {
+          "review_id": 1902,
+          "latency_ms": 89.717299
+        },
+        {
+          "review_id": 1973,
+          "latency_ms": 116.819399
+        },
+        {
+          "review_id": 599,
+          "latency_ms": 181.833299
+        },
+        {
+          "review_id": 2291,
+          "latency_ms": 150.606499
+        },
+        {
+          "review_id": 2063,
+          "latency_ms": 123.122799
+        },
+        {
+          "review_id": 1053,
+          "latency_ms": 113.812299
+        },
+        {
+          "review_id": 832,
+          "latency_ms": 105.641899
+        },
+        {
+          "review_id": 467,
+          "latency_ms": 70.408899
+        },
+        {
+          "review_id": 562,
+          "latency_ms": 241.844898
+        },
+        {
+          "review_id": 913,
+          "latency_ms": 105.400399
+        },
+        {
+          "review_id": 1268,
+          "latency_ms": 195.270499
+        },
+        {
+          "review_id": 35,
+          "latency_ms": 86.201299
+        },
+        {
+          "review_id": 2628,
+          "latency_ms": 115.261399
+        },
+        {
+          "review_id": 2507,
+          "latency_ms": 236.967698
+        },
+        {
+          "review_id": 2431,
+          "latency_ms": 114.606499
+        },
+        {
+          "review_id": 1271,
+          "latency_ms": 92.108899
+        }
+      ],
+      "rss": {
+        "after_imports": {
+          "rss_bytes": 397795328,
+          "peak_rss_bytes": 397795328
+        },
+        "after_dataset": {
+          "rss_bytes": 399958016,
+          "peak_rss_bytes": 399958016
+        },
+        "after_model_load": {
+          "rss_bytes": 907780096,
+          "peak_rss_bytes": 1404776448
+        },
+        "after_warmup": {
+          "rss_bytes": 920240128,
+          "peak_rss_bytes": 1404776448
+        },
+        "after_measurement": {
+          "rss_bytes": 933994496,
+          "peak_rss_bytes": 1404776448
+        },
+        "peak_rss_bytes": 1404776448,
+        "peak_rss_mib": 1339.69921875
+      }
+    },
+    {
+      "model": "baseline-v1",
+      "model_preprocessing": "ablation_text",
+      "baseline_sha256": "2d1503105b348e4fa3f189f7a0f46955aeada81c319f1386e309a408fed40139",
+      "device": "cpu",
+      "cpu_threads": 1,
+      "dependency_import_seconds": 1.130749290001404,
+      "model_load_seconds": 0.19763789799981168,
+      "warmup": {
+        "review_count": 5,
+        "elapsed_seconds": 2.4847971819999657,
+        "review_ids": [
+          2064,
+          406,
+          2505,
+          2692,
+          1135
+        ]
+      },
+      "review_count": 95,
+      "latency": {
+        "p50_ms": 404.847202,
+        "median_ms": 404.847202,
+        "p95_ms": 1687.074214,
+        "mean_ms": 645.2772646,
+        "max_ms": 8212.504002
+      },
+      "per_review": [
+        {
+          "review_id": 2064,
+          "latency_ms": 1.6856
+        },
+        {
+          "review_id": 406,
+          "latency_ms": 1.7313
+        },
+        {
+          "review_id": 2505,
+          "latency_ms": 2.3619
+        },
+        {
+          "review_id": 2692,
+          "latency_ms": 1.7583
+        },
+        {
+          "review_id": 1135,
+          "latency_ms": 1.7772
+        },
+        {
+          "review_id": 225,
+          "latency_ms": 725.804401
+        },
+        {
+          "review_id": 2570,
+          "latency_ms": 470.5844
+        },
+        {
+          "review_id": 1072,
+          "latency_ms": 327.423
+        },
+        {
+          "review_id": 49,
+          "latency_ms": 131.061901
+        },
+        {
+          "review_id": 994,
+          "latency_ms": 264.7566
+        },
+        {
+          "review_id": 244,
+          "latency_ms": 902.464801
+        },
+        {
+          "review_id": 1525,
+          "latency_ms": 844.964001
+        },
+        {
+          "review_id": 2125,
+          "latency_ms": 100.2868
+        },
+        {
+          "review_id": 1900,
+          "latency_ms": 1323.439301
+        },
+        {
+          "review_id": 807,
+          "latency_ms": 249.1953
+        },
+        {
+          "review_id": 2445,
+          "latency_ms": 3581.694966
+        },
+        {
+          "review_id": 1282,
+          "latency_ms": 1124.653954
+        },
+        {
+          "review_id": 561,
+          "latency_ms": 328.266145
+        },
+        {
+          "review_id": 1138,
+          "latency_ms": 269.223437
+        },
+        {
+          "review_id": 1819,
+          "latency_ms": 2.1679
+        },
+        {
+          "review_id": 2032,
+          "latency_ms": 441.54056
+        },
+        {
+          "review_id": 275,
+          "latency_ms": 1470.696201
+        },
+        {
+          "review_id": 2364,
+          "latency_ms": 936.576629
+        },
+        {
+          "review_id": 2597,
+          "latency_ms": 8212.504002
+        },
+        {
+          "review_id": 2641,
+          "latency_ms": 213.115071
+        },
+        {
+          "review_id": 1503,
+          "latency_ms": 923.99206
+        },
+        {
+          "review_id": 940,
+          "latency_ms": 355.861602
+        },
+        {
+          "review_id": 2006,
+          "latency_ms": 404.847202
+        },
+        {
+          "review_id": 343,
+          "latency_ms": 117.6237
+        },
+        {
+          "review_id": 438,
+          "latency_ms": 4.8582
+        },
+        {
+          "review_id": 1387,
+          "latency_ms": 1322.393171
+        },
+        {
+          "review_id": 2293,
+          "latency_ms": 266.231114
+        },
+        {
+          "review_id": 2482,
+          "latency_ms": 1133.645762
+        },
+        {
+          "review_id": 1065,
+          "latency_ms": 723.894739
+        },
+        {
+          "review_id": 2539,
+          "latency_ms": 1095.539359
+        },
+        {
+          "review_id": 367,
+          "latency_ms": 487.796727
+        },
+        {
+          "review_id": 432,
+          "latency_ms": 734.70724
+        },
+        {
+          "review_id": 21,
+          "latency_ms": 1543.771583
+        },
+        {
+          "review_id": 538,
+          "latency_ms": 135.545908
+        },
+        {
+          "review_id": 1258,
+          "latency_ms": 610.355632
+        },
+        {
+          "review_id": 1739,
+          "latency_ms": 738.149609
+        },
+        {
+          "review_id": 1303,
+          "latency_ms": 235.827903
+        },
+        {
+          "review_id": 984,
+          "latency_ms": 9.0215
+        },
+        {
+          "review_id": 540,
+          "latency_ms": 404.616306
+        },
+        {
+          "review_id": 2440,
+          "latency_ms": 475.611806
+        },
+        {
+          "review_id": 2858,
+          "latency_ms": 308.133404
+        },
+        {
+          "review_id": 1319,
+          "latency_ms": 425.627205
+        },
+        {
+          "review_id": 2667,
+          "latency_ms": 379.913805
+        },
+        {
+          "review_id": 1603,
+          "latency_ms": 1350.018217
+        },
+        {
+          "review_id": 728,
+          "latency_ms": 256.817904
+        },
+        {
+          "review_id": 137,
+          "latency_ms": 3.7984
+        },
+        {
+          "review_id": 2783,
+          "latency_ms": 1511.133719
+        },
+        {
+          "review_id": 1505,
+          "latency_ms": 522.859807
+        },
+        {
+          "review_id": 2314,
+          "latency_ms": 174.732702
+        },
+        {
+          "review_id": 2091,
+          "latency_ms": 688.298609
+        },
+        {
+          "review_id": 553,
+          "latency_ms": 332.890504
+        },
+        {
+          "review_id": 1262,
+          "latency_ms": 300.082704
+        },
+        {
+          "review_id": 1832,
+          "latency_ms": 233.338102
+        },
+        {
+          "review_id": 1869,
+          "latency_ms": 609.966907
+        },
+        {
+          "review_id": 993,
+          "latency_ms": 448.293205
+        },
+        {
+          "review_id": 2276,
+          "latency_ms": 1548.975316
+        },
+        {
+          "review_id": 958,
+          "latency_ms": 722.386307
+        },
+        {
+          "review_id": 1123,
+          "latency_ms": 171.390102
+        },
+        {
+          "review_id": 1428,
+          "latency_ms": 1580.586417
+        },
+        {
+          "review_id": 2740,
+          "latency_ms": 286.239103
+        },
+        {
+          "review_id": 1537,
+          "latency_ms": 663.995407
+        },
+        {
+          "review_id": 99,
+          "latency_ms": 93.072101
+        },
+        {
+          "review_id": 569,
+          "latency_ms": 125.727101
+        },
+        {
+          "review_id": 1205,
+          "latency_ms": 151.441902
+        },
+        {
+          "review_id": 2595,
+          "latency_ms": 503.430605
+        },
+        {
+          "review_id": 841,
+          "latency_ms": 272.201003
+        },
+        {
+          "review_id": 1095,
+          "latency_ms": 5.3162
+        },
+        {
+          "review_id": 570,
+          "latency_ms": 839.539111
+        },
+        {
+          "review_id": 795,
+          "latency_ms": 1043.743718
+        },
+        {
+          "review_id": 998,
+          "latency_ms": 1760.51743
+        },
+        {
+          "review_id": 804,
+          "latency_ms": 1.6012
+        },
+        {
+          "review_id": 2383,
+          "latency_ms": 230.632304
+        },
+        {
+          "review_id": 2193,
+          "latency_ms": 708.625712
+        },
+        {
+          "review_id": 1431,
+          "latency_ms": 1933.748833
+        },
+        {
+          "review_id": 1902,
+          "latency_ms": 367.561806
+        },
+        {
+          "review_id": 1973,
+          "latency_ms": 39.319901
+        },
+        {
+          "review_id": 599,
+          "latency_ms": 658.902111
+        },
+        {
+          "review_id": 2291,
+          "latency_ms": 793.161014
+        },
+        {
+          "review_id": 2063,
+          "latency_ms": 34.4592
+        },
+        {
+          "review_id": 1053,
+          "latency_ms": 408.432504
+        },
+        {
+          "review_id": 832,
+          "latency_ms": 207.334602
+        },
+        {
+          "review_id": 467,
+          "latency_ms": 256.696502
+        },
+        {
+          "review_id": 562,
+          "latency_ms": 1687.074214
+        },
+        {
+          "review_id": 913,
+          "latency_ms": 324.093602
+        },
+        {
+          "review_id": 1268,
+          "latency_ms": 464.296404
+        },
+        {
+          "review_id": 35,
+          "latency_ms": 1.5806
+        },
+        {
+          "review_id": 2628,
+          "latency_ms": 708.276906
+        },
+        {
+          "review_id": 2507,
+          "latency_ms": 867.386406
+        },
+        {
+          "review_id": 2431,
+          "latency_ms": 4.044001
+        },
+        {
+          "review_id": 1271,
+          "latency_ms": 635.620505
+        }
+      ],
+      "rss": {
+        "after_imports": {
+          "rss_bytes": 117932032,
+          "peak_rss_bytes": 120827904
+        },
+        "after_dataset": {
+          "rss_bytes": 117940224,
+          "peak_rss_bytes": 120827904
+        },
+        "after_model_load": {
+          "rss_bytes": 137244672,
+          "peak_rss_bytes": 139255808
+        },
+        "after_warmup": {
+          "rss_bytes": 138960896,
+          "peak_rss_bytes": 139255808
+        },
+        "after_measurement": {
+          "rss_bytes": 139272192,
+          "peak_rss_bytes": 139272192
+        },
+        "peak_rss_bytes": 139272192,
+        "peak_rss_mib": 132.8203125
+      }
+    }
+  ],
+  "notes": [
+    "One review per call; models ran in separate child processes.",
+    "No review text or prediction labels are written to the result files.",
+    "Peak RSS is process VmHWM and includes model loading and warm-up."
+  ]
+}

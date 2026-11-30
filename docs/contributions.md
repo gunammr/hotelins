@@ -50,3 +50,9 @@ Bukti command dan batas pengujian: `reports/testing/data-qa.md` (A1); F3 Django:
 2026-11-29 — M1.4 A2 Agung, dibantu coding agent: bundle baseline-v1 dari artefak ae55132, loader offline dan panduan handoff. Smoke via entry point worker pada Python 3.12 dengan jaringan diblokir di proses: 100 × 7 prediksi cocok, model_missing dan model_invalid sesuai, exit 0. Suite ML 24 tes dan Ruff check lulus. Reviewer A5, integrasi runtime dan distribusi privat masih terbuka.
 
 2026-11-30 — M1.4 A2, tindak lanjut review Chokro di PR #43. Tes fixture loader, checksum dan versi dependency. unittest discover -s ml/tests: 27 OK; smoke offline via entry point worker: 700/700 label cocok, exit 0 pada environment eksperimen. Image runtime menunggu dependency A3.
+
+2026-11-30 — A2 Agung menyiapkan trainer grid validation M2.3 dan panduan training GPU lokal di reports/experiments/indobert-local.md. Run penuh dan hasil validation menunggu eksekusi Agung.
+
+2026-11-30 — A2 Agung menjalankan grid M2.3 dan membandingkan hasil M3.3. Bukti: reports/experiments/validation-comparison.md. Reload offline dan pemeriksaan metrik validation lulus; benchmark CPU menunggu A5.
+
+2026-11-30 — A2 menambahkan adapter CPU indobert-m23 di PR #47. Smoke di container eksperimen via apps.analysis.worker.load_worker_predictor dengan MODEL_DIR menunjuk selected: dua ulasan, masing-masing tujuh hasil valid, exit 0. Pengukuran worker pada stack A5 masih diperlukan.
