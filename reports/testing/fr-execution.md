@@ -44,6 +44,12 @@ Hasil di bawah memetakan tes otomatis yang benar-benar dijalankan ke rencana [`t
 
 Q1.2 tetap **berjalan**, belum selesai. Belum ada klaim FR penuh, UAT, kualitas model, atau gate G2 lulus.
 
+## Addendum integrasi 30 November 2026
+
+Pada branch `feature/S2-integration-takeover`, `docker exec hotelins-web-1 python manage.py test apps tests` menemukan 105 tes: 104 lulus, satu smoke model opt-in dilewati pada run biasa. Suite ML 27 tes lulus. Tes opt-in `tests.integration.test_real_model_flow` dijalankan terpisah pada worker Docker dengan bundle `indobert-m23` dari pengguna dan database uji PostgreSQL: satu tes lulus. Submit publik membuat job, worker menyimpan tujuh aspek, API publik mengembalikan hasil, edit menghapus hasil lama, dan analitik hanya menghitung hasil versi terkini setelah pemrosesan ulang. Bukti command dan batas ada di [`integration.md`](integration.md).
+
+Tambahan ini memperkuat bukti otomatis T-03, T-07, T-10–T-13, tetapi tidak mengubah status semua kasus menjadi lulus penuh. Dua teks sintetis bukan pengukuran kualitas model, pengujian variasi input T-04/T-06 belum lengkap, dan walkthrough browser T-01/T-05/T-07/T-12–T-19 belum dijalankan. UAT dan gate G2 tetap terbuka.
+
 ## Pembaruan integrasi lokal 30 November 2026
 
 Pada branch lokal `feature/S2-integration-takeover`, suite Django bertambah menjadi 102 tes lulus. Tes baru membuktikan render dan akses halaman U2/U3.2, penyimpanan profil/fasilitas/kamar serta tampilan publik, dan antre ulang worker yang menolak claim lama. Dashboard kini mengambil endpoint analitik nyata, bukan fixture DEMO; angka contoh publik diganti data terhitung atau state kosong. Bukti command dan batasnya ada di [`integration.md`](integration.md).

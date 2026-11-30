@@ -67,6 +67,14 @@ and creates an idempotent demo hotel. Replace its demo details with verified
 hotel information before operational use. If the bundle is absent or invalid,
 `check_worker` exits nonzero and reports the loader error code.
 
+With a trusted `indobert-m23` bundle installed and that version selected in
+`.env`, run the optional real-model integration smoke against a temporary Django
+test database. The normal test suite skips this test when the flag is absent.
+
+```powershell
+docker compose -f compose.yaml -f compose.dev.yaml run --rm --no-deps -e HOTELINS_REAL_MODEL_SMOKE=1 -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 worker python manage.py test tests.integration.test_real_model_flow
+```
+
 ## Dependency locks
 
 Direct dependencies are declared in `requirements/base.in` and
