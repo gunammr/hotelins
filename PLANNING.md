@@ -200,7 +200,7 @@ Tujuan: semua komponen terhubung. Alur: tamu mengirim ulasan → tersimpan → w
 
 | ID | Pemilik | Output | Status |
 |---|---|---|---|
-| M1.4 | A2 | Bundle `baseline-v1` + manifest/checksum, loader di `ml/inference.py`, gagal jelas bila bundle hilang/rusak | [ ] |
+| M1.4 | A2 | Bundle `baseline-v1` + manifest/checksum, loader di `ml/inference.py`, gagal jelas bila bundle hilang/rusak. Bukti: [handoff baseline-v1](reports/experiments/baseline-v1-handoff.md), menunggu review A5 | [ ] |
 | M2.3 | A2 | Grid IndoBERT, checkpoint terpilih via validation, bundle dapat dimuat offline | [ ] |
 | M3.3 | A2 | `reports/experiments/validation-comparison.md` kedua model (test belum dibuka) | [ ] |
 | I1.3 | A5 | Worker memakai bundle nyata, `check_worker` lengkap, `reanalyze_reviews` | [ ] |
