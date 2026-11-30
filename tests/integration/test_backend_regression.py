@@ -473,32 +473,42 @@ class ImportEdgeCaseTests(TestCase):
         uploaded = SimpleUploadedFile(filename, csv_bytes, content_type="text/csv")
         return self.client.post(
             _ADMIN_IMPORT_PREVIEW,
-            {"file": uploaded},
+            {
+                "file": uploaded,
+                "mapping": json.dumps(
+                    {
+                        "text": "text",
+                        "rating": "rating",
+                        "guest_name": "guest_name",
+                        "reviewed_at": "reviewed_at",
+                        "source_review_id": "source_review_id",
+                    }
+                ),
+            },
         )
 
     def test_empty_csv_returns_error(self):
-        """File CSV kosong (hanya header atau benar-benar kosong) → 400 atau response dengan invalid_count."""
+        """File CSV kosong → 400 atau batch tanpa baris diterima."""
         # CSV benar-benar kosong
         response = self._post_csv_file(b"")
         # Bisa 400 (file kosong) atau 422 — pastikan bukan 200 sukses dengan data
         if response.status_code == 200:
             data = json.loads(response.content)
-            # Jika 200, harus ada invalid_count atau valid_count = 0
-            self.assertEqual(data.get("data", {}).get("valid_count", 0), 0)
+            self.assertEqual(data.get("data", {}).get("accepted", 0), 0)
         else:
             self.assertIn(response.status_code, (400, 413, 415, 422, 500))
 
     def test_csv_with_only_header_has_zero_valid(self):
-        """CSV hanya berisi header tanpa baris data → valid_count = 0."""
+        """CSV hanya berisi header tanpa baris data → accepted = 0."""
         csv_bytes = "text,rating,guest_name,reviewed_at,source_review_id\n".encode()
         response = self._post_csv_file(csv_bytes)
         if response.status_code == 200:
             data = json.loads(response.content)
-            valid = data.get("data", {}).get("valid_count", 0)
+            valid = data.get("data", {}).get("accepted", 0)
             self.assertEqual(valid, 0)
 
     def test_csv_with_invalid_rating_rows_counted(self):
-        """Baris dengan rating di luar 1–5 → invalid_count > 0."""
+        """Baris dengan rating di luar 1–5 → invalid > 0."""
         rows = [
             {
                 "text": "Kamar nyaman dan bersih",
@@ -512,11 +522,11 @@ class ImportEdgeCaseTests(TestCase):
         response = self._post_csv_file(csv_bytes)
         if response.status_code == 200:
             data = json.loads(response.content)
-            invalid = data.get("data", {}).get("invalid_count", 0)
+            invalid = data.get("data", {}).get("invalid", 0)
             self.assertGreater(invalid, 0, "Baris rating 9 seharusnya ditandai invalid")
 
     def test_csv_with_text_too_short_counted_as_invalid(self):
-        """Baris dengan teks terlalu pendek → invalid_count > 0."""
+        """Baris dengan teks terlalu pendek → invalid > 0."""
         rows = [
             {
                 "text": "Bagus",  # < 10 chars
@@ -530,7 +540,7 @@ class ImportEdgeCaseTests(TestCase):
         response = self._post_csv_file(csv_bytes)
         if response.status_code == 200:
             data = json.loads(response.content)
-            invalid = data.get("data", {}).get("invalid_count", 0)
+            invalid = data.get("data", {}).get("invalid", 0)
             self.assertGreater(invalid, 0)
 
     def test_unsupported_file_format_rejected(self):
@@ -555,14 +565,14 @@ class ImportEdgeCaseTests(TestCase):
         ]
         csv_bytes = _make_csv_bytes(rows)
         response = self._post_csv_file(csv_bytes)
-        # Bisa 400 (over limit) atau 200 dengan valid_count <= 2
+        # Bisa 400 (over limit) atau 200 dengan maksimal dua baris diterima.
         if response.status_code == 200:
             data = json.loads(response.content)
-            valid = data.get("data", {}).get("valid_count", 0)
+            valid = data.get("data", {}).get("accepted", 0)
             self.assertLessEqual(
                 valid,
                 2,
-                "valid_count melebihi IMPORT_MAX_ROWS=2",
+                "accepted melebihi IMPORT_MAX_ROWS=2",
             )
         else:
             self.assertIn(response.status_code, (400, 413))
@@ -580,13 +590,13 @@ class ImportEdgeCaseTests(TestCase):
         ]
         csv_bytes = _make_csv_bytes(rows)
         response = self._post_csv_file(csv_bytes)
-        if response.status_code != 200:
-            self.skipTest(f"Import preview gagal: {response.status_code}")
+        self.assertEqual(response.status_code, 200, response.content)
         data = json.loads(response.content)
         result = data.get("data", {})
         self.assertIn("batch_id", result)
         self.assertIn("commit_token", result)
-        self.assertGreaterEqual(result.get("valid_count", 0), 1)
+        self.assertEqual(result.get("accepted"), 1)
+        self.assertEqual(result.get("invalid"), 0)
 
     def test_commit_with_wrong_token_rejected(self):
         """Commit dengan token sembarang → 400 atau 404."""

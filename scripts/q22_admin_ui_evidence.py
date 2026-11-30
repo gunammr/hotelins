@@ -14,10 +14,10 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000"
-OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "reports/testing/q22-admin-ui-evidence.json")
-SHOT_DIR = Path(
-    sys.argv[3] if len(sys.argv) > 3 else "reports/testing/q22-screenshots"
+OUT = Path(
+    sys.argv[2] if len(sys.argv) > 2 else "reports/testing/q22-admin-ui-evidence.json"
 )
+SHOT_DIR = Path(sys.argv[3] if len(sys.argv) > 3 else "reports/testing/q22-screenshots")
 USER = "q22-a4"
 PASSWORD = "q22-test-pass"
 
@@ -61,19 +61,25 @@ def overflow_x(driver) -> float:
 
 def login(driver) -> None:
     driver.get(f"{BASE}/accounts/login/")
-    WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.ID, "id_username")))
+    WebDriverWait(driver, 10).until(
+        EC.presence_of_element_located((By.ID, "id_username"))
+    )
     driver.find_element(By.ID, "id_username").clear()
     driver.find_element(By.ID, "id_username").send_keys(USER)
     driver.find_element(By.ID, "id_password").clear()
     driver.find_element(By.ID, "id_password").send_keys(PASSWORD)
-    driver.find_element(By.CSS_SELECTOR, "button[type=submit],input[type=submit]").click()
+    driver.find_element(
+        By.CSS_SELECTOR, "button[type=submit],input[type=submit]"
+    ).click()
     WebDriverWait(driver, 10).until(EC.url_contains("/dashboard"))
 
 
 def check_page(driver, path: str, width: int) -> dict:
     driver.set_window_size(width, 900)
     driver.get(f"{BASE}{path}")
-    WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.CSS_SELECTOR, ".hi-sidebar")))
+    WebDriverWait(driver, 10).until(
+        EC.presence_of_element_located((By.CSS_SELECTOR, ".hi-sidebar"))
+    )
     sidebar = driver.find_element(By.CSS_SELECTOR, ".hi-sidebar")
     links = sidebar.find_elements(By.CSS_SELECTOR, "a.hi-nav-item")
     hrefs = []
@@ -89,7 +95,9 @@ def check_page(driver, path: str, width: int) -> dict:
         if matched:
             hrefs.append(matched)
     disabled = sidebar.find_elements(By.CSS_SELECTOR, ".hi-nav-item.is-disabled")
-    logout = sidebar.find_elements(By.CSS_SELECTOR, "form[action*='logout'] button[type=submit]")
+    logout = sidebar.find_elements(
+        By.CSS_SELECTOR, "form[action*='logout'] button[type=submit]"
+    )
     shell = driver.find_elements(By.CSS_SELECTOR, ".hi-admin-shell")
     shot_name = f"{path.strip('/').replace('/', '_') or 'dashboard'}_{width}.png"
     SHOT_DIR.mkdir(parents=True, exist_ok=True)

@@ -13,9 +13,11 @@ Sesuai PLANNING Q2.2 dan catatan early-start Sprint 3:
 - Uji **keyboard** (skip link, Tab, fokus terlihat, tanpa jebakan fokus)
 - Catat temuan usability UI; perbaiki hanya path A4 (`templates/`, `static/css/`, `static/js` milik UI)
 - **Tidak** mengubah API/validasi bisnis milik A3/A5
-- Verifikasi `model_version` hasil model nyata di detail admin: **ditunda** sampai bundle A5 tersedia
+- Verifikasi `model_version` hasil model nyata di detail admin: **belum dilakukan**; worker lokal kini ready, tetapi bundle hanya tersedia pada service worker
 
 UAT responden manusia (UAT-01–10) adalah **Q2.1 (A1)**; dokumen ini bukan pengganti UAT.
+
+Pembaruan environment 2026-12-01: `check_worker` melaporkan ready dan `/health/ready/` merespons HTTP 200. Compose memasang bundle hanya pada worker; opt-in real-model test dari service web tidak dapat memuat bundle (`model_missing`) dan bukan bukti model rusak. Tampilan `model_version` nyata pada detail admin tetap belum diverifikasi.
 
 ## Bukti otomatis (publik + login form)
 
@@ -64,7 +66,7 @@ Akun uji lokal sementara: `q22-a4` (staff). Bukan kredensial produksi.
 |---|---|---|---|
 | U-01 | Sidebar menonaktifkan menu U2/U3.2 | Aktifkan route nyata di `_admin_sidebar.html` | Diperbaiki |
 | U-02 | Ulasan/impor/analitik data tanpa shell admin | Selaraskan ke `hi-admin-shell`; ID/`data-*` JS API dipertahankan | Diperbaiki |
-| U-03 | `model_version` hasil worker nyata | Menunggu bundle A5 | Blocker eksternal |
+| U-03 | `model_version` hasil worker nyata | Worker ready; tampilan detail admin belum diperiksa | Belum selesai |
 
 ## Checklist operator (terisi dari bukti mesin + screenshot)
 
@@ -77,10 +79,10 @@ Akun uji lokal sementara: `q22-a4` (staff). Bukan kredensial produksi.
 | Tab keyboard publik/login | [x] | [x] | `q22-ui-evidence.json` |
 | Logout POST dari sidebar | [x] | [x] | `logout_present_ok` |
 
-## Tahapan lanjut A4 (setelah Q2.2 cukup / paralel G2)
+## Tahapan lanjut A4 (penutupan Q2.2 dan bukti G3)
 
-1. **Closing Q2.2:** minta review A1; baru centang PLANNING setelah PR masuk `sprint-2` dan reviewer setuju.  
-2. **Bantuan G2:** setelah A5 memasang bundle model, buka detail ulasan yang sudah dianalisis dan catat apakah `model_version` + tujuh aspek tampil; isu backend → A5/A3, isu tampilan → A4.  
+1. **Closing Q2.2:** minta review A1; baru centang PLANNING setelah review selesai dan perubahan sudah masuk branch integrasi aktif.
+2. **Verifikasi model nyata:** worker sudah ready; submit ulasan sintetis melalui aplikasi lokal, tunggu job selesai, lalu buka detail ulasan admin dan catat `model_version=indobert-m23` serta tujuh aspek. Ambil screenshot; isu backend → A5/A3, isu tampilan → A4. Jangan menjalankan smoke model dari service web karena bundle tidak dipasang di sana.
 3. **Sprint 4 artikel (AC1.2 A4):** Methodology (mockup/UI + alur pengguna), Results (usability), Conclusion and Further Works — tulis sendiri, jangan generate naskah final tanpa dasar.  
 4. **Jangan** mengambil perbaikan validasi bisnis, worker, atau API analytics milik rekan.
 
@@ -89,4 +91,4 @@ Akun uji lokal sementara: `q22-a4` (staff). Bukan kredensial produksi.
 - Bukti mesin publik + admin shell **lulus**; perbaikan navigasi **dilakukan**.  
 - Q2.2 di PLANNING tetap **tidak `[x]`** sampai review A1; status wajar: **`[~]` progres**.  
 - UAT responden = Q2.1.  
-- Klaim model nyata di UI menunggu A5.
+- Bukti model nyata di service worker tersedia (`check_worker` ready); klaim model/version pada UI admin tetap menunggu verifikasi detail dan review A1.
