@@ -50,7 +50,9 @@ class HotelManagementTests(TestCase):
             "star" in e or "bintang" in e.lower() or "1" in e and "5" in e
             for e in form.non_field_errors()
         )
-        self.assertTrue(has_error, f"Tidak ada error star_level. form.errors={form.errors}")
+        self.assertTrue(
+            has_error, f"Tidak ada error star_level. form.errors={form.errors}"
+        )
         self.hotel.refresh_from_db()
         self.assertEqual(self.hotel.name, "Hotel sebelum edit")
 
@@ -89,6 +91,49 @@ class HotelManagementTests(TestCase):
             self.client.get(reverse("hotels:hotel")), "Wi-Fi terverifikasi"
         )
         self.assertContains(self.client.get(reverse("hotels:rooms")), "Kamar Uji")
+
+    def test_facility_icon_choices_and_room_image_picker_appear_publicly(self):
+        self.client.force_login(self.staff)
+        dashboard = self.client.get(self.url)
+        self.assertContains(dashboard, 'data-picker-value="wifi"')
+        self.assertContains(dashboard, 'name="image_asset_key"')
+
+        with patch.dict(
+            HOTEL_IMAGE_ASSET_SOURCES,
+            {"images/hotel/rooms/deluxe.jpg": "Foto berizin untuk fixture"},
+        ):
+            fac_resp = self.client.post(
+                self.url,
+                {
+                    "intent": "save_facility",
+                    "name": "Wi-Fi 100 Mbps",
+                    "icon_key": "wifi",
+                    "active": "on",
+                    "sort_order": "0",
+                },
+            )
+            self.assertEqual(fac_resp.status_code, 302)
+            self.assertEqual(
+                Facility.objects.get(name="Wi-Fi 100 Mbps").icon_key, "wifi"
+            )
+
+            room_resp = self.client.post(
+                self.url,
+                {
+                    "intent": "save_room",
+                    "name": "Kamar Bergambar",
+                    "capacity": "2",
+                    "sort_order": "0",
+                    "image_asset_key": "images/hotel/rooms/deluxe.jpg",
+                },
+            )
+            self.assertEqual(room_resp.status_code, 302)
+            room = RoomType.objects.get(name="Kamar Bergambar")
+            self.assertEqual(
+                room.images.get().asset_key, "images/hotel/rooms/deluxe.jpg"
+            )
+            rooms_page = self.client.get(reverse("hotels:rooms"))
+            self.assertContains(rooms_page, "/static/images/hotel/rooms/deluxe.jpg")
 
     def test_gallery_uses_only_approved_assets_and_appears_publicly(self):
         self.client.force_login(self.staff)

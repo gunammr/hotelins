@@ -14,8 +14,7 @@ DEFAULT_DISPLAY_DESCRIPTION = (
 )
 # Alamat contoh sekitar Denpasar (untuk peta publik bila field masih kosong).
 DEFAULT_DISPLAY_ADDRESS = (
-    "Jl. Teuku Umar No. 88, Dauh Puri Klod, Denpasar Barat, "
-    "Denpasar, Bali 80114"
+    "Jl. Teuku Umar No. 88, Dauh Puri Klod, Denpasar Barat, Denpasar, Bali 80114"
 )
 DEFAULT_DISPLAY_PHONE = "+62 361 234 5678"
 DEFAULT_DISPLAY_EMAIL = "info@hotelins.test"
@@ -106,9 +105,7 @@ def hotel_map_links(hotel: Hotel | None) -> dict[str, str]:
     query = quote_plus(address)
     return {
         "map_query": address,
-        "map_embed_url": (
-            f"https://maps.google.com/maps?q={query}&z=15&output=embed"
-        ),
+        "map_embed_url": (f"https://maps.google.com/maps?q={query}&z=15&output=embed"),
         "map_external_url": (
             f"https://www.google.com/maps/search/?api=1&query={query}"
         ),

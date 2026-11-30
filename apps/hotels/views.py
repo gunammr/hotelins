@@ -9,12 +9,20 @@ from django.views.decorators.http import require_http_methods
 
 from apps.hotels.assets import HOTEL_IMAGE_ASSET_SOURCES
 from apps.hotels.forms import (
+    FACILITY_ICON_CHOICES,
     FacilityForm,
     HotelImageForm,
     HotelProfileForm,
     RoomTypeForm,
+    asset_gallery_items,
 )
-from apps.hotels.models import Facility, Hotel, HotelImage, RoomType
+from apps.hotels.models import (
+    Facility,
+    Hotel,
+    HotelImage,
+    RoomType,
+    validate_amenities,
+)
 from apps.analytics.services import get_analytics_data
 from apps.hotels.presentation import (
     DEFAULT_DISPLAY_ADDRESS,
@@ -50,7 +58,9 @@ def _hotel_context() -> dict:
             )
         )
         room_types = list(
-            RoomType.objects.filter(hotel=hotel).order_by("sort_order", "name")
+            RoomType.objects.filter(hotel=hotel)
+            .prefetch_related("images")
+            .order_by("sort_order", "name")
         )
         images = list(
             HotelImage.objects.filter(hotel=hotel)
@@ -70,7 +80,6 @@ def _hotel_context() -> dict:
     }
 
 
-
 def _public_summary(hotel: Hotel | None) -> dict:
     queryset = Review.objects.filter(hotel=hotel) if hotel else Review.objects.none()
     return get_analytics_data(queryset)["summary"]
@@ -80,6 +89,14 @@ def home(request: HttpRequest) -> HttpResponse:
     context = _hotel_context()
     context["page_title"] = "Beranda"
     context["summary"] = _public_summary(context["hotel"])
+    # 3 ulasan terbaru untuk section "Cerita dari Tamu Kami" (Figma HomePage.tsx)
+    hotel_obj = context.get("hotel")
+    if hotel_obj:
+        context["recent_reviews"] = Review.objects.filter(hotel=hotel_obj).order_by(
+            "-reviewed_at"
+        )[:3]
+    else:
+        context["recent_reviews"] = Review.objects.none()
     return render(request, "public/home.html", context)
 
 
@@ -130,7 +147,9 @@ def _dashboard_context(
         Facility.objects.filter(hotel=hotel).order_by("sort_order", "name")
     )
     room_types = list(
-        RoomType.objects.filter(hotel=hotel).order_by("sort_order", "name")
+        RoomType.objects.filter(hotel=hotel)
+        .prefetch_related("images")
+        .order_by("sort_order", "name")
     )
     images = list(
         HotelImage.objects.filter(hotel=hotel)
@@ -148,6 +167,8 @@ def _dashboard_context(
         "image_form": image_form or HotelImageForm(hotel=hotel),
         "editing_facility": editing_facility,
         "editing_room": editing_room,
+        "facility_icon_choices": FACILITY_ICON_CHOICES,
+        "asset_gallery_items": asset_gallery_items(),
         "asset_allowlist_count": len(
             [k for k, v in HOTEL_IMAGE_ASSET_SOURCES.items() if v and v.strip()]
         ),
@@ -237,8 +258,34 @@ def dashboard_hotel(request: HttpRequest) -> HttpResponse:
             room = form.save(commit=False)
             room.hotel = hotel
             try:
-                room.full_clean()
+                room.full_clean(exclude=("amenities",))
+                validate_amenities(room.amenities)
                 room.save()
+                selected_image_key = (
+                    form.cleaned_data.get("image_asset_key") or ""
+                ).strip()
+                if selected_image_key:
+                    existing_img = room.images.order_by("sort_order", "id").first()
+                    if existing_img is not None:
+                        existing_img.asset_key = selected_image_key
+                        if not (existing_img.alt_text or "").strip():
+                            existing_img.alt_text = f"Foto {room.name}"
+                        existing_img.full_clean()
+                        existing_img.save()
+                    else:
+                        new_img = HotelImage(
+                            hotel=hotel,
+                            room_type=room,
+                            asset_key=selected_image_key,
+                            alt_text=f"Foto {room.name}",
+                            sort_order=room.sort_order,
+                        )
+                        new_img.full_clean()
+                        new_img.save()
+                elif "image_asset_key" in request.POST and instance is not None:
+                    # Admin memilih "Gunakan foto bawaan" saat edit kamar.
+                    room.images.filter(alt_text__startswith="Foto ").delete()
+                    room.images.update(room_type=None)
             except ValidationError as exc:
                 if hasattr(exc, "message_dict"):
                     for field, errs in exc.message_dict.items():
@@ -307,4 +354,3 @@ def dashboard_hotel(request: HttpRequest) -> HttpResponse:
 def manage_hotel(request: HttpRequest) -> HttpResponse:
     """Compat sprint-2 route: arahkan ke dashboard hotel A4."""
     return redirect("hotels:dashboard_hotel")
-

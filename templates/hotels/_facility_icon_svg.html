@@ -1,0 +1,28 @@
+{# Render SVG ikon fasilitas berdasarkan icon_key (tanpa emote). Parameter: icon_key, class_name (opsional) #}
+<svg class="{{ class_name|default:'hi-aspect-svg' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+  {% if icon_key == 'wifi' %}
+  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
+  {% elif icon_key == 'pool' %}
+  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0M3 20c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0M8 12V6a2 2 0 114 0m4 6V6a2 2 0 114 0M8 9h8"/>
+  {% elif icon_key == 'restaurant' or icon_key == 'breakfast' %}
+  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+  {% elif icon_key == 'parking' %}
+  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zm5 14V7h3.5a3 3 0 010 6H10"/>
+  {% elif icon_key == 'ac' %}
+  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v18m0-18l-2 2m2-2l2 2m-2 16l-2-2m2 2l2-2M3 12h18M3 12l2-2m-2 2l2 2m16-2l-2-2m2 2l-2 2M5.636 5.636l12.728 12.728m0-12.728L5.636 18.364"/>
+  {% elif icon_key == 'reception' %}
+  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+  {% elif icon_key == 'gym' %}
+  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>
+  {% elif icon_key == 'spa' %}
+  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+  {% elif icon_key == 'lounge' %}
+  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M18 8h1a3 3 0 010 6h-1M5 8h13v5a4 4 0 01-4 4H9a4 4 0 01-4-4V8zm3-4h6"/>
+  {% elif icon_key == 'shuttle' %}
+  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 17a2 2 0 11-4 0 2 2 0 014 0zm12 0a2 2 0 11-4 0 2 2 0 014 0zM3 17V6a2 2 0 012-2h11l4 5v8m-17-5h17"/>
+  {% elif icon_key == 'laundry' %}
+  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2zm6 13a4 4 0 100-8 4 4 0 000 8z"/>
+  {% else %}
+  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+  {% endif %}
+</svg>
