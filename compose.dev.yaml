@@ -14,7 +14,7 @@ services:
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.dev
       DB_HOST: db
-      MODEL_VERSION: indobert-m23
+      MODEL_VERSION: ${MODEL_VERSION:-baseline-v1}
 
   worker:
     build:
@@ -30,4 +30,4 @@ services:
       DJANGO_SETTINGS_MODULE: config.settings.dev
       DB_HOST: db
       MODEL_DIR: /models
-      MODEL_VERSION: indobert-m23
+      MODEL_VERSION: ${MODEL_VERSION:-baseline-v1}
