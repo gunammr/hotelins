@@ -14,11 +14,12 @@ services:
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.dev
       DB_HOST: db
+      MODEL_VERSION: indobert-m23
 
   worker:
     build:
       context: .
-      target: development
+      target: inference
     command:
       - python
       - manage.py
@@ -29,3 +30,4 @@ services:
       DJANGO_SETTINGS_MODULE: config.settings.dev
       DB_HOST: db
       MODEL_DIR: /models
+      MODEL_VERSION: indobert-m23

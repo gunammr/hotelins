@@ -36,6 +36,25 @@ COPY . .
 
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
 
+# CPU inference dependencies; kept out of web/runtime images.
+FROM runtime-deps AS inference
+
+COPY requirements/train.txt /tmp/requirements/train.txt
+
+RUN pip install --no-cache-dir \
+    --require-hashes \
+    -r /tmp/requirements/train.txt \
+    && python -c "import torch; assert torch.version.cuda is None, torch.version.cuda"
+
+RUN addgroup --system app \
+    && adduser --system --ingroup app app
+
+COPY --chown=app:app . .
+
+USER app
+
+CMD ["python", "manage.py", "run_absa_worker"]
+
 # Production/runtime image
 
 FROM runtime-deps AS runtime
