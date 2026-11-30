@@ -45,9 +45,9 @@ Catatan: jangan tulis tag template di dalam komentar; lexer Django tetap mem-par
  {# ========== HEADER / NAVIGASI PUBLIK ========== #}
  {# sticky-top: nav tetap terlihat saat scroll; role=banner untuk landmark. #}
  <header class="hi-navbar navbar navbar-expand-lg sticky-top" role="banner">
-   <div class="container-xl">
+   <div class="container-xl hi-nav-bar">
      {# Brand mengarah ke beranda (/) sesuai route RULES. #}
-     <a class="navbar-brand hi-brand d-inline-flex align-items-center gap-2" href="/">
+     <a class="navbar-brand hi-brand d-inline-flex align-items-center gap-2" href="{% url 'hotels:home' %}">
        <span class="badge text-bg-light border" aria-hidden="true">HI</span>
        <span>HOTELINS</span>
      </a>
@@ -65,20 +65,20 @@ Catatan: jangan tulis tag template di dalam komentar; lexer Django tetap mem-par
        <span class="navbar-toggler-icon"></span>
      </button>
 
-     {# Menu yang collapse di mobile; block nav bisa diganti halaman khusus. #}
+     {# Menu collapse: publik di tengah, aksi admin di kanan (seimbang di desktop). #}
      <div class="collapse navbar-collapse" id="hiPrimaryNav">
        {% block nav %}
        {# Lima tautan publik (halaman 1–5 di ui-map). class active mengikuti nama URL. #}
-       <nav class="navbar-nav me-auto" aria-label="Navigasi publik">
-         <a class="nav-link {% if request.resolver_match and request.resolver_match.url_name == 'home' %}active{% endif %}" href="/">Beranda</a>
-         <a class="nav-link {% if request.resolver_match and request.resolver_match.url_name == 'hotel' %}active{% endif %}" href="/hotel/">Tentang Hotel</a>
-         <a class="nav-link {% if request.resolver_match and request.resolver_match.url_name == 'rooms' %}active{% endif %}" href="/rooms/">Jenis Kamar</a>
-         <a class="nav-link {% if request.resolver_match and request.resolver_match.url_name == 'review_list' %}active{% endif %}" href="/reviews/">Ulasan</a>
-         <a class="nav-link {% if request.resolver_match and request.resolver_match.url_name == 'review_create' %}active{% endif %}" href="/reviews/new/">Berikan Ulasan</a>
+       <nav class="navbar-nav hi-nav-public" aria-label="Navigasi publik">
+         <a class="nav-link {% if request.resolver_match and request.resolver_match.namespace == 'hotels' and request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'hotels:home' %}">Beranda</a>
+         <a class="nav-link {% if request.resolver_match and request.resolver_match.namespace == 'hotels' and request.resolver_match.url_name == 'hotel' %}active{% endif %}" href="{% url 'hotels:hotel' %}">Tentang Hotel</a>
+         <a class="nav-link {% if request.resolver_match and request.resolver_match.namespace == 'hotels' and request.resolver_match.url_name == 'rooms' %}active{% endif %}" href="{% url 'hotels:rooms' %}">Jenis Kamar</a>
+         <a class="nav-link {% if request.resolver_match and request.resolver_match.namespace == 'reviews' and request.resolver_match.url_name == 'review_list' %}active{% endif %}" href="{% url 'reviews:review_list' %}">Ulasan</a>
+         <a class="nav-link {% if request.resolver_match and request.resolver_match.namespace == 'reviews' and request.resolver_match.url_name == 'review_create' %}active{% endif %}" href="{% url 'reviews:review_create' %}">Berikan Ulasan</a>
        </nav>
 
        {# Sisi kanan: admin login ATAU dashboard+logout (bukan keduanya). #}
-       <div class="navbar-nav ms-lg-auto align-items-lg-center gap-lg-2">
+       <div class="navbar-nav hi-nav-actions align-items-lg-center gap-lg-2">
          {% if user.is_authenticated and user.is_staff %}
          {# Hanya staff aktif yang melihat Dashboard (definisi admin RULES). #}
          <a class="nav-link" href="{% url 'analytics:dashboard_home' %}">Dashboard</a>

@@ -266,15 +266,88 @@ body {
   box-shadow: var(--hi-shadow-sm);
 }
 
+.hi-nav-bar {
+  gap: 0.75rem;
+}
+
 .hi-navbar .nav-link {
   color: var(--hi-color-ink);
   font-weight: 500;
+  border-radius: 0.45rem;
+  padding-inline: 0.65rem;
 }
 
 .hi-navbar .nav-link:hover,
 .hi-navbar .nav-link:focus-visible,
 .hi-navbar .nav-link.active {
   color: var(--hi-color-brand);
+  background: #e6ecf5;
+  font-weight: 650;
+}
+
+/* Desktop: brand kiri · menu publik benar-benar di tengah · aksi kanan. */
+@media (min-width: 992px) {
+  .hi-navbar .hi-nav-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    min-height: 3.25rem;
+  }
+
+  .hi-navbar .hi-brand {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    margin-right: 0;
+  }
+
+  .hi-navbar .navbar-collapse {
+    display: flex !important;
+    flex-grow: 1;
+    flex-basis: auto;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 3.25rem;
+  }
+
+  .hi-navbar .hi-nav-public {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.2rem;
+    margin: 0;
+    width: max-content;
+    max-width: calc(100% - 22rem);
+  }
+
+  .hi-navbar .hi-nav-actions {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    margin: 0 0 0 auto;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .hi-navbar .hi-nav-public,
+  .hi-navbar .hi-nav-actions {
+    gap: 0.25rem;
+    padding-top: 0.5rem;
+  }
+
+  .hi-navbar .hi-nav-actions {
+    padding-bottom: 0.5rem;
+  }
 }
 
 /* Aksen emas untuk tombol/CTA sekunder atau highlight khusus Figma. */

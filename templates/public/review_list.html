@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Ulasan | HOTELINS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="hi-rev-hero" aria-labelledby="reviews-heading">
+  <a class="hi-back-link" href="{% url 'hotels:home' %}">← Beranda</a>
+  <h1 id="reviews-heading">Ulasan Tamu</h1>
+  <p>Pengalaman nyata dari tamu yang telah menginap.</p>
+</section>
+
+<section class="hi-home-section">
+  <div class="hi-rev-summary-3" aria-label="Ringkasan ulasan">
+    <div class="hi-rev-box hi-rev-score-big">
+      <div class="hi-rev-score-num">4,3</div>
+      <div class="hi-rev-stars-gold" aria-hidden="true">★★★★☆</div>
+      <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);">dari 5 bintang</div>
+      <div style="font-size:0.7rem;color:var(--hi-color-ink-muted);margin-top:0.15rem;">1.200 ulasan</div>
+    </div>
+    <div class="hi-rev-box">
+      <strong style="font-size:0.85rem;color:var(--hi-color-brand);">Distribusi Rating</strong>
+      <div class="hi-rev-dist-row" style="margin-top:0.65rem;"><span>5 ★</span><div class="hi-rev-dist-track"><div class="hi-rev-dist-fill" style="width:78%;"></div></div><span>680</span></div>
+      <div class="hi-rev-dist-row"><span>4 ★</span><div class="hi-rev-dist-track"><div class="hi-rev-dist-fill" style="width:45%;"></div></div><span>310</span></div>
+      <div class="hi-rev-dist-row"><span>3 ★</span><div class="hi-rev-dist-track"><div class="hi-rev-dist-fill" style="width:22%;"></div></div><span>120</span></div>
+      <div class="hi-rev-dist-row"><span>2 ★</span><div class="hi-rev-dist-track"><div class="hi-rev-dist-fill" style="width:12%;"></div></div><span>55</span></div>
+      <div class="hi-rev-dist-row" style="margin-bottom:0;"><span>1 ★</span><div class="hi-rev-dist-track"><div class="hi-rev-dist-fill" style="width:8%;"></div></div><span>35</span></div>
+    </div>
+    <div class="hi-rev-box">
+      <strong style="font-size:0.85rem;color:var(--hi-color-brand);">Ringkasan Sentimen</strong>
+      <div class="hi-rev-sent-row" style="margin-top:0.65rem;"><span style="color:var(--hi-color-success);font-weight:600;">Positif</span><div class="hi-rev-sent-track"><div style="width:62%;height:100%;background:#16a34a;"></div></div><strong style="color:var(--hi-color-success);text-align:right;">62%</strong></div>
+      <div class="hi-rev-sent-row"><span style="color:#854d0e;font-weight:600;">Netral</span><div class="hi-rev-sent-track"><div style="width:7%;height:100%;background:#ca8a04;"></div></div><strong style="color:#854d0e;text-align:right;">7%</strong></div>
+      <div class="hi-rev-sent-row"><span style="color:var(--hi-color-failed);font-weight:600;">Negatif</span><div class="hi-rev-sent-track"><div style="width:31%;height:100%;background:#dc2626;"></div></div><strong style="color:var(--hi-color-failed);text-align:right;">31%</strong></div>
+      <div style="border-top:1px solid #f0ece3;padding-top:0.65rem;margin-top:0.5rem;">
+        <span style="font-size:0.65rem;font-weight:700;letter-spacing:0.04em;color:var(--hi-color-ink-muted);text-transform:uppercase;">Aspek yang sering dibahas</span>
+        <div class="hi-rev-aspect-chips">
+          <span class="hi-rev-aspect-chip">Kamar &amp; Fasilitas</span>
+          <span class="hi-rev-aspect-chip">Pelayanan</span>
+          <span class="hi-rev-aspect-chip">Kebersihan</span>
+          <span class="hi-rev-aspect-chip">Lokasi</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <form class="hi-filter-form hi-public-panel" method="get" action="{% url 'reviews:review_list' %}">
+    <div class="hi-rev-toolbar">
+      <div class="hi-rev-search-wrap">
+        <label class="visually-hidden" for="id_q">Cari ulasan</label>
+        <input class="hi-rev-search-input" type="search" id="id_q" name="q" value="{{ filters.q }}" maxlength="200" placeholder="Cari ulasan atau nama tamu...">
+        <button type="submit" class="hi-rev-search-btn">Cari</button>
+      </div>
+    </div>
+
+    <div class="hi-filter-grid">
+      <div>
+        <label class="form-label" for="id_rating_filter">Rating</label>
+        <select class="form-select" id="id_rating_filter" name="rating">
+          <option value="">Semua</option>
+          {% for value in "54321" %}
+          <option value="{{ value }}" {% if filters.rating == value %}selected{% endif %}>{{ value }} ★</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="id_aspect">Aspek</label>
+        <select class="form-select" id="id_aspect" name="aspect">
+          <option value="">Semua Aspek</option>
+          {% for code, label in aspect_choices %}
+          <option value="{{ code }}" {% if filters.aspect == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="id_polarity">Polaritas</label>
+        <select class="form-select" id="id_polarity" name="polarity">
+          <option value="">Semua</option>
+          {% for code, label in polarity_choices %}
+          <option value="{{ code }}" {% if filters.polarity == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="id_complaint">Keluhan</label>
+        <select class="form-select" id="id_complaint" name="complaint">
+          <option value="">Semua</option>
+          <option value="true" {% if filters.complaint == "true" %}selected{% endif %}>Ada negatif</option>
+          <option value="false" {% if filters.complaint == "false" %}selected{% endif %}>Tanpa negatif</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="id_date_from">Dari tanggal</label>
+        <input class="form-control" type="date" id="id_date_from" name="date_from" value="{{ filters.date_from }}">
+      </div>
+      <div>
+        <label class="form-label" for="id_date_to">Sampai tanggal</label>
+        <input class="form-control" type="date" id="id_date_to" name="date_to" value="{{ filters.date_to }}">
+      </div>
+    </div>
+    <div class="hi-public-actions">
+      <button type="submit" class="btn hi-btn-primary btn-primary">Terapkan filter</button>
+      {% if has_active_filters %}
+      <a class="btn btn-outline-secondary" href="{% url 'reviews:review_list' %}">Reset</a>
+      {% endif %}
+      <a class="btn hi-btn-primary btn-primary" href="{% url 'reviews:review_create' %}">Berikan ulasan</a>
+    </div>
+  </form>
+
+  {% if filter_errors %}
+  <div class="hi-error mb-3" role="alert">
+    Filter tidak valid.
+    <ul class="mb-0 mt-2">
+      {% for field, messages in filter_errors.items %}
+        {% for message in messages %}
+        <li>{{ field }}: {{ message }}</li>
+        {% endfor %}
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if reviews %}
+  <p class="hi-filter-meta">Menampilkan {{ reviews|length }} dari {{ total }} ulasan · halaman {{ page }}/{{ total_pages }}</p>
+  <div class="hi-rev-cards-grid">
+    {% for review in reviews %}
+    <article class="hi-rev-card">
+      <h3>
+        {{ review.guest_name }}
+        · {{ review.rating }}/5
+      </h3>
+      <p class="mb-2" style="font-size:0.9rem;color:var(--hi-color-ink-muted);">{{ review.text }}</p>
+      {% if review.analysis %}
+      <p class="hi-filter-meta mb-0">
+        Analisis tersedia
+        {% if review.analysis.complaint %}· indikasi keluhan{% endif %}
+      </p>
+      {% else %}
+      <p class="hi-filter-meta mb-0">Analisis belum siap / belum lengkap</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+
+  <nav class="hi-public-actions" aria-label="Pagination ulasan">
+    {% if has_prev %}
+    <a class="btn btn-outline-secondary" href="?{{ prev_query }}">Sebelumnya</a>
+    {% endif %}
+    {% if has_next %}
+    <a class="btn btn-outline-secondary" href="?{{ next_query }}">Berikutnya</a>
+    {% endif %}
+  </nav>
+  {% elif not filter_errors %}
+  <div class="hi-empty" role="status">
+    {% if has_active_filters %}
+    Tidak ada ulasan untuk filter ini.
+    <a href="{% url 'reviews:review_list' %}">Reset filter</a>
+    {% else %}
+    Belum ada ulasan. Jadilah yang pertama
+    <a href="{% url 'reviews:review_create' %}">memberi ulasan</a>.
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="hi-room-cta-band">
+  <h2 style="margin:0 0 0.4rem;font-family:var(--hi-font-display);font-size:1.75rem;">Sudah Menginap?</h2>
+  <p style="margin:0 auto 1.1rem;max-width:32rem;font-size:0.9rem;color:#cbd5e1;">
+    Bagikan pengalaman menginap Anda.
+  </p>
+  <a class="hi-btn-gold" href="{% url 'reviews:review_create' %}">Berikan Ulasan Anda</a>
+</section>
+{% endblock %}

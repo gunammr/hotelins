@@ -1,6 +1,6 @@
 """F3 (A4 Gek): bukti render templates/base.html dan resolusi {% static %}.
 
-Tidak mengklaim route halaman HOTELINS teruji — config.urls masih health-only.
+Tidak mengklaim seluruh 14 halaman teruji — hanya fondasi render base + static.
 """
 
 from pathlib import Path

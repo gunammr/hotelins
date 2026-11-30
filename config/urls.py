@@ -4,6 +4,14 @@ app_name = "hotelins"
 
 urlpatterns = [
     path(
+        "",
+        include(("apps.hotels.urls", "hotels"), namespace="hotels"),
+    ),
+    path(
+        "reviews/",
+        include(("apps.reviews.urls", "reviews"), namespace="reviews"),
+    ),
+    path(
         "accounts/",
         include(("apps.accounts.urls", "accounts"), namespace="accounts"),
     ),
