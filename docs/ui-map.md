@@ -147,6 +147,8 @@ Slot `{% block dashboard_nav %}` di `base.html` diisi pada U2/U3.
 
 Catatan 2026-11-30: U1/U3.1/F3 masuk `main` (G1). B2.2: dashboard kelola hotel aktif di sidebar; uji `tests.test_b2_2_hotel_dashboard`.
 
+Selaras visual 2026-11-30: acuan `docs/rtm/ui-design` (Figma Make) → token/nav/footer/login/admin shell; rincian `docs/a4-figma-ui-align.md`. Folder React referensi tidak digabung ke runtime Django.
+
 ## Panduan membaca kode (presentasi A4)
 
 Semua file sumber F3 sudah diberi komentar berbahasa Indonesia. File vendor minified (`bootstrap.min.*`, `chart.umd.min.js`) **tidak** dikomentari baris-per-baris karena milik upstream; peraninya dijelaskan di `MANIFEST.json`.

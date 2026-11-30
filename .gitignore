@@ -28,3 +28,6 @@ htmlcov/
 *.sqlite3
 .idea/
 .vscode/
+
+# Referensi Figma Make lokal (A4); stack React tidak masuk runtime Django.
+/docs/rtm/ui-design/

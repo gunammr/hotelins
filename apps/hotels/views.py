@@ -16,9 +16,14 @@ from apps.hotels.forms import (
 )
 from apps.hotels.models import Facility, Hotel, HotelImage, RoomType
 from apps.hotels.presentation import (
+    DEFAULT_DISPLAY_ADDRESS,
     DEFAULT_DISPLAY_DESCRIPTION,
+    DEFAULT_DISPLAY_EMAIL,
     DEFAULT_DISPLAY_NAME,
+    DEFAULT_DISPLAY_PHONE,
     DEFAULT_DISPLAY_TAGLINE,
+    fill_blank_contact_defaults,
+    hotel_map_links,
     is_placeholder_hotel,
     public_hotel_copy,
     sanitize_placeholder_hotel,
@@ -35,6 +40,8 @@ def _hotel_context() -> dict:
     room_types: list[RoomType] = []
     images: list[HotelImage] = []
     if hotel is not None:
+        fill_blank_contact_defaults(hotel)
+        hotel.refresh_from_db()
         facilities = list(
             Facility.objects.filter(hotel=hotel, active=True).order_by(
                 "sort_order", "name"
@@ -57,6 +64,7 @@ def _hotel_context() -> dict:
         "using_demo": is_placeholder_hotel(hotel),
         "demo_banner": False,
         **public_hotel_copy(hotel),
+        **hotel_map_links(hotel),
     }
 
 
@@ -85,10 +93,15 @@ def _ensure_hotel() -> Hotel:
             "name": DEFAULT_DISPLAY_NAME,
             "tagline": DEFAULT_DISPLAY_TAGLINE,
             "description": DEFAULT_DISPLAY_DESCRIPTION,
+            "address": DEFAULT_DISPLAY_ADDRESS,
+            "contact_phone": DEFAULT_DISPLAY_PHONE,
+            "contact_email": DEFAULT_DISPLAY_EMAIL,
         },
     )
     if not created:
         sanitize_placeholder_hotel(hotel)
+        hotel.refresh_from_db()
+        fill_blank_contact_defaults(hotel)
         hotel.refresh_from_db()
     return hotel
 

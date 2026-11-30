@@ -43,7 +43,7 @@ class HotelDashboardB22Tests(TestCase):
         self.client.login(username="hotel-admin", password="test-pass-123")
         ok = self.client.get(url)
         self.assertEqual(ok.status_code, 200)
-        self.assertContains(ok, "Kelola hotel")
+        self.assertContains(ok, "Informasi Hotel")
         self.assertContains(ok, "Profil hotel")
         self.assertNotContains(ok, "DEMO HOTEL")
         self.assertNotContains(ok, "Data DEMO")
@@ -165,7 +165,7 @@ class HotelDashboardB22Tests(TestCase):
         self.client.login(username="hotel-admin", password="test-pass-123")
         response = self.client.get(reverse("analytics:dashboard_home"))
         self.assertContains(response, reverse("hotels:dashboard_hotel"))
-        self.assertContains(response, "Kelola hotel")
+        self.assertContains(response, "Informasi Hotel")
 
     def test_edit_and_delete_facility_and_room(self):
         self.client.login(username="hotel-admin", password="test-pass-123")
@@ -247,3 +247,6 @@ class HotelDashboardB22Tests(TestCase):
         self.assertContains(page, "ubud@hotelins.test")
         self.assertContains(page, "+62-361-111")
         self.assertNotContains(page, "Jl. Sudirman No. 88")
+        self.assertContains(page, "maps.google.com/maps?q=")
+        self.assertContains(page, "Buka di Google Maps")
+        self.assertContains(page, 'class="hi-map-frame"')

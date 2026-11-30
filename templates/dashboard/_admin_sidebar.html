@@ -1,8 +1,15 @@
 {# Sidebar admin bersama (A4). Parameter: admin_nav = dashboard|hotel|… #}
+{% load static %}
 <aside class="hi-sidebar" aria-label="Navigasi admin">
   <div>
     <div class="hi-sidebar-brand">
-      <span class="hi-brand-badge" aria-hidden="true">H</span>
+      <img
+        class="hi-logo hi-logo--sidebar"
+        src="{% static 'images/logo-hotelins.jpg' %}"
+        alt="Logo HOTELINS"
+        width="30"
+        height="30"
+      >
       <div>
         <div class="hi-brand-title">HOTELINS</div>
         <div class="hi-brand-sub">Admin Panel</div>
@@ -20,7 +27,7 @@
         class="hi-nav-item {% if admin_nav == 'hotel' %}is-active{% endif %}"
         href="{% url 'hotels:dashboard_hotel' %}"
       >
-        <span class="hi-nav-left"><span aria-hidden="true">▤</span><span>Kelola hotel</span></span>
+        <span class="hi-nav-left"><span aria-hidden="true">▤</span><span>Informasi Hotel</span></span>
         {% if admin_nav == 'hotel' %}<span class="hi-nav-dot" aria-hidden="true"></span>{% endif %}
       </a>
       <span class="hi-nav-item is-disabled" title="Menunggu U2" aria-disabled="true">
@@ -36,7 +43,7 @@
         <span class="hi-nav-left"><span aria-hidden="true">△</span><span>Indikasi Keluhan</span></span>
       </span>
       <span class="hi-nav-item is-disabled" title="Menunggu U2" aria-disabled="true">
-        <span class="hi-nav-left"><span aria-hidden="true">⇪</span><span>Impor ulasan</span></span>
+        <span class="hi-nav-left"><span aria-hidden="true">⇪</span><span>Upload Data</span></span>
       </span>
     </nav>
   </div>

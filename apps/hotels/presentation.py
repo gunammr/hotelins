@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from urllib.parse import quote_plus
+
 from apps.hotels.models import Hotel
 
 DEFAULT_DISPLAY_NAME = "HOTELINS"
@@ -10,6 +12,13 @@ DEFAULT_DISPLAY_DESCRIPTION = (
     "HOTELINS memadukan kenyamanan kamar modern dengan keramahan "
     "layanan untuk pengalaman menginap yang berkesan."
 )
+# Alamat contoh sekitar Denpasar (untuk peta publik bila field masih kosong).
+DEFAULT_DISPLAY_ADDRESS = (
+    "Jl. Teuku Umar No. 88, Dauh Puri Klod, Denpasar Barat, "
+    "Denpasar, Bali 80114"
+)
+DEFAULT_DISPLAY_PHONE = "+62 361 234 5678"
+DEFAULT_DISPLAY_EMAIL = "info@hotelins.test"
 
 
 def _has_demo_label(value: str | None) -> bool:
@@ -65,3 +74,42 @@ def sanitize_placeholder_hotel(hotel: Hotel) -> Hotel:
     hotel.description = copy["display_description"]
     hotel.save(update_fields=["name", "tagline", "description", "updated_at"])
     return hotel
+
+
+def fill_blank_contact_defaults(hotel: Hotel) -> Hotel:
+    """Isi alamat/kontak kosong dengan contoh Denpasar agar peta publik aktif."""
+    updates: list[str] = []
+    if not (hotel.address or "").strip():
+        hotel.address = DEFAULT_DISPLAY_ADDRESS
+        updates.append("address")
+    if not (hotel.contact_phone or "").strip():
+        hotel.contact_phone = DEFAULT_DISPLAY_PHONE
+        updates.append("contact_phone")
+    if not (hotel.contact_email or "").strip():
+        hotel.contact_email = DEFAULT_DISPLAY_EMAIL
+        updates.append("contact_email")
+    if updates:
+        hotel.save(update_fields=[*updates, "updated_at"])
+    return hotel
+
+
+def hotel_map_links(hotel: Hotel | None) -> dict[str, str]:
+    """URL peta dari alamat operasional (tanpa lat/lng terpisah)."""
+    address = (hotel.address or "").strip() if hotel is not None else ""
+    if not address:
+        return {
+            "map_query": "",
+            "map_embed_url": "",
+            "map_external_url": "",
+        }
+
+    query = quote_plus(address)
+    return {
+        "map_query": address,
+        "map_embed_url": (
+            f"https://maps.google.com/maps?q={query}&z=15&output=embed"
+        ),
+        "map_external_url": (
+            f"https://www.google.com/maps/search/?api=1&query={query}"
+        ),
+    }
