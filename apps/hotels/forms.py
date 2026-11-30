@@ -22,6 +22,16 @@ class HotelProfileForm(forms.ModelForm):
             "established_year",
             "total_rooms",
         )
+
+    def clean_star_level(self) -> int | None:
+        """Validasi star_level 1–5 di form layer (sumber: RULES §5 schema Hotel)."""
+        value = self.cleaned_data.get("star_level")
+        if value is not None and not (1 <= value <= 5):
+            raise forms.ValidationError(
+                "Bintang hotel harus antara 1 dan 5.",
+                code="star_level_out_of_range",
+            )
+        return value
         labels = {
             "name": "Nama hotel",
             "tagline": "Tagline",
