@@ -40,7 +40,7 @@ Pemeriksaan persetujuan otomatis sempat menolak perintah Docker karena batas pen
 - `.env` lokal yang diabaikan Git disetel `MODEL_VERSION=indobert-m23`. `docker compose ... up -d --no-deps --force-recreate web worker` berhasil tanpa menjalankan init atau mengganti volume database. `check_worker` menjadi ready setelah fase `model_loading`; web membaca versi yang sama, mount `/models` terbukti read-only, dan `/health/ready/` HTTP 200. Saat dicek sebelum restart, database development berisi 0 review dan 0 job.
 - `docker compose ... run --rm --no-deps init` dua kali: pertama tidak ada migration baru dan membuat satu hotel demo; kedua tidak ada migration baru dan melaporkan hotel sudah ada tanpa perubahan. `docker exec hotelins-web-1 python manage.py test apps tests`: 105 ditemukan, 104 lulus dan satu smoke opt-in dilewati, exit 0. Ruff check/format untuk tes baru lulus.
 
-Belum ada pemeriksaan klik browser, UAT, benchmark NFR di stack ini, atau review pemilik lintas modul. Status gate G2 tetap terbuka.
+Pada saat snapshot runtime ini dibuat, pemeriksaan klik browser, UAT, benchmark NFR di stack ini, dan review pemilik lintas modul belum ada. Status gate G2 tetap terbuka.
 
 ## Pemeriksaan setelah PR #52 masuk ke `sprint-2`
 
@@ -52,6 +52,25 @@ Tanggal: 30 November 2026, branch `sprint-2`, basis commit `887b198` dengan peru
 - Vector test preprocessing awalnya mereproduksi whitespace ganda/akhir setelah URL diganti token `url`; `baseline_text` diperbaiki untuk merapikan hasil substitusi. Reproducer dan vector ablation Sastrawi kini lulus.
 - Ruff check dan format pada file yang berubah serta `git diff --check`: lulus. Readiness web HTTP 200.
 - `check_worker` pada runtime aktif gagal dengan `model_missing`. Mount `/models` bersifat read-only dan sumber host-nya `artifacts/models`, yang kosong di checkout saat pemeriksaan; smoke model nyata dari bagian sebelumnya karena itu tidak dapat diulang saat ini. Tidak ada bundle yang dibuat atau dimasukkan ke Git.
-- Bukti browser yang sudah ada (`reports/testing/a4-ui-evidence.md`) hanya mencakup enam halaman publik untuk keyboard/overflow; interaksi UI admin dan dashboard analitik belum dicakup. Selenium tidak terpasang di `.venv` checkout ini.
+- Pada snapshot sebelum walkthrough internal di bawah, bukti browser hanya mencakup enam halaman publik untuk keyboard/overflow; Selenium belum terpasang di `.venv` checkout ini.
 
-Tes pada database uji memverifikasi integrasi backend dan readiness web HTTP 200, tetapi belum memenuhi G2: smoke model nyata tetap historis dan belum dapat diulang, walkthrough browser untuk U2/U3.2/dashboard belum tersedia, serta tidak ada UAT atau benchmark NFR yang diklaim.
+Pada snapshot sebelum walkthrough internal di bawah, tes database uji memverifikasi integrasi backend dan readiness web HTTP 200, tetapi belum memenuhi G2: smoke model nyata tetap historis dan belum dapat diulang, UI admin/analitik belum diperiksa lewat browser, serta tidak ada UAT atau benchmark NFR yang diklaim.
+
+## Walkthrough browser internal — 30 November 2026
+
+Perintah: `.\.venv\Scripts\python.exe scripts\g2_ui_walkthrough.py` pada stack development (`http://127.0.0.1:8000`); Selenium 4.54.0 dipasang hanya di `.venv` lokal, tidak ditambahkan ke dependency proyek. Laporan mesin: [`g2-ui-walkthrough.json`](g2-ui-walkthrough.json).
+
+- Lulus: login admin sementara; dashboard dan tiga halaman analitik memanggil endpoint nyata dengan HTTP 200; filter rating `5` dikirim lewat UI pada keempat halaman.
+- Lulus: submit review sintetis (201/pending), daftar/filter/detail admin, retry (202), edit, hapus (204), dan preview CSV satu baris (200, tanpa commit). Status gagal dibuat langsung sebagai fixture internal hanya untuk mengaktifkan tombol retry; ini bukan kegagalan worker dan bukan verifikasi inference.
+- Cleanup lulus: akun sementara, review, dan preview batch yang dibuat skrip dihapus. Jumlah staf aktif, review, dan batch sebelum/sesudah: 2, 0, 0. Tidak ada error JavaScript severe; favicon 404 dicatat sebagai nonblocking.
+- Batas: browser smoke otomatis bukan UAT responden, bukan benchmark/NFR, tidak menguji impor commit/JSON/JSONL, dan tidak membuktikan model atau versi hasil nyata terlihat pada halaman detail.
+
+## Langkah penyelesaian G2 dan bukti yang belum ada
+
+1. Runtime web dan worker saat ini memakai `MODEL_VERSION=baseline-v1`, sedangkan `artifacts/models/` kosong; `check_worker` keluar 1 dengan `model_missing`. Minta A2 menyediakan bundle **baseline-v1 tepercaya** beserta manifest/checksum melalui kanal artefak privat yang disetujui. Jangan membuat bundle pengganti, mengubah versi agar cocok dengan folder kosong, atau memakai predictor TEST sebagai bukti model.
+2. Tempatkan bundle yang checksum-nya terverifikasi di `artifacts/models/baseline-v1/` (jangan Git), restart worker, lalu jalankan `docker compose -f compose.yaml -f compose.dev.yaml exec -T worker python manage.py check_worker`. Hasil yang dibutuhkan: `Worker ready` dan exit 0. Ulangi smoke nyata offline dengan `docker compose -f compose.yaml -f compose.dev.yaml run --rm --no-deps -e HOTELINS_REAL_MODEL_SMOKE=1 -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 worker python manage.py test tests.integration.test_real_model_flow`.
+3. Untuk kriteria G2 versi model terlihat admin, setelah worker ready kirim satu review sintetis lewat browser, tunggu status `done`, lalu buka detail admin dan catat status tujuh aspek serta `model_version` yang cocok dengan bundle aktif; hapus review sintetis setelah pemeriksaan. Tes API/model terdahulu dan browser UI forced-failure saat ini belum membuktikan tampilan hasil model nyata.
+4. **UAT** berarti calon pengguna publik/admin yang benar-benar setuju mencoba tugas `UAT-01`–`UAT-10`; bukan Selenium, bukan anggota agent yang mengarang jawaban. Kerjakan peran yang sesuai, jangan memberi arahan jawaban, catat jumlah/role responden aktual, persetujuan, tugas, lulus/gagal/tidak dicoba, komentar, dan isu tanpa menulis identitas sensitif. Jika responden belum ada, laporkan belum dilakukan. Form skenario ada di `reports/testing/test-plan.md`; hasil disimpan di `reports/testing/uat.md` saat Q2.1.
+5. **Benchmark** adalah pengukuran terkontrol, bukan smoke dua teks. M4.1/D2.3 di Sprint 3 meminta workload 1.000 ulasan dan target NFR-03 3 detik; A5 mencatat hardware, commit/image, model+hash, ukuran teks, cold/warm, p95 per tahap (queue, inference, simpan, dashboard) dan end-to-end. Tulis hasil yang gagal apa adanya di laporan benchmark; jangan mengganti target atau mengklaim angka sebelum diukur.
+
+UAT dan benchmark adalah deliverable Q2.1/D2.3 Sprint 3, bukan kriteria eksplisit G2 di bagian sprint ini. Keduanya tetap wajib untuk klaim pada sprint/evaluasi berikutnya; ketiadaannya tidak boleh disamarkan sebagai lulus. G2 saat ini masih terbuka karena worker/model nyata belum ready dan pemeriksaan `model_version` di UI belum dilakukan.

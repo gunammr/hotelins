@@ -1,6 +1,6 @@
 # Rencana pengujian HOTELINS
 
-Status: rencana kasus Q1.1. Status historis di tabel fungsional disegarkan hanya untuk T-08/T-09 berdasarkan test vector yang kini tersedia; hasil Sprint 2 lainnya dicatat di [`fr-execution.md`](fr-execution.md). Eksekusi otomatis tidak dianggap sebagai UAT atau walkthrough browser.
+Status: rencana kasus Q1.1. Status historis di tabel fungsional disegarkan hanya untuk T-08/T-09 berdasarkan test vector yang kini tersedia; hasil Sprint 2 lainnya dicatat di [`fr-execution.md`](fr-execution.md). Selenium dapat menjadi bukti browser smoke, tetapi bukan UAT manusia; test non-browser juga tidak menggantikan walkthrough browser.
 
 ## Dasar dan aturan pencatatan
 
@@ -63,6 +63,13 @@ Skenario berikut direncanakan untuk Q2.1, bukan hasil UAT. Rekrutmen, persetujua
 | UAT-08 | Admin | Gunakan operational insight untuk menemukan perhatian utama. | Ranking dan penyebut membantu interpretasi tanpa menganggap prediksi sebagai kebenaran. | Belum dilakukan |
 | UAT-09 | Admin | Cari/filter ulasan. | Hasil sesuai kata kunci/filter yang dipilih. | Belum dilakukan |
 | UAT-10 | Admin | Logout dan coba kembali membuka halaman terlindungi. | Sesi berakhir dan autentikasi diminta kembali. | Belum dilakukan |
+
+### Cara melaksanakan UAT
+
+- Jalankan hanya setelah environment dan data aman untuk dicoba; sediakan akun admin uji dan data sintetis, bukan kredensial/data tamu produksi.
+- Minta persetujuan responden terlebih dahulu. Responden publik mencoba UAT-01–03; responden dengan peran admin mencoba UAT-04–10. Sampaikan tujuan dan batas prediksi, tetapi jangan memandu jawaban atau menyelesaikan tugas untuk responden.
+- Untuk setiap skenario catat tanggal, peran responden (anonim), persetujuan, berhasil/gagal/tidak dicoba, kendala yang diamati, dan umpan balik dengan kata-kata responden tanpa identitas sensitif. Catat jumlah responden yang benar-benar ikut; jangan menyebut sampel kecil representatif.
+- Simpan hasil aktual di `reports/testing/uat.md`. Jangan mengisi tabel dari test Selenium, tes otomatis, atau perkiraan anggota; jika belum ada responden, status tetap **belum dilakukan**.
 
 ## Oracle hitung manual untuk I2.1
 
