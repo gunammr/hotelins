@@ -29,9 +29,22 @@ def env_list(name: str, default: str = "") -> list[str]:
     ]
 
 
+def env_positive_int(name: str, default: int) -> int:
+    value = os.environ.get(name, str(default))
+    try:
+        parsed = int(value)
+    except ValueError as exc:
+        raise ImproperlyConfigured(f"{name} must be a positive integer.") from exc
+    if parsed < 1:
+        raise ImproperlyConfigured(f"{name} must be a positive integer.")
+    return parsed
+
+
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 MODEL_VERSION = os.environ.get("MODEL_VERSION", "baseline-v1")
+IMPORT_MAX_BYTES = env_positive_int("IMPORT_MAX_BYTES", 10 * 1024 * 1024)
+IMPORT_MAX_ROWS = env_positive_int("IMPORT_MAX_ROWS", 10_000)
 CSRF_FAILURE_VIEW = "apps.reviews.api.csrf_failure"
 LOGIN_URL = "/accounts/login/"
 LOGIN_REDIRECT_URL = "analytics:dashboard_home"
