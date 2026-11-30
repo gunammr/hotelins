@@ -99,7 +99,9 @@ def tab_trap_free(driver, max_tabs: int = 24) -> bool:
     for _ in range(max_tabs):
         press_tab(driver)
         info = active_info(driver)
-        key = f"{info.get('tag')}|{info.get('id')}|{info.get('href')}|{info.get('text')}"
+        key = (
+            f"{info.get('tag')}|{info.get('id')}|{info.get('href')}|{info.get('text')}"
+        )
         seen.append(key)
         if len(seen) >= 5 and len(set(seen[-5:])) == 1 and len(set(seen)) <= 3:
             return False
@@ -138,7 +140,14 @@ def check_page(driver, path: str, width: int) -> dict:
 
 
 def main() -> int:
-    pages = ["/", "/hotel/", "/rooms/", "/reviews/", "/reviews/new/", "/accounts/login/"]
+    pages = [
+        "/",
+        "/hotel/",
+        "/rooms/",
+        "/reviews/",
+        "/reviews/new/",
+        "/accounts/login/",
+    ]
     report: dict = {
         "base_url": BASE,
         "pages": [],
@@ -173,7 +182,9 @@ def main() -> int:
         driver.quit()
 
     overflow_ok = all(row["overflow_ok"] for row in report["pages"])
-    skip_ok = all(row["skip_first_tab"] and row["skip_enter_main"] for row in report["pages"])
+    skip_ok = all(
+        row["skip_first_tab"] and row["skip_enter_main"] for row in report["pages"]
+    )
     trap_ok = all(row["no_focus_trap"] for row in report["pages"])
     outline_ok = any(row["focus_outline"] for row in report["pages"])
 
