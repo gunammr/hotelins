@@ -45,7 +45,11 @@
     </div>
 
     <div class="hi-photo-collage" aria-label="Galeri visual hotel">
-      <div class="hi-photo-main"><span>Foto hotel belum tersedia</span></div>
+      {% if images %}
+        <div class="hi-photo-main"><img src="{{ images.0.url }}" alt="{{ images.0.alt_text }}"></div>
+      {% else %}
+        <div class="hi-photo-main"><span>Foto hotel belum tersedia</span></div>
+      {% endif %}
     </div>
   </div>
 </section>
@@ -56,7 +60,11 @@
     <p>Suasana properti dan area layanan tamu.</p>
   </div>
   <div class="hi-gallery-grid">
-    <div class="hi-gallery-item"><span>Belum ada aset foto terverifikasi.</span></div>
+    {% for image in images %}
+      <div class="hi-gallery-item"><img src="{{ image.url }}" alt="{{ image.alt_text }}" loading="lazy"></div>
+    {% empty %}
+      <div class="hi-gallery-item"><span>Belum ada aset foto terverifikasi.</span></div>
+    {% endfor %}
   </div>
 </section>
 

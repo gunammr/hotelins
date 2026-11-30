@@ -3,7 +3,8 @@
 from django import forms
 from django.forms import modelformset_factory
 
-from apps.hotels.models import Facility, Hotel, RoomType
+from apps.hotels.assets import HOTEL_IMAGE_ASSET_SOURCES
+from apps.hotels.models import Facility, Hotel, HotelImage, RoomType
 
 
 class HotelForm(forms.ModelForm):
@@ -77,9 +78,28 @@ class RoomTypeForm(forms.ModelForm):
         return room
 
 
+class HotelImageForm(forms.ModelForm):
+    asset_key = forms.ChoiceField(label="Aset foto")
+
+    class Meta:
+        model = HotelImage
+        fields = ("asset_key", "alt_text", "room_type", "sort_order")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["asset_key"].choices = [
+            (key, key)
+            for key, source in sorted(HOTEL_IMAGE_ASSET_SOURCES.items())
+            if source.strip()
+        ]
+
+
 FacilityFormSet = modelformset_factory(
     Facility, form=FacilityForm, extra=1, can_delete=True
 )
 RoomTypeFormSet = modelformset_factory(
     RoomType, form=RoomTypeForm, extra=1, can_delete=True
+)
+HotelImageFormSet = modelformset_factory(
+    HotelImage, form=HotelImageForm, extra=1, can_delete=True
 )

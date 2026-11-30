@@ -83,11 +83,31 @@
 
   <section aria-labelledby="hotel-gallery-heading">
     <h2 class="h4" id="hotel-gallery-heading">Galeri</h2>
-    <p>Aset galeri hanya dapat dipakai setelah sumber dan kunci aset disetujui dalam allowlist proyek.</p>
-    <ul>
-      {% for image in hotel.images.all %}<li>{{ image.alt_text }} ({{ image.asset_key }})</li>
-      {% empty %}<li>Belum ada aset galeri terverifikasi.</li>{% endfor %}
-    </ul>
+    {% if image_asset_available %}
+      <p>Pilih foto yang sumbernya sudah dicatat di allowlist proyek. Baris kosong dapat dipakai untuk menambah foto.</p>
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="images">
+        {{ image_forms.management_form }}
+        {% for error in image_forms.non_form_errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
+        {% for form in image_forms %}
+          <fieldset class="border rounded p-3 mb-3">
+            <legend class="h6">Foto {{ forloop.counter }}</legend>
+            {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+            {% for field in form.visible_fields %}
+              <div class="mb-2">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<div class="text-danger" role="alert">{{ error }}</div>{% endfor %}
+              </div>
+            {% endfor %}
+            {% for error in form.non_field_errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
+          </fieldset>
+        {% endfor %}
+        <button class="btn btn-primary" type="submit">Simpan galeri</button>
+      </form>
+    {% else %}
+      <p>Belum ada aset galeri terverifikasi. Tim perlu mencatat sumber foto dan menambah kuncinya ke allowlist sebelum galeri dapat diisi.</p>
+    {% endif %}
   </section>
   {% endif %}
 </div>

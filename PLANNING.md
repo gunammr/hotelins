@@ -212,7 +212,7 @@ Tujuan: semua komponen terhubung. Alur: tamu mengirim ulasan → tersimpan → w
 | I3.1 | A3 | Test integrasi submit, edit, hapus, impor, status job, konsistensi agregasi | [~] |
 | U2 | A4 | Login template, daftar/detail ulasan admin + retry, layar impor | [~] — halaman dan JS terhubung API; tes render/API lulus, walkthrough browser terbuka. |
 | U3.2 | A4 | Dashboard dan tiga halaman analisis terhubung endpoint nyata dengan filter | [~] — fixture DEMO dilepas; halaman dan endpoint terhubung, walkthrough browser terbuka. |
-| B2.2 | A4 | Form/view/template dashboard hotel; perubahan tampil di halaman publik | [~] — profil/fasilitas/kamar teruji; galeri menunggu aset terverifikasi. |
+| B2.2 | A4 | Form/view/template dashboard hotel; perubahan tampil di halaman publik | [~] — profil/fasilitas/kamar dan CRUD galeri allowlist teruji; foto produksi menunggu aset beserta sumber terverifikasi. |
 | I3.3 | A1 | `reports/testing/integration.md`: skenario end-to-end di Docker, bug dicatat | [~] — bukti tes lokal dicatat; smoke model nyata belum dapat dijalankan. |
 | Q1.2 | A1 | Eksekusi test case FR; lulus/gagal/belum diuji dicatat apa adanya | [~] — pemetaan awal T-01–T-19 di `reports/testing/fr-execution.md`. Build ulang dari lock terbaru lulus; 93 tes Django pada PostgreSQL dan 24 tes ML lulus, readiness HTTP 200. Beberapa FR/UI dan model nyata belum diuji penuh. |
 

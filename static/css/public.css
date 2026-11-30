@@ -389,6 +389,19 @@
   font-size: var(--hi-fs-sm);
 }
 
+.hi-photo-main img,
+.hi-gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.hi-photo-main:has(img),
+.hi-gallery-item:has(img) {
+  padding: 0;
+}
+
 .hi-photo-sub {
   height: 6.8rem;
   border-radius: 0.65rem;

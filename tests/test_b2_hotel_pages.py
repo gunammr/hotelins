@@ -1,10 +1,13 @@
 """Staff hotel edits appear on the public property pages."""
 
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from apps.hotels.models import Facility, Hotel, RoomType
+from apps.hotels.assets import HOTEL_IMAGE_ASSET_SOURCES
+from apps.hotels.models import Facility, Hotel, HotelImage, RoomType
 
 
 class HotelManagementTests(TestCase):
@@ -80,3 +83,78 @@ class HotelManagementTests(TestCase):
             self.client.get(reverse("hotels:hotel")), "Wi-Fi terverifikasi"
         )
         self.assertContains(self.client.get(reverse("hotels:rooms")), "Kamar Uji")
+
+    def test_gallery_uses_only_approved_assets_and_appears_publicly(self):
+        self.client.force_login(self.staff)
+        with patch.dict(
+            HOTEL_IMAGE_ASSET_SOURCES,
+            {"hotel/gallery/lobby.jpg": "Foto berizin untuk fixture"},
+        ):
+            response = self.client.post(
+                self.url,
+                {
+                    "action": "images",
+                    "images-TOTAL_FORMS": "1",
+                    "images-INITIAL_FORMS": "0",
+                    "images-0-asset_key": "hotel/gallery/lobby.jpg",
+                    "images-0-alt_text": "Lobi Hotel Sesuai Data",
+                    "images-0-sort_order": "0",
+                },
+            )
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(HotelImage.objects.count(), 1)
+            page = self.client.get(reverse("hotels:hotel"))
+            self.assertContains(page, "Lobi Hotel Sesuai Data")
+            self.assertContains(page, "/static/images/hotel/gallery/lobby.jpg")
+
+            image = HotelImage.objects.get()
+            changed = self.client.post(
+                self.url,
+                {
+                    "action": "images",
+                    "images-TOTAL_FORMS": "2",
+                    "images-INITIAL_FORMS": "1",
+                    "images-0-id": str(image.pk),
+                    "images-0-asset_key": "hotel/gallery/lobby.jpg",
+                    "images-0-alt_text": "Lobi setelah edit",
+                    "images-0-sort_order": "0",
+                    "images-1-sort_order": "0",
+                },
+            )
+            self.assertEqual(changed.status_code, 302)
+            self.assertContains(
+                self.client.get(reverse("hotels:hotel")), "Lobi setelah edit"
+            )
+
+            deleted = self.client.post(
+                self.url,
+                {
+                    "action": "images",
+                    "images-TOTAL_FORMS": "2",
+                    "images-INITIAL_FORMS": "1",
+                    "images-0-id": str(image.pk),
+                    "images-0-asset_key": "hotel/gallery/lobby.jpg",
+                    "images-0-alt_text": "Lobi setelah edit",
+                    "images-0-sort_order": "0",
+                    "images-0-DELETE": "on",
+                    "images-1-sort_order": "0",
+                },
+            )
+            self.assertEqual(deleted.status_code, 302)
+            self.assertEqual(HotelImage.objects.count(), 0)
+
+    def test_gallery_rejects_asset_outside_allowlist(self):
+        self.client.force_login(self.staff)
+        response = self.client.post(
+            self.url,
+            {
+                "action": "images",
+                "images-TOTAL_FORMS": "1",
+                "images-INITIAL_FORMS": "0",
+                "images-0-asset_key": "hotel/gallery/unreviewed.jpg",
+                "images-0-alt_text": "Foto tidak terverifikasi",
+                "images-0-sort_order": "0",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(HotelImage.objects.count(), 0)
