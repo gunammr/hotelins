@@ -214,7 +214,7 @@ Tujuan: semua komponen terhubung. Alur: tamu mengirim ulasan → tersimpan → w
 | U3.2 | A4 | Dashboard dan tiga halaman analisis terhubung endpoint nyata dengan filter | [ ] |
 | B2.2 | A4 | Form/view/template dashboard hotel; perubahan tampil di halaman publik | [ ] |
 | I3.3 | A1 | `reports/testing/integration.md`: skenario end-to-end di Docker, bug dicatat | [ ] |
-| Q1.2 | A1 | Eksekusi test case FR; lulus/gagal/belum diuji dicatat apa adanya | [ ] |
+| Q1.2 | A1 | Eksekusi test case FR; lulus/gagal/belum diuji dicatat apa adanya | [~] — pemetaan awal T-01–T-19 di `reports/testing/fr-execution.md`. Build ulang dari lock terbaru lulus; 93 tes Django pada PostgreSQL dan 24 tes ML lulus, readiness HTTP 200. Beberapa FR/UI dan model nyata belum diuji penuh. |
 
 **Progres A3 2026-11-30 (parsial):** Implementasi, delapan test integrasi DB, dan dua test parser murni untuk B1.2/B3/I3.1 tersedia; dua test parser lulus. `manage.py check`, Ruff, format, dan pemeriksaan diff lulus; `makemigrations --check --dry-run` tidak menemukan perubahan, tetapi tidak dapat memeriksa riwayat DB karena koneksi timeout. `python manage.py test tests.integration.test_review_flow.ReviewAdminAndImportFlowTests` belum mengeksekusi delapan test karena PostgreSQL timeout saat membuat test database; ketiga task tetap parsial sampai tes tersebut dijalankan. I3.1 end-to-end penuh masih menunggu M1.4, I1.3, I2.2, D1.2, U2, dan U3.2 milik anggota terkait. Perintah `purge_import_previews` tersedia, tetapi penjadwalan rutinnya belum dikonfigurasi.
 
