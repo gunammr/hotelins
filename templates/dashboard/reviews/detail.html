@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Detail ulasan | HOTELINS{% endblock %}
+{% block dashboard_nav %}{% include "dashboard/_nav.html" %}{% endblock %}
+{% block content %}
+<section class="container-xl py-4" id="admin-review-detail"
+         data-api-url="{% url 'reviews_admin_api:admin_review_detail' review_id=review_id %}"
+         data-retry-url="{% url 'reviews_admin_api:admin_review_retry' review_id=review_id %}"
+         data-list-url="{% url 'analytics:admin_review_list' %}">
+  <a href="{% url 'analytics:admin_review_list' %}">← Kembali ke ulasan</a>
+  <h1 class="mt-3">Detail ulasan</h1>
+  <p id="review-detail-status" role="status" aria-live="polite">Memuat ulasan…</p>
+  <p id="review-analysis-status"></p>
+  <form id="review-edit" class="mb-4" hidden>
+    {% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label" for="review-guest">Nama tamu</label>
+      <input class="form-control" id="review-guest" maxlength="100">
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="review-rating">Rating</label>
+      <select class="form-select" id="review-rating" required>
+        <option value="1">1</option><option value="2">2</option>
+        <option value="3">3</option><option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="review-text">Ulasan</label>
+      <textarea class="form-control" id="review-text" rows="6" minlength="10" maxlength="5000" required></textarea>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-primary" type="submit">Simpan perubahan</button>
+      <button id="review-retry" class="btn btn-outline-primary" type="button" disabled>Ulang analisis</button>
+      <button id="review-delete" class="btn btn-outline-danger" type="button">Hapus ulasan</button>
+    </div>
+  </form>
+  <section aria-labelledby="review-aspects-heading">
+    <h2 id="review-aspects-heading" class="h4">Hasil tujuh aspek</h2>
+    <p id="review-model-version"></p>
+    <ul id="review-aspects"></ul>
+  </section>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/admin-reviews.js' %}" defer></script>{% endblock %}

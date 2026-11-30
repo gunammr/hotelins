@@ -18,7 +18,7 @@ from sklearn.linear_model import LogisticRegression
 
 from ml.evaluate import evaluate_predictions, load_split
 from ml.preprocessing import ablation_text, baseline_text
-from ml.schema import SCHEMA_VERSION, Aspect, Polarity
+from ml.inference import format_predictions
 
 
 def fit_heads(x, y, validation, params):
@@ -31,20 +31,6 @@ def fit_heads(x, y, validation, params):
             heads.append(head)
             columns.append(head.predict(validation))
     return heads, np.column_stack(columns)
-
-
-def predictions(labels):
-    return [
-        {
-            "schema_version": SCHEMA_VERSION,
-            "model_version": "baseline-sprint1",
-            "aspects": [
-                {"aspect": aspect.name, "polarity": Polarity(label).name}
-                for aspect, label in zip(Aspect, row, strict=True)
-            ],
-        }
-        for row in labels
-    ]
 
 
 def train(config, manifest, data_dir, output):
@@ -74,7 +60,9 @@ def train(config, manifest, data_dir, output):
                     max_iter=config["max_iter"],
                 )
                 heads, labels = fit_heads(x, y, v, params)
-                report = evaluate_predictions(gold, predictions(labels))
+                report = evaluate_predictions(
+                    gold, format_predictions(labels, "baseline-sprint1")
+                )
                 score = report["mean_macro_f1"]
                 run = dict(
                     preprocessing=preprocess.__name__,

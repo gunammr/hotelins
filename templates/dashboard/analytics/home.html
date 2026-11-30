@@ -29,7 +29,9 @@
       </div>
     </header>
 
-    <div class="hi-content-wrap" id="hi-dashboard-root">
+    <div class="hi-content-wrap" id="hi-dashboard-root"
+         data-summary-url="{% url 'analytics_api:summary' %}"
+         data-aspects-url="{% url 'analytics_api:aspects' %}">
       <section aria-labelledby="dashboard-heading">
         <div class="hi-page-head">
           <h2 id="dashboard-heading">Dashboard</h2>
@@ -38,7 +40,9 @@
           </p>
         </div>
 
-        <div class="hi-loading mb-3" role="status">Memuat ringkasan…</div>
+        {% include "dashboard/analytics/_filters.html" %}
+        <div class="hi-loading mb-3" id="analytics-status" role="status" aria-live="polite">Memuat ringkasan…</div>
+        <p id="analytics-model"></p>
 
         <div class="hi-kpi-5">
           <div class="hi-kpi-card">
@@ -93,14 +97,5 @@
 {% block chart_js %}
 <script src="{% static 'vendor/chart.js/4.4.6/chart.umd.min.js' %}"></script>
 <script src="{% static 'js/charts.js' %}"></script>
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    if (window.HotelinsCharts) {
-      HotelinsCharts.mountDashboard(
-        document.getElementById("hi-dashboard-root"),
-        HotelinsCharts.DEMO_SUMMARY
-      );
-    }
-  });
-</script>
+<script src="{% static 'js/analytics-live.js' %}" defer></script>
 {% endblock %}

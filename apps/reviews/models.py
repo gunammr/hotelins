@@ -1,8 +1,14 @@
 import uuid
+from datetime import timedelta
 
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
+
+
+def default_import_expiry():
+    return timezone.now() + timedelta(hours=24)
 
 
 class ImportBatch(models.Model):
@@ -30,6 +36,11 @@ class ImportBatch(models.Model):
     invalid = models.PositiveIntegerField(default=0)
     error_summary = models.JSONField(default=list)
     commit_token = models.UUIDField(default=uuid.uuid4, unique=True)
+    mapping = models.JSONField(default=dict)
+    preview_data = models.JSONField(default=list)
+    expires_at = models.DateTimeField(default=default_import_expiry)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         constraints = [

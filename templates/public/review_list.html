@@ -29,33 +29,22 @@
 <section class="hi-home-section">
   <div class="hi-rev-summary-3" aria-label="Ringkasan ulasan">
     <div class="hi-rev-box hi-rev-score-big">
-      <div class="hi-rev-score-num">4,3</div>
-      <div class="hi-rev-stars-gold" aria-hidden="true">★★★★☆</div>
+      <div class="hi-rev-score-num">{% if summary.total_reviews %}{{ summary.average_rating|floatformat:1 }}{% else %}—{% endif %}</div>
       <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);">dari 5 bintang</div>
-      <div style="font-size:0.7rem;color:var(--hi-color-ink-muted);margin-top:0.15rem;">1.200 ulasan</div>
+      <div style="font-size:0.7rem;color:var(--hi-color-ink-muted);margin-top:0.15rem;">{{ summary.total_reviews }} ulasan sesuai filter</div>
     </div>
     <div class="hi-rev-box">
       <strong style="font-size:0.85rem;color:var(--hi-color-brand);">Distribusi Rating</strong>
-      <div class="hi-rev-dist-row" style="margin-top:0.65rem;"><span>5 ★</span><div class="hi-rev-dist-track"><div class="hi-rev-dist-fill" style="width:78%;"></div></div><span>680</span></div>
-      <div class="hi-rev-dist-row"><span>4 ★</span><div class="hi-rev-dist-track"><div class="hi-rev-dist-fill" style="width:45%;"></div></div><span>310</span></div>
-      <div class="hi-rev-dist-row"><span>3 ★</span><div class="hi-rev-dist-track"><div class="hi-rev-dist-fill" style="width:22%;"></div></div><span>120</span></div>
-      <div class="hi-rev-dist-row"><span>2 ★</span><div class="hi-rev-dist-track"><div class="hi-rev-dist-fill" style="width:12%;"></div></div><span>55</span></div>
-      <div class="hi-rev-dist-row" style="margin-bottom:0;"><span>1 ★</span><div class="hi-rev-dist-track"><div class="hi-rev-dist-fill" style="width:8%;"></div></div><span>35</span></div>
+      {% for rating, count in summary.rating_counts.items %}
+      <div class="hi-rev-dist-row"><span>{{ rating }} ★</span><strong>{{ count }}</strong></div>
+      {% endfor %}
     </div>
     <div class="hi-rev-box">
       <strong style="font-size:0.85rem;color:var(--hi-color-brand);">Ringkasan Sentimen</strong>
-      <div class="hi-rev-sent-row" style="margin-top:0.65rem;"><span style="color:var(--hi-color-success);font-weight:600;">Positif</span><div class="hi-rev-sent-track"><div style="width:62%;height:100%;background:#16a34a;"></div></div><strong style="color:var(--hi-color-success);text-align:right;">62%</strong></div>
-      <div class="hi-rev-sent-row"><span style="color:#854d0e;font-weight:600;">Netral</span><div class="hi-rev-sent-track"><div style="width:7%;height:100%;background:#ca8a04;"></div></div><strong style="color:#854d0e;text-align:right;">7%</strong></div>
-      <div class="hi-rev-sent-row"><span style="color:var(--hi-color-failed);font-weight:600;">Negatif</span><div class="hi-rev-sent-track"><div style="width:31%;height:100%;background:#dc2626;"></div></div><strong style="color:var(--hi-color-failed);text-align:right;">31%</strong></div>
-      <div style="border-top:1px solid #f0ece3;padding-top:0.65rem;margin-top:0.5rem;">
-        <span style="font-size:0.65rem;font-weight:700;letter-spacing:0.04em;color:var(--hi-color-ink-muted);text-transform:uppercase;">Aspek yang sering dibahas</span>
-        <div class="hi-rev-aspect-chips">
-          <span class="hi-rev-aspect-chip">Kamar &amp; Fasilitas</span>
-          <span class="hi-rev-aspect-chip">Pelayanan</span>
-          <span class="hi-rev-aspect-chip">Kebersihan</span>
-          <span class="hi-rev-aspect-chip">Lokasi</span>
-        </div>
-      </div>
+      <p>Positif: {% if summary.mention_count %}{{ summary.polarity_percentages.POSITIF|floatformat:1 }}%{% else %}—{% endif %}</p>
+      <p>Netral: {% if summary.mention_count %}{{ summary.polarity_percentages.NETRAL|floatformat:1 }}%{% else %}—{% endif %}</p>
+      <p>Negatif: {% if summary.mention_count %}{{ summary.polarity_percentages.NEGATIF|floatformat:1 }}%{% else %}—{% endif %}</p>
+      <p>{{ summary.analyzed_reviews }} dari {{ summary.total_reviews }} ulasan dianalisis. TIDAK_DISEBUT terpisah dari netral.</p>
     </div>
   </div>
 

@@ -70,4 +70,4 @@ class ContractTests(unittest.TestCase):
             (Path(directory) / "manifest.json").write_text("{}", encoding="utf-8")
             with self.assertRaises(ModelLoadError) as unavailable:
                 load_predictor(directory)
-            self.assertEqual(unavailable.exception.code, "adapter_unavailable")
+            self.assertEqual(unavailable.exception.code, "model_invalid")

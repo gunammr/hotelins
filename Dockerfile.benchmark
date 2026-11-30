@@ -1,0 +1,18 @@
+
+FROM --platform=linux/amd64 python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /work
+
+# Salin lock dependency dan constraint proyek
+COPY requirements/base.txt /work/requirements/base.txt
+COPY requirements/train.txt /work/requirements/train.txt
+
+# Install dependency benchmark sesuai lock dan hash
+RUN python -m pip install --no-cache-dir --require-hashes \
+    -r /work/requirements/train.txt
+
+CMD ["python", "--version"]

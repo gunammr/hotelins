@@ -15,6 +15,7 @@ from apps.hotels.forms import (
     RoomTypeForm,
 )
 from apps.hotels.models import Facility, Hotel, HotelImage, RoomType
+from apps.analytics.services import get_analytics_data
 from apps.hotels.presentation import (
     DEFAULT_DISPLAY_ADDRESS,
     DEFAULT_DISPLAY_DESCRIPTION,
@@ -28,6 +29,7 @@ from apps.hotels.presentation import (
     public_hotel_copy,
     sanitize_placeholder_hotel,
 )
+from apps.reviews.models import Review
 
 
 def _is_staff(user) -> bool:
@@ -68,15 +70,23 @@ def _hotel_context() -> dict:
     }
 
 
+
+def _public_summary(hotel: Hotel | None) -> dict:
+    queryset = Review.objects.filter(hotel=hotel) if hotel else Review.objects.none()
+    return get_analytics_data(queryset)["summary"]
+
+
 def home(request: HttpRequest) -> HttpResponse:
     context = _hotel_context()
     context["page_title"] = "Beranda"
+    context["summary"] = _public_summary(context["hotel"])
     return render(request, "public/home.html", context)
 
 
 def hotel(request: HttpRequest) -> HttpResponse:
     context = _hotel_context()
     context["page_title"] = "Tentang Hotel"
+    context["summary"] = _public_summary(context["hotel"])
     return render(request, "public/hotel.html", context)
 
 
@@ -290,3 +300,11 @@ def dashboard_hotel(request: HttpRequest) -> HttpResponse:
 
     messages.error(request, "Aksi tidak dikenali.")
     return redirect("hotels:dashboard_hotel")
+
+
+@login_required(login_url="accounts:login")
+@user_passes_test(_is_staff, login_url="accounts:login")
+def manage_hotel(request: HttpRequest) -> HttpResponse:
+    """Compat sprint-2 route: arahkan ke dashboard hotel A4."""
+    return redirect("hotels:dashboard_hotel")
+

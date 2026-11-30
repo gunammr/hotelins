@@ -28,11 +28,11 @@
       <span>di {{ display_name }}</span>
     </h1>
     <p class="hi-figma-hero-lead">{{ display_tagline }}</p>
-    <div class="hi-figma-rating-pill" aria-label="Ringkasan rating ilustratif">
+    <div class="hi-figma-rating-pill" aria-label="Ringkasan rating tamu">
       <span class="hi-figma-stars" aria-hidden="true">★★★★☆</span>
-      <strong>4,3</strong>
+      <strong>{% if summary.total_reviews %}{{ summary.average_rating|floatformat:1 }}{% else %}—{% endif %}</strong>
       <span class="hi-figma-dot">·</span>
-      <span>ulasan tamu</span>
+      <span>{% if summary.total_reviews %}{{ summary.total_reviews }} ulasan{% else %}Belum ada ulasan{% endif %}</span>
     </div>
     <div class="hi-home-hero-actions">
       <a class="hi-btn-gold" href="{% url 'hotels:hotel' %}">Jelajahi Hotel</a>

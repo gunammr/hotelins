@@ -1,0 +1,203 @@
+{
+  "run_at": "2026-11-30T15:40:05.278761+00:00",
+  "base_url": "http://127.0.0.1:8000",
+  "scope": "internal browser smoke; not UAT or benchmark",
+  "retry_test_note": "failed state forced for UI retry coverage; not a worker failure",
+  "pages": [
+    {
+      "name": "dashboard",
+      "path": "/dashboard/",
+      "status": "pass",
+      "page_status": "Ringkasan ulasan terkini.",
+      "api_paths": [
+        "/api/v1/admin/analytics/aspects/",
+        "/api/v1/admin/analytics/summary/"
+      ],
+      "filtered_status": "Ringkasan ulasan terkini.",
+      "rating_filter": "pass"
+    },
+    {
+      "name": "sentiment",
+      "path": "/dashboard/sentiment/",
+      "status": "pass",
+      "page_status": "Data analitik terkini dimuat.",
+      "api_paths": [
+        "/api/v1/admin/analytics/trends/",
+        "/api/v1/admin/analytics/summary/",
+        "/api/v1/admin/analytics/by-rating/"
+      ],
+      "filtered_status": "Data analitik terkini dimuat.",
+      "rating_filter": "pass",
+      "failed_count_visible": true
+    },
+    {
+      "name": "aspects",
+      "path": "/dashboard/aspects/",
+      "status": "pass",
+      "page_status": "Data analitik terkini dimuat.",
+      "api_paths": [
+        "/api/v1/admin/analytics/aspects/",
+        "/api/v1/admin/analytics/summary/"
+      ],
+      "filtered_status": "Data analitik terkini dimuat.",
+      "rating_filter": "pass"
+    },
+    {
+      "name": "complaints",
+      "path": "/dashboard/complaints/",
+      "status": "pass",
+      "page_status": "Data analitik terkini dimuat.",
+      "api_paths": [
+        "/api/v1/admin/analytics/summary/",
+        "/api/v1/admin/reviews/"
+      ],
+      "filtered_status": "Data analitik terkini dimuat.",
+      "rating_filter": "pass"
+    }
+  ],
+  "api_responses": [
+    {
+      "path": "/api/v1/admin/analytics/summary/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/analytics/aspects/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/reviews/",
+      "status": 201
+    },
+    {
+      "path": "/api/v1/admin/analytics/aspects/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/analytics/summary/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/analytics/summary/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/analytics/aspects/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/analytics/trends/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/analytics/summary/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/analytics/by-rating/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/analytics/trends/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/analytics/summary/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/analytics/by-rating/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/analytics/aspects/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/analytics/summary/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/analytics/summary/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/analytics/aspects/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/analytics/summary/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/reviews/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/analytics/summary/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/reviews/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/reviews/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/reviews/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/reviews/{id}/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/reviews/{id}/retry/",
+      "status": 202
+    },
+    {
+      "path": "/api/v1/admin/reviews/{id}/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/reviews/{id}/",
+      "status": 204
+    },
+    {
+      "path": "/api/v1/admin/reviews/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/admin/imports/preview/",
+      "status": 200
+    }
+  ],
+  "review_flow": {
+    "public_submit": "pass",
+    "initial_status": "pending",
+    "list_filter_detail": "pass",
+    "retry_failed_job": "pass",
+    "edit": "pass",
+    "delete": "pass",
+    "detail_status_before_retry": "Data ulasan terkini dimuat."
+  },
+  "import_preview": {
+    "status": "pass",
+    "page_status": "Preview siap. Periksa ringkasan sebelum konfirmasi.",
+    "accepted_rows": 1,
+    "committed": false
+  },
+  "cleanup": "pass",
+  "browser_errors": [],
+  "browser_nonblocking": [
+    "favicon missing (404)"
+  ],
+  "summary": {
+    "all_pass": true,
+    "admin_analytics_pages": 4,
+    "review_flow": true,
+    "import_preview": true,
+    "cleanup": true
+  }
+}
