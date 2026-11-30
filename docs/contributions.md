@@ -48,3 +48,5 @@ Bukti command dan batas pengujian: `reports/testing/data-qa.md` (A1); F3 Django:
 2026-11-30 — AC0.1 / G0 closeout / A1 Guna, dicatat oleh Udhena (A3) dengan coding agent. Atas konfirmasi pengguna: repo tetap public, `main` terproteksi, akses A4 aktif (username `suandewi24126-tech`, koreksi dari `gunggek`), tenggat 1 Desember 2026 pagi, contoh artikel IEEE dosen di `docs/rtm/`. PLANNING dan `docs/submission-checklist.md` diperbarui; sprint aktif menjadi Sprint 1 dengan blocker tercatat: NIM pengumpul, jadwal presentasi, format peer-review, dan konflik tenggat dengan roadmap. Konfigurasi proteksi dan akses A4 tidak diverifikasi lewat API dari sini.
 
 2026-11-30 — A2 Agung menyiapkan trainer grid validation M2.3 dan panduan training GPU lokal di reports/experiments/indobert-local.md. Run penuh dan hasil validation menunggu eksekusi Agung.
+
+2026-11-30 — A2 Agung menjalankan grid M2.3 dan membandingkan hasil M3.3. Bukti: reports/experiments/validation-comparison.md. Reload offline dan pemeriksaan metrik validation lulus; benchmark CPU menunggu A5.
