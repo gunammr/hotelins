@@ -105,6 +105,8 @@ Label polaritas: POSITIF / NEGATIF / NETRAL; `TIDAK_DISEBUT` terpisah, bukan net
 | Success | Perubahan terlihat di halaman publik Tentang/Kamar |
 | Empty gallery | Placeholder aset; tanpa upload publik di luar scope |
 
+Implementasi B2.2 (2026-11-30): route `hotels:dashboard_hotel` → `templates/dashboard/hotel.html`; form di `apps/hotels/forms.py`; sidebar bersama `templates/dashboard/_admin_sidebar.html`. Galeri hanya dari `HOTEL_IMAGE_ASSET_SOURCES` (A3).
+
 ## Navigasi
 
 **Publik:** Beranda · Tentang · Jenis Kamar · Ulasan · Berikan Ulasan · Masuk admin
@@ -143,7 +145,7 @@ Slot `{% block dashboard_nav %}` di `base.html` diisi pada U2/U3.
 - `charts.js` penuh dan endpoint analytics nyata (U3.2 / I2.2)
 - Mengubah models, API, Compose, atau `ml/`
 
-Catatan 2026-11-30: U1 form `reviews.js` + filter DB; U3.1 `charts.js` fixture; bukti keyboard/overflow 360/1366 di `reports/testing/a4-ui-evidence.json` (exit 0). Owner A4 siap review; DoD F3/U1/U3.1 belum dicentang sampai approval A3/A5.
+Catatan 2026-11-30: U1/U3.1/F3 masuk `main` (G1). B2.2: dashboard kelola hotel aktif di sidebar; uji `tests.test_b2_2_hotel_dashboard`.
 
 ## Panduan membaca kode (presentasi A4)
 

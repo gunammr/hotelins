@@ -14,5 +14,6 @@ def dashboard_home(request):
         "dashboard/analytics/home.html",
         {
             "demo_banner": False,
+            "admin_nav": "dashboard",
         },
     )

@@ -212,7 +212,7 @@ Tujuan: semua komponen terhubung. Alur: tamu mengirim ulasan → tersimpan → w
 | I3.1 | A3 | Test integrasi submit, edit, hapus, impor, status job, konsistensi agregasi | [ ] |
 | U2 | A4 | Login template, daftar/detail ulasan admin + retry, layar impor | [ ] |
 | U3.2 | A4 | Dashboard dan tiga halaman analisis terhubung endpoint nyata dengan filter | [ ] |
-| B2.2 | A4 | Form/view/template dashboard hotel; perubahan tampil di halaman publik | [ ] |
+| B2.2 | A4 | Form/view/template dashboard hotel; perubahan tampil di halaman publik | [~] Owner DoD A4 2026-11-30: `/dashboard/hotel/` CRUD profil/fasilitas/kamar/galeri allowlist; sanitize judul DEMO; publik menampilkan DB (termasuk amenities/kontak); uji `tests.test_b2_2_hotel_dashboard`. **Siap review A3**; belum dicentang sampai approval A3. Galeri kosong selama allowlist A3 kosong. |
 | I3.3 | A1 | `reports/testing/integration.md`: skenario end-to-end di Docker, bug dicatat | [ ] |
 | Q1.2 | A1 | Eksekusi test case FR; lulus/gagal/belum diuji dicatat apa adanya | [ ] |
 

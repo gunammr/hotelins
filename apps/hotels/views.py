@@ -1,13 +1,39 @@
-from django.shortcuts import render
+from __future__ import annotations
 
-from apps.hotels.models import Facility, Hotel, RoomType
-from apps.hotels.presentation import is_placeholder_hotel, public_hotel_copy
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.core.exceptions import ValidationError
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods
+
+from apps.hotels.assets import HOTEL_IMAGE_ASSET_SOURCES
+from apps.hotels.forms import (
+    FacilityForm,
+    HotelImageForm,
+    HotelProfileForm,
+    RoomTypeForm,
+)
+from apps.hotels.models import Facility, Hotel, HotelImage, RoomType
+from apps.hotels.presentation import (
+    DEFAULT_DISPLAY_DESCRIPTION,
+    DEFAULT_DISPLAY_NAME,
+    DEFAULT_DISPLAY_TAGLINE,
+    is_placeholder_hotel,
+    public_hotel_copy,
+    sanitize_placeholder_hotel,
+)
+
+
+def _is_staff(user) -> bool:
+    return bool(user and user.is_authenticated and user.is_staff)
 
 
 def _hotel_context() -> dict:
     hotel = Hotel.objects.filter(singleton_key=1).first()
     facilities: list[Facility] = []
     room_types: list[RoomType] = []
+    images: list[HotelImage] = []
     if hotel is not None:
         facilities = list(
             Facility.objects.filter(hotel=hotel, active=True).order_by(
@@ -17,30 +43,237 @@ def _hotel_context() -> dict:
         room_types = list(
             RoomType.objects.filter(hotel=hotel).order_by("sort_order", "name")
         )
+        images = list(
+            HotelImage.objects.filter(hotel=hotel)
+            .select_related("room_type")
+            .order_by("sort_order", "id")
+        )
 
     return {
         "hotel": hotel,
         "facilities": facilities,
         "room_types": room_types,
+        "images": images,
         "using_demo": is_placeholder_hotel(hotel),
         "demo_banner": False,
         **public_hotel_copy(hotel),
     }
 
 
-def home(request):
+def home(request: HttpRequest) -> HttpResponse:
     context = _hotel_context()
     context["page_title"] = "Beranda"
     return render(request, "public/home.html", context)
 
 
-def hotel(request):
+def hotel(request: HttpRequest) -> HttpResponse:
     context = _hotel_context()
     context["page_title"] = "Tentang Hotel"
     return render(request, "public/hotel.html", context)
 
 
-def rooms(request):
+def rooms(request: HttpRequest) -> HttpResponse:
     context = _hotel_context()
     context["page_title"] = "Jenis Kamar"
     return render(request, "public/rooms.html", context)
+
+
+def _ensure_hotel() -> Hotel:
+    hotel, created = Hotel.objects.get_or_create(
+        singleton_key=1,
+        defaults={
+            "name": DEFAULT_DISPLAY_NAME,
+            "tagline": DEFAULT_DISPLAY_TAGLINE,
+            "description": DEFAULT_DISPLAY_DESCRIPTION,
+        },
+    )
+    if not created:
+        sanitize_placeholder_hotel(hotel)
+        hotel.refresh_from_db()
+    return hotel
+
+
+def _dashboard_context(
+    hotel: Hotel,
+    *,
+    profile_form: HotelProfileForm | None = None,
+    facility_form: FacilityForm | None = None,
+    room_form: RoomTypeForm | None = None,
+    image_form: HotelImageForm | None = None,
+    editing_facility: Facility | None = None,
+    editing_room: RoomType | None = None,
+) -> dict:
+    facilities = list(
+        Facility.objects.filter(hotel=hotel).order_by("sort_order", "name")
+    )
+    room_types = list(
+        RoomType.objects.filter(hotel=hotel).order_by("sort_order", "name")
+    )
+    images = list(
+        HotelImage.objects.filter(hotel=hotel)
+        .select_related("room_type")
+        .order_by("sort_order", "id")
+    )
+    return {
+        "hotel": hotel,
+        "facilities": facilities,
+        "room_types": room_types,
+        "images": images,
+        "profile_form": profile_form or HotelProfileForm(instance=hotel),
+        "facility_form": facility_form or FacilityForm(instance=editing_facility),
+        "room_form": room_form or RoomTypeForm(instance=editing_room),
+        "image_form": image_form or HotelImageForm(hotel=hotel),
+        "editing_facility": editing_facility,
+        "editing_room": editing_room,
+        "asset_allowlist_count": len(
+            [k for k, v in HOTEL_IMAGE_ASSET_SOURCES.items() if v and v.strip()]
+        ),
+        "demo_banner": False,
+        "admin_nav": "hotel",
+    }
+
+
+@login_required(login_url="accounts:login")
+@user_passes_test(_is_staff, login_url="accounts:login")
+@require_http_methods(["GET", "POST"])
+def dashboard_hotel(request: HttpRequest) -> HttpResponse:
+    hotel = _ensure_hotel()
+    editing_facility: Facility | None = None
+    editing_room: RoomType | None = None
+
+    if request.method == "GET":
+        facility_id = request.GET.get("edit_facility")
+        room_id = request.GET.get("edit_room")
+        if facility_id:
+            editing_facility = get_object_or_404(Facility, pk=facility_id, hotel=hotel)
+        if room_id:
+            editing_room = get_object_or_404(RoomType, pk=room_id, hotel=hotel)
+        return render(
+            request,
+            "dashboard/hotel.html",
+            _dashboard_context(
+                hotel,
+                editing_facility=editing_facility,
+                editing_room=editing_room,
+            ),
+        )
+
+    intent = (request.POST.get("intent") or "").strip()
+
+    if intent == "save_profile":
+        form = HotelProfileForm(request.POST, instance=hotel)
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request, "Profil hotel disimpan. Perubahan tampil di halaman publik."
+            )
+            return redirect("hotels:dashboard_hotel")
+        return render(
+            request,
+            "dashboard/hotel.html",
+            _dashboard_context(hotel, profile_form=form),
+        )
+
+    if intent == "save_facility":
+        facility_id = request.POST.get("facility_id") or ""
+        instance = None
+        if facility_id:
+            instance = get_object_or_404(Facility, pk=facility_id, hotel=hotel)
+        form = FacilityForm(request.POST, instance=instance)
+        if form.is_valid():
+            facility = form.save(commit=False)
+            facility.hotel = hotel
+            facility.save()
+            messages.success(request, "Fasilitas disimpan.")
+            return redirect("hotels:dashboard_hotel")
+        return render(
+            request,
+            "dashboard/hotel.html",
+            _dashboard_context(
+                hotel,
+                facility_form=form,
+                editing_facility=instance,
+            ),
+        )
+
+    if intent == "delete_facility":
+        facility = get_object_or_404(
+            Facility, pk=request.POST.get("facility_id"), hotel=hotel
+        )
+        facility.delete()
+        messages.success(request, "Fasilitas dihapus.")
+        return redirect("hotels:dashboard_hotel")
+
+    if intent == "save_room":
+        room_id = request.POST.get("room_id") or ""
+        instance = None
+        if room_id:
+            instance = get_object_or_404(RoomType, pk=room_id, hotel=hotel)
+        form = RoomTypeForm(request.POST, instance=instance)
+        if form.is_valid():
+            room = form.save(commit=False)
+            room.hotel = hotel
+            try:
+                room.full_clean()
+                room.save()
+            except ValidationError as exc:
+                if hasattr(exc, "message_dict"):
+                    for field, errs in exc.message_dict.items():
+                        form.add_error(
+                            field if field in form.fields else None,
+                            errs,
+                        )
+                else:
+                    form.add_error(None, exc.messages)
+                return render(
+                    request,
+                    "dashboard/hotel.html",
+                    _dashboard_context(
+                        hotel,
+                        room_form=form,
+                        editing_room=instance,
+                    ),
+                )
+            messages.success(request, "Jenis kamar disimpan.")
+            return redirect("hotels:dashboard_hotel")
+        return render(
+            request,
+            "dashboard/hotel.html",
+            _dashboard_context(
+                hotel,
+                room_form=form,
+                editing_room=instance,
+            ),
+        )
+
+    if intent == "delete_room":
+        room = get_object_or_404(RoomType, pk=request.POST.get("room_id"), hotel=hotel)
+        room.delete()
+        messages.success(request, "Jenis kamar dihapus.")
+        return redirect("hotels:dashboard_hotel")
+
+    if intent == "save_image":
+        form = HotelImageForm(request.POST, hotel=hotel)
+        if form.is_valid():
+            image = form.save(commit=False)
+            image.hotel = hotel
+            image.full_clean()
+            image.save()
+            messages.success(request, "Gambar galeri ditambahkan.")
+            return redirect("hotels:dashboard_hotel")
+        return render(
+            request,
+            "dashboard/hotel.html",
+            _dashboard_context(hotel, image_form=form),
+        )
+
+    if intent == "delete_image":
+        image = get_object_or_404(
+            HotelImage, pk=request.POST.get("image_id"), hotel=hotel
+        )
+        image.delete()
+        messages.success(request, "Gambar galeri dihapus.")
+        return redirect("hotels:dashboard_hotel")
+
+    messages.error(request, "Aksi tidak dikenali.")
+    return redirect("hotels:dashboard_hotel")

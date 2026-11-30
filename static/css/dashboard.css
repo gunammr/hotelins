@@ -350,3 +350,78 @@ a.hi-nav-item:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* B2.2 — kelola hotel */
+.hi-flash-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.hi-flash {
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.875rem;
+  border: 1px solid var(--hi-color-border);
+  background: #fff;
+}
+
+.hi-flash--success {
+  border-color: #86efac;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.hi-flash--error {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.hi-admin-panel {
+  background: #fff;
+  border: 1px solid var(--hi-color-border);
+  border-radius: 0.75rem;
+  padding: 1.1rem 1.15rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.hi-admin-form .hi-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1rem;
+}
+
+.hi-form-field--full {
+  grid-column: 1 / -1;
+}
+
+.hi-form-field--check {
+  display: flex;
+  align-items: flex-start;
+}
+
+.hi-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.hi-admin-table {
+  margin-bottom: 0;
+}
+
+.hi-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+@media (max-width: 860px) {
+  .hi-admin-form .hi-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

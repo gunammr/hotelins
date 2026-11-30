@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Kelola Hotel | HOTELINS{% endblock %}
+
+{% block body_class %}hi-page-admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="hi-admin-shell">
+  {% include "dashboard/_admin_sidebar.html" with admin_nav="hotel" %}
+
+  <div class="hi-main-col">
+    <header class="hi-topbar">
+      <h1 class="hi-topbar-title">Kelola hotel</h1>
+      <div class="d-flex align-items-center gap-2">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'hotels:hotel' %}" target="_blank" rel="noopener">
+          Lihat publik
+        </a>
+        <span class="hi-avatar-circle" aria-hidden="true">
+          {% if user.get_username %}{{ user.get_username|make_list|first|upper }}{% else %}A{% endif %}
+        </span>
+      </div>
+    </header>
+
+    <div class="hi-content-wrap">
+      {% if messages %}
+      <ul class="hi-flash-list" aria-live="polite">
+        {% for message in messages %}
+        <li class="hi-flash hi-flash--{{ message.tags|default:'info' }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      <section class="hi-admin-panel" aria-labelledby="profile-heading">
+        <div class="hi-page-head">
+          <h2 id="profile-heading">Profil hotel</h2>
+          <p class="hi-page-sub">Satu hotel singleton. Perubahan langsung tampil di halaman publik.</p>
+        </div>
+        <form method="post" class="hi-admin-form" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="intent" value="save_profile">
+          {% if profile_form.non_field_errors %}
+          <div class="hi-error" role="alert">{{ profile_form.non_field_errors }}</div>
+          {% endif %}
+          <div class="hi-form-grid">
+            {% for field in profile_form %}
+            <div class="hi-form-field {% if field.name == 'description' or field.name == 'address' %}hi-form-field--full{% endif %}">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|striptags }}</div>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <div class="hi-form-actions">
+            <button type="submit" class="btn hi-btn-primary btn-primary">Simpan profil</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="hi-admin-panel" aria-labelledby="facility-heading">
+        <div class="hi-page-head">
+          <h2 id="facility-heading">Fasilitas</h2>
+          <p class="hi-page-sub">Fasilitas aktif muncul di Beranda dan Tentang Hotel.</p>
+        </div>
+
+        {% if facilities %}
+        <div class="table-responsive mb-3">
+          <table class="table table-sm align-middle hi-admin-table">
+            <thead>
+              <tr>
+                <th scope="col">Nama</th>
+                <th scope="col">Aktif</th>
+                <th scope="col">Urutan</th>
+                <th scope="col">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in facilities %}
+              <tr>
+                <td>
+                  <strong>{{ item.name }}</strong>
+                  {% if item.description %}<div class="text-secondary small">{{ item.description|truncatechars:80 }}</div>{% endif %}
+                </td>
+                <td>{% if item.active %}Ya{% else %}Tidak{% endif %}</td>
+                <td>{{ item.sort_order }}</td>
+                <td class="hi-table-actions">
+                  <a class="btn btn-sm btn-outline-secondary" href="?edit_facility={{ item.pk }}#facility-form">Ubah</a>
+                  <form method="post" class="d-inline" onsubmit="return confirm('Hapus fasilitas ini?');">
+                    {% csrf_token %}
+                    <input type="hidden" name="intent" value="delete_facility">
+                    <input type="hidden" name="facility_id" value="{{ item.pk }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="hi-empty mb-3" role="status">Belum ada fasilitas. Tambahkan di bawah.</div>
+        {% endif %}
+
+        <form method="post" class="hi-admin-form" id="facility-form" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="intent" value="save_facility">
+          {% if editing_facility %}<input type="hidden" name="facility_id" value="{{ editing_facility.pk }}">{% endif %}
+          <h3 class="h6 mb-3">{% if editing_facility %}Ubah fasilitas{% else %}Tambah fasilitas{% endif %}</h3>
+          {% if facility_form.non_field_errors %}
+          <div class="hi-error" role="alert">{{ facility_form.non_field_errors }}</div>
+          {% endif %}
+          <div class="hi-form-grid">
+            {% for field in facility_form %}
+            <div class="hi-form-field {% if field.name == 'description' %}hi-form-field--full{% endif %} {% if field.name == 'active' %}hi-form-field--check{% endif %}">
+              {% if field.name == 'active' %}
+              <div class="form-check mt-4">
+                {{ field }}
+                <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              </div>
+              {% else %}
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% endif %}
+              {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|striptags }}</div>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <div class="hi-form-actions">
+            <button type="submit" class="btn hi-btn-primary btn-primary">
+              {% if editing_facility %}Simpan perubahan{% else %}Tambah fasilitas{% endif %}
+            </button>
+            {% if editing_facility %}
+            <a class="btn btn-outline-secondary" href="{% url 'hotels:dashboard_hotel' %}">Batal</a>
+            {% endif %}
+          </div>
+        </form>
+      </section>
+
+      <section class="hi-admin-panel" aria-labelledby="room-heading">
+        <div class="hi-page-head">
+          <h2 id="room-heading">Jenis kamar</h2>
+          <p class="hi-page-sub">Data ini menggantikan katalog fallback di halaman publik.</p>
+        </div>
+
+        {% if room_types %}
+        <div class="table-responsive mb-3">
+          <table class="table table-sm align-middle hi-admin-table">
+            <thead>
+              <tr>
+                <th scope="col">Nama</th>
+                <th scope="col">Kapasitas</th>
+                <th scope="col">Luas</th>
+                <th scope="col">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for room in room_types %}
+              <tr>
+                <td>
+                  <strong>{{ room.name }}</strong>
+                  {% if room.description %}<div class="text-secondary small">{{ room.description|truncatechars:80 }}</div>{% endif %}
+                </td>
+                <td>{{ room.capacity }}</td>
+                <td>{% if room.area_m2 %}{{ room.area_m2 }} m²{% else %}—{% endif %}</td>
+                <td class="hi-table-actions">
+                  <a class="btn btn-sm btn-outline-secondary" href="?edit_room={{ room.pk }}#room-form">Ubah</a>
+                  <form method="post" class="d-inline" onsubmit="return confirm('Hapus jenis kamar ini?');">
+                    {% csrf_token %}
+                    <input type="hidden" name="intent" value="delete_room">
+                    <input type="hidden" name="room_id" value="{{ room.pk }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="hi-empty mb-3" role="status">Belum ada jenis kamar. Tambahkan agar halaman publik memakai data DB.</div>
+        {% endif %}
+
+        <form method="post" class="hi-admin-form" id="room-form" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="intent" value="save_room">
+          {% if editing_room %}<input type="hidden" name="room_id" value="{{ editing_room.pk }}">{% endif %}
+          <h3 class="h6 mb-3">{% if editing_room %}Ubah jenis kamar{% else %}Tambah jenis kamar{% endif %}</h3>
+          {% if room_form.non_field_errors %}
+          <div class="hi-error" role="alert">{{ room_form.non_field_errors }}</div>
+          {% endif %}
+          <div class="hi-form-grid">
+            {% for field in room_form %}
+            <div class="hi-form-field {% if field.name == 'description' or field.name == 'amenities_text' %}hi-form-field--full{% endif %}">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+              {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|striptags }}</div>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <div class="hi-form-actions">
+            <button type="submit" class="btn hi-btn-primary btn-primary">
+              {% if editing_room %}Simpan perubahan{% else %}Tambah jenis kamar{% endif %}
+            </button>
+            {% if editing_room %}
+            <a class="btn btn-outline-secondary" href="{% url 'hotels:dashboard_hotel' %}">Batal</a>
+            {% endif %}
+          </div>
+        </form>
+      </section>
+
+      <section class="hi-admin-panel" aria-labelledby="gallery-heading">
+        <div class="hi-page-head">
+          <h2 id="gallery-heading">Galeri (asset key)</h2>
+          <p class="hi-page-sub">
+            Hanya key dari allowlist A3 (`apps/hotels/assets.py`). Saat ini:
+            {% if asset_allowlist_count %}{{ asset_allowlist_count }} aset terdaftar.{% else %}allowlist kosong — tidak menambah gambar fiktif.{% endif %}
+          </p>
+        </div>
+
+        {% if images %}
+        <div class="table-responsive mb-3">
+          <table class="table table-sm align-middle hi-admin-table">
+            <thead>
+              <tr>
+                <th scope="col">Asset key</th>
+                <th scope="col">Alt text</th>
+                <th scope="col">Kamar</th>
+                <th scope="col">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for image in images %}
+              <tr>
+                <td><code>{{ image.asset_key }}</code></td>
+                <td>{{ image.alt_text }}</td>
+                <td>{% if image.room_type %}{{ image.room_type.name }}{% else %}Umum{% endif %}</td>
+                <td>
+                  <form method="post" class="d-inline" onsubmit="return confirm('Hapus gambar ini?');">
+                    {% csrf_token %}
+                    <input type="hidden" name="intent" value="delete_image">
+                    <input type="hidden" name="image_id" value="{{ image.pk }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="hi-empty mb-3" role="status">Belum ada entri galeri.</div>
+        {% endif %}
+
+        <form method="post" class="hi-admin-form" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="intent" value="save_image">
+          <h3 class="h6 mb-3">Tambah gambar</h3>
+          {% if image_form.non_field_errors %}
+          <div class="hi-error" role="alert">{{ image_form.non_field_errors }}</div>
+          {% endif %}
+          <div class="hi-form-grid">
+            {% for field in image_form %}
+            <div class="hi-form-field {% if field.name == 'alt_text' %}hi-form-field--full{% endif %}">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+              {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|striptags }}</div>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <div class="hi-form-actions">
+            <button
+              type="submit"
+              class="btn hi-btn-primary btn-primary"
+              {% if asset_allowlist_count == 0 %}disabled{% endif %}
+            >
+              Tambah gambar
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

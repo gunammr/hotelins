@@ -42,6 +42,13 @@
           {% if room.bed_info %} · {{ room.bed_info }}{% endif %}
           {% if room.floor_info %} · {{ room.floor_info }}{% endif %}
         </div>
+        {% if room.amenities %}
+        <ul class="hi-room-amenities" aria-label="Fasilitas {{ room.name }}">
+          {% for item in room.amenities %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
       </article>
       {% endfor %}
     {% else %}
