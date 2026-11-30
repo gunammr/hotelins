@@ -20,7 +20,7 @@
     "TIDAK_DISEBUT": 3
   },
   "contract_sha256": "257a4d828e0816486ac87490bd781b29e7cc9fb56c58a2dbe18c83d16662fad6",
-  "rules_sha256": "56a813a9dba7b371bf9f1cfae8664b02da37ae37e53a568de416e31e9204c5ba",
+  "rules_sha256": "a9d55029ab9651b404fdaec9de12e27e83f2467238368147ba085d178e3b3c64",
   "normalization": "NFKC + casefold + collapse whitespace; preserve punctuation",
   "sources": {
     "train": {
