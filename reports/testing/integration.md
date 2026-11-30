@@ -1,6 +1,6 @@
-# Integrasi Sprint 2 — bukti lokal parsial
+# Integrasi Sprint 2 — riwayat bukti dan status terbaru
 
-Tanggal: 30 November 2026 (Asia/Makassar). Branch `feature/S2-integration-takeover` sudah dipush, belum digabung ke `sprint-2`. Atas instruksi pengguna, coding agent menggabungkan PR #43 (baseline), head PR #50 `d422f23` beserta perbaikan lint lokal `1bbb6cf`, dan commit Q1.2 `a46da5d` untuk pengujian.
+Catatan awal dibuat 30 November 2026 (Asia/Makassar), saat branch `feature/S2-integration-takeover` belum digabung ke `sprint-2`. Atas instruksi pengguna, coding agent menggabungkan PR #43 (baseline), head PR #50 `d422f23` beserta perbaikan lint lokal `1bbb6cf`, dan commit Q1.2 `a46da5d` untuk pengujian. Bagian akhir mencatat verifikasi setelah PR #52 masuk.
 
 ## Pemeriksaan yang dijalankan
 
@@ -14,7 +14,7 @@ Tanggal: 30 November 2026 (Asia/Makassar). Branch `feature/S2-integration-takeov
 | `docker compose -f compose.yaml -f compose.dev.yaml config --quiet` | Exit 0, termasuk dengan `MODEL_VERSION=indobert-m23` | Init dan mount kemudian diuji pada dev stack; lihat bagian runtime. |
 | `GET /health/ready/`; `docker exec hotelins-worker-1 python manage.py check_worker` | HTTP 200; worker ready setelah model dimuat | Sebelum bundle diterima, worker pernah keluar 1 `model_missing`; saat restart sempat `model_loading`. |
 
-## Status skenario
+## Status skenario pada snapshot awal, sebelum PR #52 masuk
 
 - Submit, edit versi, hapus, impor, retry, antrean worker, dan agregasi memiliki tes otomatis yang lulus pada PostgreSQL. Perubahan UI U2/U3.2/B2.2 sudah dirender dalam tes; pemeriksaan klik browser dan aset visual masih terbuka.
 - Alur submit publik → worker dengan bundle nyata → tujuh aspek → API publik/analitik lulus pada database uji; dashboard visual lewat browser masih **belum diuji**. Tidak ada klaim kualitas model atau NFR dari dua contoh smoke.
@@ -41,3 +41,17 @@ Pemeriksaan persetujuan otomatis sempat menolak perintah Docker karena batas pen
 - `docker compose ... run --rm --no-deps init` dua kali: pertama tidak ada migration baru dan membuat satu hotel demo; kedua tidak ada migration baru dan melaporkan hotel sudah ada tanpa perubahan. `docker exec hotelins-web-1 python manage.py test apps tests`: 105 ditemukan, 104 lulus dan satu smoke opt-in dilewati, exit 0. Ruff check/format untuk tes baru lulus.
 
 Belum ada pemeriksaan klik browser, UAT, benchmark NFR di stack ini, atau review pemilik lintas modul. Status gate G2 tetap terbuka.
+
+## Pemeriksaan setelah PR #52 masuk ke `sprint-2`
+
+Tanggal: 30 November 2026, branch `sprint-2`, basis commit `887b198` dengan perubahan lokal yang belum dipush.
+
+- `docker compose -f compose.yaml -f compose.dev.yaml exec -T web python manage.py test apps tests`: 106 tes ditemukan, 105 lulus dan satu smoke opt-in dilewati; exit 0.
+- `docker compose -f compose.yaml -f compose.dev.yaml exec -T web python -m unittest discover -s ml/tests -p "test_*.py"`: 29 tes lulus; exit 0.
+- `docker compose -f compose.yaml -f compose.dev.yaml exec -T web python manage.py test tests.integration.test_review_flow`: 41 tes lulus pada PostgreSQL test database; exit 0. Assertion mencakup agregat retry, `model_version` admin, dan teks sumber review tersimpan tanpa preprocessing.
+- Vector test preprocessing awalnya mereproduksi whitespace ganda/akhir setelah URL diganti token `url`; `baseline_text` diperbaiki untuk merapikan hasil substitusi. Reproducer dan vector ablation Sastrawi kini lulus.
+- Ruff check dan format pada file yang berubah serta `git diff --check`: lulus. Readiness web HTTP 200.
+- `check_worker` pada runtime aktif gagal dengan `model_missing`. Mount `/models` bersifat read-only dan sumber host-nya `artifacts/models`, yang kosong di checkout saat pemeriksaan; smoke model nyata dari bagian sebelumnya karena itu tidak dapat diulang saat ini. Tidak ada bundle yang dibuat atau dimasukkan ke Git.
+- Bukti browser yang sudah ada (`reports/testing/a4-ui-evidence.md`) hanya mencakup enam halaman publik untuk keyboard/overflow; interaksi UI admin dan dashboard analitik belum dicakup. Selenium tidak terpasang di `.venv` checkout ini.
+
+Tes pada database uji memverifikasi integrasi backend dan readiness web HTTP 200, tetapi belum memenuhi G2: smoke model nyata tetap historis dan belum dapat diulang, walkthrough browser untuk U2/U3.2/dashboard belum tersedia, serta tidak ada UAT atau benchmark NFR yang diklaim.

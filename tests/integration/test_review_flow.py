@@ -202,6 +202,14 @@ class ReviewFlowTests(TestCase):
         self.assertEqual(job.target_review_version, review.version)
         self.assertEqual(job.target_model_version, settings.MODEL_VERSION)
 
+    def test_submit_stores_source_text_without_model_preprocessing(self):
+        source_text = "KAMAR 12 TIDAK bagus! https://hotel.test/x"
+        response = self.post_review({**self.payload, "text": source_text})
+
+        self.assertEqual(response.status_code, 201)
+        review = Review.objects.get(pk=response.json()["data"]["id"])
+        self.assertEqual(review.review_text, source_text)
+
     def test_same_idempotency_key_replays_normalized_payload(self):
         key = uuid.uuid4()
         first = self.post_review(key=key)
@@ -640,6 +648,7 @@ class ReviewAdminAndImportFlowTests(TransactionTestCase):
         self.assertEqual(unsupported.status_code, 400)
 
     def test_admin_crud_version_conflict_and_failed_job_retry(self):
+        from apps.analytics.services import get_analytics_data
         from apps.analysis.models import AnalysisJob
 
         from apps.reviews.models import Review
@@ -679,6 +688,10 @@ class ReviewAdminAndImportFlowTests(TransactionTestCase):
         job.attempts = 3
         job.error_code = "predictor_error"
         job.save(update_fields=("status", "attempts", "error_code"))
+        failed_summary = get_analytics_data()["summary"]
+        self.assertEqual(failed_summary["analysis_counts"]["failed"], 1)
+        self.assertEqual(failed_summary["analyzed_reviews"], 0)
+
         retried = self.client.post(
             retry_url, data="{}", content_type="application/json"
         )
@@ -687,6 +700,10 @@ class ReviewAdminAndImportFlowTests(TransactionTestCase):
         self.assertEqual(job.status, AnalysisJob.Status.PENDING)
         self.assertEqual(job.attempts, 0)
         self.assertEqual(job.error_code, "")
+        retried_summary = get_analytics_data()["summary"]
+        self.assertEqual(retried_summary["analysis_counts"]["pending"], 1)
+        self.assertEqual(retried_summary["analysis_counts"]["failed"], 0)
+        self.assertEqual(retried_summary["analyzed_reviews"], 0)
 
         deleted = self.client.delete(detail_url)
         self.assertEqual(deleted.status_code, 204)
@@ -911,6 +928,10 @@ class ReviewAdminAndImportFlowTests(TransactionTestCase):
         self.assertEqual(
             completed_detail.json()["data"]["analysis_status"],
             AnalysisJob.Status.DONE,
+        )
+        self.assertEqual(
+            completed_detail.json()["data"]["analysis"]["model_version"],
+            settings.MODEL_VERSION,
         )
         analyzed = get_analytics_data()["summary"]
         self.assertEqual(analyzed["analysis_counts"]["done"], 1)

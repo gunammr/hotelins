@@ -16,19 +16,19 @@ Hasil di bawah memetakan tes otomatis yang benar-benar dijalankan ke rencana [`t
 
 | Kasus | Status Q1.2 | Bukti dan batas saat ini |
 |---|---|---|
-| T-01 / FR-01 | Teruji parsial | `tests.test_u1_u3_pages` dan `apps.hotels.tests`: halaman hotel/kamar dan model hotel berjalan; fasilitas, kamar, dan aset hotel nyata belum tersedia, sehingga konten penuh belum terbukti. |
+| T-01 / FR-01 | Teruji parsial | Setelah integrasi PR #52, tes halaman dan model hotel/fasilitas/kamar lulus; aset foto produksi dan walkthrough browser belum tersedia. |
 | T-02 / FR-02 | Teruji parsial | `test_review_list_reads_db_and_supports_rating_filter` serta tes list publik di `ReviewFlowTests` lulus; inspeksi browser atas seluruh field sensitif belum dilakukan. |
-| T-03 / FR-03 | Lulus otomatis untuk API | `test_submit_creates_review_receipt_and_pending_job`, replay idempotent, dan rollback transaksi lulus; submit browser dan pemrosesan model nyata menunggu integrasi. |
+| T-03 / FR-03 | Teruji parsial | API, replay idempotent, dan rollback transaksi lulus; alur model nyata pernah lulus di Docker (lihat `integration.md`), tetapi submit browser belum diuji dan bundle tidak tersedia untuk pengulangan saat ini. |
 | T-04 / FR-03 | Teruji parsial | `test_invalid_input_creates_no_review_or_job` membuktikan rating boolean ditolak tanpa write; variasi 0, 6, teks kosong, dan batas panjang belum seluruhnya dieksekusi dalam sesi ini. |
 | T-05 / FR-04 | Teruji parsial | Tes parser CSV/JSON/JSONL serta `test_import_preview_commit_is_idempotent_and_tracks_rows` lulus; layar impor dan semua format sampai commit belum diuji lewat browser. |
 | T-06 / FR-04 | Teruji parsial | Tes input rusak/batas parser dan `test_mixed_hotel_import_is_rejected_as_a_whole_file` lulus; upload lewat UI belum diuji. |
-| T-07 / FR-05 | Teruji parsial | `test_admin_crud_version_conflict_and_failed_job_retry` dan tes edit/hapus lulus; form pengelolaan hotel dan tampilan admin lengkap belum tersedia/diuji. |
-| T-08 / FR-06 | Belum diuji | Verifikasi preprocessing dan preservasi teks sumber sebagai satu skenario belum dijalankan. Image terbaru sudah memuat Sastrawi, tetapi test vector independen belum dieksekusi. |
-| T-09 / FR-07 | Belum diuji | Test vector preprocessing bahasa Indonesia belum dieksekusi meskipun dependensi di image terbaru sudah terpasang. |
-| T-10 / FR-08 | Teruji parsial | `ml.tests.test_contract` dan `tests.integration.test_worker_flow` lulus untuk tujuh aspek dengan fixture TEST; bundle/model nyata belum tersedia. |
-| T-11 / FR-09 | Teruji parsial | Empat kelas dan penolakan prediksi invalid diuji lewat kontrak/worker; kualitas prediksi model nyata belum diuji. |
-| T-12 / FR-10 | Teruji parsial | `apps.analytics.tests` lulus untuk oracle manual dan API; chart UI masih memakai fixture DEMO, sehingga tampilan data nyata belum terbukti. |
-| T-13 / FR-11 | Teruji parsial | Service analytics lulus pada oracle/ranking; layar insight aktual belum diuji. |
+| T-07 / FR-05 | Teruji parsial | API admin, edit/version conflict/retry/hapus, serta render halaman admin lulus tes; interaksi browser dan form hotel belum diperiksa lewat walkthrough. |
+| T-08 / FR-06 | Lulus otomatis | `ml.tests.test_preprocessing` membuktikan NFKC, casefold, whitespace, token URL, negasi, angka dan tanda baca; `test_submit_stores_source_text_without_model_preprocessing` membuktikan `review_text` tidak dinormalisasi saat disimpan. |
+| T-09 / FR-07 | Lulus otomatis | `ml.tests.test_preprocessing` memverifikasi vector ablation: casefold, stemming `membersihkan` → `bersih`, stopword `dan` hilang, negasi `tidak` dipertahankan, tanda baca kalimat diabaikan. |
+| T-10 / FR-08 | Teruji parsial | Kontrak dan worker diuji; alur Docker dengan bundle nyata dan tujuh aspek pernah lulus (`integration.md`), tetapi bundle kini tidak tersedia untuk pengulangan. |
+| T-11 / FR-09 | Teruji parsial | Empat kelas, penolakan prediksi invalid, dan bentuk hasil nyata diuji; smoke kecil bukan evaluasi kualitas model. |
+| T-12 / FR-10 | Teruji parsial | Oracle analitik dan API lulus; setelah PR #52 dashboard memakai endpoint nyata tanpa fixture DEMO, tetapi browser belum diperiksa. |
+| T-13 / FR-11 | Teruji parsial | Service, endpoint, dan halaman insight terhubung; walkthrough visual/browser belum dijalankan. |
 | T-14 / FR-12 | Teruji parsial | Tes filter rating/query dan pagination di `ReviewFlowTests` lulus; filter lewat UI admin belum diuji. |
 | T-15 / FR-12 | Teruji parsial | `test_aspect_and_polarity_filter_match_the_same_aspect` lulus pada API; UI admin belum diuji. |
 | T-16 / FR-12 | Teruji parsial | `test_complaint_false_excludes_unanalyzed_reviews` lulus; kedua nilai filter dan UI admin belum diuji penuh. |
@@ -38,9 +38,9 @@ Hasil di bawah memetakan tes otomatis yang benar-benar dijalankan ke rencana [`t
 
 ## Tindak lanjut
 
-1. A2/A5: sediakan bundle baseline nyata, integrasikan worker, dan ulangi alur Docker untuk I3.3; A1 menguji dan mencatat tujuh hasil serta dampak edit/retry/hapus.
-2. A3/A4/A5: selesaikan layar/admin API/analitik yang masih parsial; A1 ulangi T-01–T-19 pada build yang lengkap dan catat kegagalan per kasus.
-3. Ulangi T-01–T-19 setelah modul Sprint 2 lengkap; 93 tes Django dan 24 tes ML pada image terbaru membuktikan regresi otomatis saat ini, bukan kelulusan seluruh FR.
+1. Pulihkan bundle tepercaya melalui kanal privat, ulangi smoke Docker nyata, dan catat hasil tanpa memasukkan model ke Git.
+2. Jalankan walkthrough browser untuk UI admin, impor, analitik, serta halaman hotel; cek aset foto hanya bila sumbernya sudah diverifikasi.
+3. Ulangi kasus FR yang belum diuji setelah walkthrough; suite otomatis tidak menggantikan pemeriksaan UI/UAT.
 
 Q1.2 tetap **berjalan**, belum selesai. Belum ada klaim FR penuh, UAT, kualitas model, atau gate G2 lulus.
 
@@ -55,3 +55,7 @@ Tambahan ini memperkuat bukti otomatis T-03, T-07, T-10–T-13, tetapi tidak men
 Pada branch lokal `feature/S2-integration-takeover`, suite Django bertambah menjadi 102 tes lulus. Tes baru membuktikan render dan akses halaman U2/U3.2, penyimpanan profil/fasilitas/kamar serta tampilan publik, dan antre ulang worker yang menolak claim lama. Dashboard kini mengambil endpoint analitik nyata, bukan fixture DEMO; angka contoh publik diganti data terhitung atau state kosong. Bukti command dan batasnya ada di [`integration.md`](integration.md).
 
 T-01, T-05, T-07, T-12, T-13, dan T-19 tetap **teruji parsial** karena interaksi browser belum diperiksa. T-10/T-11 tetap parsial karena bundle rilis tidak tersedia pada workspace ini (`check_worker` mengembalikan `model_missing`). Status Q1.2 dan gate G2 belum berubah menjadi selesai.
+
+## Verifikasi regresi setelah merge PR #52
+
+Pada branch `sprint-2`, basis commit `887b198` dengan perubahan lokal, `docker compose -f compose.yaml -f compose.dev.yaml exec -T web python manage.py test apps tests` menemukan 106 tes: 105 lulus dan satu smoke opt-in dilewati. `docker compose -f compose.yaml -f compose.dev.yaml exec -T web python -m unittest discover -s ml/tests -p "test_*.py"` lulus 29 tes; `docker compose -f compose.yaml -f compose.dev.yaml exec -T web python manage.py test tests.integration.test_review_flow` lulus 41 tes. Assertion mencakup agregat retry, `model_version` admin, dan teks sumber review tersimpan tanpa preprocessing. Vector preprocessing menangkap spasi ganda/akhir setelah token URL dimasukkan; fungsi diperbaiki dan tes regresi lulus. Ruff check/format dan `git diff --check` lulus. Kasus yang memerlukan browser/input tambahan tetap parsial; worker aktif `model_missing` karena mount `/models` kosong, sehingga G2 masih terbuka.

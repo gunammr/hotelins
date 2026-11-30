@@ -10,7 +10,9 @@ def normalize_text(text):
 
 
 def baseline_text(text):
-    return re.sub(r"https?://\S+|www\.\S+", " url ", normalize_text(text).casefold())
+    normalized = normalize_text(text).casefold()
+    with_url_tokens = re.sub(r"https?://\S+|www\.\S+", " url ", normalized)
+    return " ".join(with_url_tokens.split())
 
 
 @lru_cache(maxsize=1)

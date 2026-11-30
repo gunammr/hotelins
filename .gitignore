@@ -28,3 +28,6 @@ htmlcov/
 *.sqlite3
 .idea/
 .vscode/
+
+# Private Gemini architecture-diagram input (keep RTM source documents tracked)
+/docs/rtm/gemini-architecture-input.md
