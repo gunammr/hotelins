@@ -222,6 +222,8 @@ Tujuan: semua komponen terhubung. Alur: tamu mengirim ulasan → tersimpan → w
 
 **Pembaruan integrasi lokal 2026-11-30:** Pengguna menginstruksikan pengambilalihan pekerjaan teknis lintas anggota. Pada `feature/S2-integration-takeover`, PR #43, head PR #50 dan commit Q1.2 digabung lokal; konflik loader baseline/IndoBERT diselesaikan tanpa mengganti kontrak. Reanalysis, init/seed, quickstart, halaman admin/analitik nyata, serta form hotel dan CRUD galeri allowlist ditambahkan. `manage.py test apps tests` 104 OK, suite ML 27 OK, Ruff dan `docker compose config --quiet` lulus; rincian pada `reports/testing/integration.md`. Folder bundle lokal kosong, `check_worker` keluar 1 `model_missing`; belum ada smoke model rilis pada branch ini, walkthrough browser, review pemilik, atau merge ke `sprint-2`. Status tugas terkait tetap parsial.
 
+**Pembaruan bundle lokal 2026-11-30:** Pengguna menyediakan ZIP IndoBERT selected, diekstrak ke `artifacts/models/indobert-m23/` (diabaikan Git). Struktur tujuh head dan hash hasil ekstraksi diverifikasi; rincian di `reports/testing/integration.md`. Pernyataan `model_missing` di atas merujuk pada kondisi sebelum ZIP diberikan. Smoke loader/worker dengan bundle ini belum dijalankan karena perintah Docker tertahan batas pemeriksaan persetujuan otomatis; status I1.3/I3.2/I3.3 tetap parsial.
+
 **Gate G2:** (1) alur end-to-end jalan di Docker dengan bundle nyata, bukan mock; (2) edit, retry, hapus memperbarui agregasi dan versi model terlihat admin; (3) halaman terhubung tanpa fixture aktif; (4) perbandingan validation kedua model selesai, atau blocker IndoBERT dicatat dengan keputusan tim; (5) bug yang menghalangi tercatat dan ada yang memperbaiki.
 
 ### Sprint 3: Evaluation & Deployment
