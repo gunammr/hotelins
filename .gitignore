@@ -1,3 +1,45 @@
+# Local environments and credentials
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Virtual environments and local env
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Python and tooling
+__pycache__/
+*.py[cod]
+*.egg-info/
+# Test / coverage / tooling
+.coverage
+htmlcov/
+.mypy_cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime/build output
+/staticfiles/
+/media/
+/artifacts/models/
+/data/processed/
+/data/raw/
+/Datasets/
+**/.ipynb_checkpoints/
+
+
+
 # Byte-compiled / cache
 __pycache__/
 *.py[cod]
