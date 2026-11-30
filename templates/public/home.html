@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Beranda | HOTELINS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="hi-home-hero" aria-labelledby="home-heading">
+  <h1 id="home-heading">
+    Selamat Datang<br>
+    <span>di {{ display_name }}</span>
+  </h1>
+  <p>{{ display_tagline }}</p>
+  <div class="hi-home-hero-actions">
+    <a class="hi-btn-gold" href="{% url 'reviews:review_create' %}">Berikan Ulasan</a>
+    <a class="hi-btn-outline-light" href="{% url 'reviews:review_list' %}">Lihat Ulasan</a>
+  </div>
+</section>
+
+<section class="hi-home-section" aria-labelledby="about-heading">
+  <div class="hi-about-grid">
+    <div class="hi-about-visual" aria-hidden="true">
+      <div style="font-family:var(--hi-font-display); font-size:1.25rem; font-weight:700;">
+        Lobi &amp; Area Tamu {{ display_name }}
+      </div>
+      <div style="font-size:0.8rem; color:#e2e8f0;">
+        {% if hotel and hotel.address %}{{ hotel.address|truncatechars:80 }}{% else %}Suasana hangat dengan sentuhan klasik modern.{% endif %}
+      </div>
+    </div>
+    <div>
+      <h2 id="about-heading" style="margin:0 0 0.65rem; font-family:var(--hi-font-display); font-size:1.75rem; color:var(--hi-color-brand);">
+        Lebih dari Sekadar<br>Tempat Menginap
+      </h2>
+      <p style="margin:0 0 0.65rem; font-size:0.9rem; color:var(--hi-color-ink-muted);">
+        {{ display_description|truncatechars:280 }}
+      </p>
+      <div class="hi-about-metrics" aria-label="Ringkasan rating">
+        <div><strong>4,3</strong><span>Rating Tamu</span></div>
+        <div><strong>1.200+</strong><span>Ulasan Tamu</span></div>
+        <div><strong>62%</strong><span>Sentimen Positif</span></div>
+      </div>
+      <a class="btn hi-btn-primary btn-primary btn-sm" href="{% url 'hotels:hotel' %}">Pelajari Tentang Kami</a>
+    </div>
+  </div>
+</section>
+
+<section class="hi-home-section" aria-labelledby="facilities-heading">
+  <div class="hi-home-sec-head">
+    <h2 id="facilities-heading">Fasilitas</h2>
+    <p>Ringkasan fasilitas hotel untuk kenyamanan selama menginap.</p>
+  </div>
+  <div class="hi-grid-4-home">
+    {% if facilities %}
+      {% for facility in facilities %}
+      <article class="hi-home-card">
+        <strong>{{ facility.name }}</strong>
+        <p>{{ facility.description|default:"Fasilitas aktif hotel." }}</p>
+      </article>
+      {% endfor %}
+    {% else %}
+      <article class="hi-home-card"><strong>Wi-Fi</strong><p>Koneksi di kamar dan area umum.</p></article>
+      <article class="hi-home-card"><strong>Kolam Renang</strong><p>Area bersantai untuk tamu.</p></article>
+      <article class="hi-home-card"><strong>Restoran</strong><p>Sarapan dan hidangan harian.</p></article>
+      <article class="hi-home-card"><strong>Resepsionis 24 Jam</strong><p>Bantuan tamu kapan saja.</p></article>
+    {% endif %}
+  </div>
+</section>
+
+<section class="hi-home-section" aria-labelledby="rooms-preview-heading">
+  <div class="hi-home-sec-head">
+    <h2 id="rooms-preview-heading">Pilihan Kamar</h2>
+    <p>Cuplikan tipe kamar. Detail lengkap ada di halaman Jenis Kamar.</p>
+  </div>
+  <div class="hi-grid-3-home">
+    {% if room_types %}
+      {% for room in room_types|slice:":3" %}
+      <article class="hi-home-card">
+        <div class="hi-room-thumb">{{ room.name|upper }}</div>
+        <strong>{{ room.name }}</strong>
+        <p>{{ room.description|default:"Kamar nyaman untuk menginap."|truncatechars:110 }}</p>
+        <div style="font-size:0.75rem; color:var(--hi-color-ink-muted); border-top:1px solid var(--hi-color-border); padding-top:0.5rem; margin-top:0.65rem;">
+          {{ room.capacity }} tamu{% if room.area_m2 %} · {{ room.area_m2 }} m²{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    {% else %}
+      <article class="hi-home-card">
+        <div class="hi-room-thumb">STANDARD ROOM</div>
+        <strong>Standard Room</strong>
+        <p>Kamar praktis untuk perjalanan singkat.</p>
+      </article>
+      <article class="hi-home-card">
+        <div class="hi-room-thumb">DELUXE ROOM</div>
+        <strong>Deluxe Room</strong>
+        <p>Ruang lebih luas dengan pencahayaan hangat.</p>
+      </article>
+      <article class="hi-home-card">
+        <div class="hi-room-thumb">SUITE ROOM</div>
+        <strong>Suite Room</strong>
+        <p>Kamar premium dengan kenyamanan ekstra.</p>
+      </article>
+    {% endif %}
+  </div>
+  <div class="text-center mt-4">
+    <a class="btn hi-btn-primary btn-primary btn-sm" href="{% url 'hotels:rooms' %}">Lihat Semua Kamar</a>
+  </div>
+</section>
+
+<section class="hi-guest-band" aria-labelledby="guest-heading">
+  <h2 id="guest-heading">Apa Kata Tamu Kami</h2>
+  <p class="hi-guest-sub">Ringkasan rating dan distribusi ulasan tamu.</p>
+  <div class="hi-about-grid">
+    <div>
+      <div style="font-size:2.2rem; font-weight:700; color:#e5b559; line-height:1.1;">
+        4,3 <span style="font-size:0.9rem; color:#cbd5e1; font-weight:400;">dari 5,0</span>
+      </div>
+      <div class="hi-public-actions">
+        <a class="hi-btn-gold" href="{% url 'reviews:review_list' %}">Buka Halaman Ulasan</a>
+      </div>
+    </div>
+    <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); border-radius:0.65rem; padding:0.9rem;">
+      <div class="hi-star-row"><span>5 ★</span><div class="hi-star-track"><div class="hi-star-fill" style="width:76%;"></div></div><span>680</span></div>
+      <div class="hi-star-row"><span>4 ★</span><div class="hi-star-track"><div class="hi-star-fill" style="width:45%;"></div></div><span>310</span></div>
+      <div class="hi-star-row"><span>3 ★</span><div class="hi-star-track"><div class="hi-star-fill" style="width:22%;"></div></div><span>120</span></div>
+      <div class="hi-star-row"><span>2 ★</span><div class="hi-star-track"><div class="hi-star-fill" style="width:12%;"></div></div><span>55</span></div>
+      <div class="hi-star-row" style="margin-bottom:0;"><span>1 ★</span><div class="hi-star-track"><div class="hi-star-fill" style="width:8%;"></div></div><span>35</span></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

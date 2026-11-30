@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Berikan Ulasan | HOTELINS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="hi-form-hero" aria-labelledby="review-form-heading">
+  <a class="hi-back-link" href="{% url 'reviews:review_list' %}">← Ulasan Tamu</a>
+  <h1 id="review-form-heading">Bagikan Pengalaman Anda</h1>
+  <p>Bagaimana pengalaman Anda selama menginap di {{ display_name }}?</p>
+</section>
+
+<section class="hi-form-stage">
+  <div class="hi-review-card">
+    <div class="hi-review-hotel-hdr">
+      <div class="hi-review-hotel-icon" aria-hidden="true">H</div>
+      <div>
+        <div style="font-weight:700;font-size:0.9rem;color:var(--hi-color-brand);line-height:1.25;">
+          {{ display_name }}
+        </div>
+        <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);">
+          {% if hotel and hotel.address %}{{ hotel.address|truncatechars:80 }}{% else %}Jl. Sudirman No. 88, Jakarta Pusat{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div id="hi-review-status" class="hi-loading mb-3" hidden role="status"></div>
+
+    <form
+      id="hi-review-form"
+      method="post"
+      action="{% url 'reviews_api:reviews' %}"
+      data-api-url="{% url 'reviews_api:reviews' %}"
+      novalidate
+    >
+      {% csrf_token %}
+
+      <label class="hi-review-label" for="id_guest_name">Nama tamu (opsional)</label>
+      <input
+        class="hi-guest-name-input"
+        type="text"
+        id="id_guest_name"
+        name="guest_name"
+        maxlength="100"
+        autocomplete="name"
+        placeholder="Contoh: Anisa Rahayu"
+      >
+      <div id="id_guest_name_error" class="invalid-feedback"></div>
+
+      <span class="hi-review-label" id="rating-label">Rating Anda <span class="req">*</span></span>
+      <div class="hi-star-picker" role="radiogroup" aria-labelledby="rating-label">
+        <button type="button" class="hi-star-pick-btn" data-value="1" aria-label="1 bintang">★</button>
+        <button type="button" class="hi-star-pick-btn" data-value="2" aria-label="2 bintang">★</button>
+        <button type="button" class="hi-star-pick-btn" data-value="3" aria-label="3 bintang">★</button>
+        <button type="button" class="hi-star-pick-btn" data-value="4" aria-label="4 bintang">★</button>
+        <button type="button" class="hi-star-pick-btn" data-value="5" aria-label="5 bintang">★</button>
+      </div>
+      <div class="hi-star-hint" id="star-rating-hint">Klik bintang untuk memberikan penilaian</div>
+      <select class="visually-hidden" id="id_rating" name="rating" required tabindex="-1" aria-hidden="true">
+        <option value="">Pilih 1–5</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+      <div id="id_rating_error" class="invalid-feedback"></div>
+
+      <label class="hi-review-label" for="id_text">Ceritakan pengalaman Anda <span class="req">*</span></label>
+      <textarea
+        class="hi-review-textarea"
+        id="id_text"
+        name="text"
+        minlength="10"
+        maxlength="5000"
+        required
+        placeholder="Pelayanan sangat memuaskan, lokasi strategis, kamar bersih..."
+      ></textarea>
+      <div class="hi-review-meta">
+        <span>Minimal 10 karakter</span>
+        <span id="review_char_count">0/5000 karakter</span>
+      </div>
+      <div id="id_text_error" class="invalid-feedback"></div>
+
+      <button type="submit" class="hi-submit-review-btn">Kirim Ulasan</button>
+      <div class="hi-submit-helper" id="review_submit_helper">Pilih rating terlebih dahulu</div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/reviews.js' %}"></script>
+{% endblock %}

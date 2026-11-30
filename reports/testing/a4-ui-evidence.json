@@ -1,0 +1,172 @@
+{
+  "base_url": "http://127.0.0.1:8000",
+  "pages": [
+    {
+      "path": "/",
+      "viewport": "360x900",
+      "overflow_x_px": 0.0,
+      "skip_first_tab": true,
+      "skip_enter_main": true,
+      "focus_outline": true,
+      "no_focus_trap": true,
+      "overflow_ok": true
+    },
+    {
+      "path": "/hotel/",
+      "viewport": "360x900",
+      "overflow_x_px": 0.0,
+      "skip_first_tab": true,
+      "skip_enter_main": true,
+      "focus_outline": true,
+      "no_focus_trap": true,
+      "overflow_ok": true
+    },
+    {
+      "path": "/rooms/",
+      "viewport": "360x900",
+      "overflow_x_px": 0.0,
+      "skip_first_tab": true,
+      "skip_enter_main": true,
+      "focus_outline": true,
+      "no_focus_trap": true,
+      "overflow_ok": true
+    },
+    {
+      "path": "/reviews/",
+      "viewport": "360x900",
+      "overflow_x_px": 0.0,
+      "skip_first_tab": true,
+      "skip_enter_main": true,
+      "focus_outline": true,
+      "no_focus_trap": true,
+      "overflow_ok": true
+    },
+    {
+      "path": "/reviews/new/",
+      "viewport": "360x900",
+      "overflow_x_px": 0.0,
+      "skip_first_tab": true,
+      "skip_enter_main": true,
+      "focus_outline": true,
+      "no_focus_trap": true,
+      "overflow_ok": true
+    },
+    {
+      "path": "/accounts/login/",
+      "viewport": "360x900",
+      "overflow_x_px": 0.0,
+      "skip_first_tab": true,
+      "skip_enter_main": true,
+      "focus_outline": true,
+      "no_focus_trap": true,
+      "overflow_ok": true
+    },
+    {
+      "path": "/",
+      "viewport": "1366x900",
+      "overflow_x_px": 0.0,
+      "skip_first_tab": true,
+      "skip_enter_main": true,
+      "focus_outline": true,
+      "no_focus_trap": true,
+      "overflow_ok": true
+    },
+    {
+      "path": "/hotel/",
+      "viewport": "1366x900",
+      "overflow_x_px": 0.0,
+      "skip_first_tab": true,
+      "skip_enter_main": true,
+      "focus_outline": true,
+      "no_focus_trap": true,
+      "overflow_ok": true
+    },
+    {
+      "path": "/rooms/",
+      "viewport": "1366x900",
+      "overflow_x_px": 0.0,
+      "skip_first_tab": true,
+      "skip_enter_main": true,
+      "focus_outline": true,
+      "no_focus_trap": true,
+      "overflow_ok": true
+    },
+    {
+      "path": "/reviews/",
+      "viewport": "1366x900",
+      "overflow_x_px": 0.0,
+      "skip_first_tab": true,
+      "skip_enter_main": true,
+      "focus_outline": true,
+      "no_focus_trap": true,
+      "overflow_ok": true
+    },
+    {
+      "path": "/reviews/new/",
+      "viewport": "1366x900",
+      "overflow_x_px": 0.0,
+      "skip_first_tab": true,
+      "skip_enter_main": true,
+      "focus_outline": true,
+      "no_focus_trap": true,
+      "overflow_ok": true
+    },
+    {
+      "path": "/accounts/login/",
+      "viewport": "1366x900",
+      "overflow_x_px": 0.0,
+      "skip_first_tab": true,
+      "skip_enter_main": true,
+      "focus_outline": true,
+      "no_focus_trap": true,
+      "overflow_ok": true
+    }
+  ],
+  "login_tab_ids": [
+    "",
+    "",
+    "id_username",
+    "id_password",
+    "hi-toggle-password",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "id_username",
+    "id_password",
+    "hi-toggle-password",
+    ""
+  ],
+  "review_tab_ids": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "id_guest_name",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "id_text",
+    "",
+    ""
+  ],
+  "login_tab_order": true,
+  "review_form_tab_order": true,
+  "summary": {
+    "overflow_360_1366_ok": true,
+    "skip_link_ok": true,
+    "no_focus_trap_ok": true,
+    "focus_outline_seen": true,
+    "login_tab_order_ok": true,
+    "review_form_tab_order_ok": true,
+    "all_pass": true
+  }
+}
