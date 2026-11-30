@@ -28,6 +28,13 @@ urlpatterns = [
         include(("apps.reviews.api_urls", "reviews_api"), namespace="reviews_api"),
     ),
     path(
+        "api/v1/admin/analytics/",
+        include(
+            ("apps.analytics.api_urls", "analytics_api"),
+            namespace="analytics_api",
+        ),
+    ),
+    path(
         "api/v1/admin/",
         include(
             ("apps.reviews.admin_api_urls", "reviews_admin_api"),
