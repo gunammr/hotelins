@@ -2,8 +2,10 @@ from django.conf import settings
 from django.db import connection
 from django.db import transaction
 from django.test import TestCase
+from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
+from django.contrib.auth import get_user_model
 
 from apps.analysis.models import AnalysisJob, AnalysisResult, AspectSentiment
 from apps.analysis.services import enqueue_review
@@ -274,3 +276,141 @@ class AnalyticsServiceTests(TestCase):
         self.assertEqual(sum(data["summary"]["rating_counts"].values()), 0)
         for row in data["aspects"]:
             self.assertIsNone(row["mention_rate_pct"])
+
+    def test_trends_and_by_rating_use_current_results_and_unknown_dates(self):
+        reviewed, job = self.create_review(5)
+        self.add_result(reviewed, {"LOKASI": Polarity.POSITIF.name})
+        job.status = AnalysisJob.Status.DONE
+        job.save(update_fields=("status",))
+        unknown_date, _ = self.create_review(4)
+        unknown_date.reviewed_at = None
+        unknown_date.save(update_fields=("reviewed_at",))
+
+        data = get_analytics_data()
+        current_month = timezone.localtime(timezone.now()).strftime("%Y-%m")
+        current_trend = next(
+            month
+            for month in data["trends"]["months"]
+            if month["month"] == current_month
+        )
+        rating_five = data["by_rating"][4]
+        rating_four = data["by_rating"][3]
+
+        self.assertEqual(data["trends"]["unknown_date_count"], 1)
+        self.assertEqual(current_trend["analyzed_reviews"], 1)
+        self.assertEqual(current_trend["mention_count"], 1)
+        self.assertEqual(current_trend["polarity_counts"]["POSITIF"], 1)
+        self.assertEqual(current_trend["polarity_percentages"]["POSITIF"], 100.0)
+        self.assertEqual(rating_five["review_count"], 1)
+        self.assertEqual(rating_five["analyzed_reviews"], 1)
+        self.assertEqual(rating_five["mention_count"], 1)
+        self.assertEqual(rating_five["polarity_counts"]["POSITIF"], 1)
+        self.assertEqual(rating_four["review_count"], 1)
+        self.assertEqual(rating_four["analyzed_reviews"], 0)
+        self.assertIsNone(rating_four["polarity_percentages"]["POSITIF"])
+
+    @override_settings(ROOT_URLCONF="apps.analytics.api_urls")
+    def test_staff_analytics_endpoints_follow_response_contract(self):
+        review, job = self.create_review(5)
+        self.add_result(review, {"LOKASI": Polarity.POSITIF.name})
+        job.status = AnalysisJob.Status.DONE
+        job.save(update_fields=("status",))
+        user = get_user_model().objects.create_user(
+            username="analytics-staff",
+            password="test-password",
+            is_staff=True,
+        )
+        self.client.force_login(user)
+
+        endpoints = {
+            "/summary/": "summary",
+            "/aspects/": "aspects",
+            "/trends/": "trends",
+            "/by-rating/": "by_rating",
+        }
+        for endpoint, resource in endpoints.items():
+            with self.subTest(endpoint=endpoint):
+                response = self.client.get(endpoint)
+                self.assertEqual(response.status_code, 200)
+                payload = response.json()
+                self.assertEqual(payload["meta"]["schema_version"], SCHEMA_VERSION)
+                self.assertEqual(
+                    payload["meta"]["model_version"], settings.MODEL_VERSION
+                )
+                if resource == "summary":
+                    self.assertEqual(payload["data"]["total_reviews"], 1)
+                elif resource == "aspects":
+                    self.assertEqual(len(payload["data"]), len(Aspect))
+                elif resource == "trends":
+                    self.assertEqual(len(payload["data"]["months"]), 6)
+                    self.assertEqual(payload["data"]["unknown_date_count"], 0)
+                else:
+                    self.assertEqual(len(payload["data"]), 5)
+                    self.assertEqual(payload["data"][4]["rating"], 5)
+
+    @override_settings(ROOT_URLCONF="apps.analytics.api_urls")
+    def test_analytics_filter_matches_aspect_and_polarity_on_same_result(self):
+        negative_location, negative_job = self.create_review(5)
+        self.add_result(
+            negative_location,
+            {
+                "LOKASI": Polarity.NEGATIF.name,
+                "KEBERSIHAN": Polarity.POSITIF.name,
+            },
+        )
+        negative_job.status = AnalysisJob.Status.DONE
+        negative_job.save(update_fields=("status",))
+        positive_location, positive_job = self.create_review(4)
+        self.add_result(
+            positive_location,
+            {
+                "LOKASI": Polarity.POSITIF.name,
+                "KEBERSIHAN": Polarity.NEGATIF.name,
+            },
+        )
+        positive_job.status = AnalysisJob.Status.DONE
+        positive_job.save(update_fields=("status",))
+        user = get_user_model().objects.create_user(
+            username="analytics-filter-staff",
+            password="test-password",
+            is_staff=True,
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(
+            "/summary/",
+            {"aspect": "LOKASI", "polarity": "NEGATIF"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["data"]["total_reviews"], 1)
+        self.assertEqual(response.json()["data"]["mention_count"], 1)
+        self.assertEqual(response.json()["data"]["polarity_counts"]["NEGATIF"], 1)
+        self.assertEqual(response.json()["data"]["satisfaction_pct"], 0.0)
+        self.assertEqual(
+            response.json()["meta"]["filters"],
+            {"aspect": "LOKASI", "polarity": "NEGATIF"},
+        )
+
+    @override_settings(ROOT_URLCONF="apps.analytics.api_urls")
+    def test_analytics_api_requires_staff_and_rejects_bad_filters(self):
+        unauthenticated = self.client.get("/summary/")
+        self.assertEqual(unauthenticated.status_code, 401)
+
+        user = get_user_model().objects.create_user(
+            username="analytics-nonstaff",
+            password="test-password",
+        )
+        self.client.force_login(user)
+        forbidden = self.client.get("/summary/")
+        self.assertEqual(forbidden.status_code, 403)
+
+        user.is_staff = True
+        user.save(update_fields=("is_staff",))
+        method_not_allowed = self.client.post("/summary/")
+        self.assertEqual(method_not_allowed.status_code, 405)
+        self.assertEqual(method_not_allowed["Allow"], "GET")
+
+        invalid = self.client.get("/summary/", {"rating": "6"})
+        self.assertEqual(invalid.status_code, 400)
+        self.assertIn("rating", invalid.json()["error"]["fields"])
