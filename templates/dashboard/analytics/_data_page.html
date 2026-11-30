@@ -2,20 +2,50 @@
 {% load static %}
 
 {% block title %}{{ page_title }} | HOTELINS{% endblock %}
-{% block dashboard_nav %}{% include "dashboard/_nav.html" %}{% endblock %}
-{% block content %}
-<section class="container-xl py-4" id="analytics-page" data-kind="{{ page_kind }}"
-         data-summary-url="{% url 'analytics_api:summary' %}"
-         data-aspects-url="{% url 'analytics_api:aspects' %}"
-         data-trends-url="{% url 'analytics_api:trends' %}"
-         data-by-rating-url="{% url 'analytics_api:by_rating' %}"
-         data-reviews-url="{% url 'reviews_admin_api:admin_reviews' %}">
-  <h1>{{ page_title }}</h1>
-  <p>Hasil model aktif dari ulasan yang sudah dianalisis. Ulasan pending dan gagal ditampilkan terpisah.</p>
-  {% include "dashboard/analytics/_filters.html" %}
-  <p id="analytics-status" role="status" aria-live="polite">Memuat data…</p>
-  <p id="analytics-model"></p>
-  <div id="analytics-content"></div>
-</section>
+
+{% block body_class %}hi-page-admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 {% endblock %}
-{% block extra_js %}<script src="{% static 'js/analytics-live.js' %}" defer></script>{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="hi-admin-shell">
+  {% include "dashboard/_admin_sidebar.html" with admin_nav=admin_nav|default:page_kind %}
+
+  <div class="hi-main-col">
+    <header class="hi-topbar">
+      <h1 class="hi-topbar-title">{{ page_title }}</h1>
+      <div class="d-flex align-items-center gap-2">
+        <span class="hi-avatar-circle" aria-hidden="true">
+          {% if user.get_username %}{{ user.get_username|make_list|first|upper }}{% else %}A{% endif %}
+        </span>
+      </div>
+    </header>
+
+    <div class="hi-content-wrap">
+      <section
+        id="analytics-page"
+        data-kind="{{ page_kind }}"
+        data-summary-url="{% url 'analytics_api:summary' %}"
+        data-aspects-url="{% url 'analytics_api:aspects' %}"
+        data-trends-url="{% url 'analytics_api:trends' %}"
+        data-by-rating-url="{% url 'analytics_api:by_rating' %}"
+        data-reviews-url="{% url 'reviews_admin_api:admin_reviews' %}"
+      >
+        <p class="hi-page-sub">Hasil model aktif dari ulasan yang sudah dianalisis. Ulasan pending dan gagal ditampilkan terpisah.</p>
+        {% include "dashboard/analytics/_filters.html" %}
+        <p id="analytics-status" role="status" aria-live="polite">Memuat data…</p>
+        <p id="analytics-model"></p>
+        <div id="analytics-content"></div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/analytics-live.js' %}" defer></script>
+{% endblock %}
