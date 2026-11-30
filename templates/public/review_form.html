@@ -3,27 +3,45 @@
 
 {% block title %}Berikan Ulasan | HOTELINS{% endblock %}
 
+{% block body_class %}hi-page-public{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/public.css' %}">
 {% endblock %}
 
 {% block content %}
-<section class="hi-form-hero" aria-labelledby="review-form-heading">
-  <a class="hi-back-link" href="{% url 'reviews:review_list' %}">← Ulasan Tamu</a>
-  <h1 id="review-form-heading">Bagikan Pengalaman Anda</h1>
-  <p>Bagaimana pengalaman Anda selama menginap di {{ display_name }}?</p>
+<section class="hi-figma-page-hero" aria-labelledby="review-form-heading">
+  <div class="hi-figma-hero-photo" aria-hidden="true">
+    <img src="{% static 'images/hotel/gallery/resort-pool.jpg' %}" alt="">
+  </div>
+  <div class="hi-figma-hero-atmosphere" aria-hidden="true">
+    <span class="hi-figma-orb hi-figma-orb--gold"></span>
+    <span class="hi-figma-grain"></span>
+    <span class="hi-figma-vignette"></span>
+  </div>
+  <div class="hi-figma-wrap">
+    <a class="hi-back-link hi-back-link--light" href="{% url 'reviews:review_list' %}">← Ulasan Tamu</a>
+    <h1 id="review-form-heading">Bagikan Pengalaman Anda</h1>
+    <p>Bagaimana pengalaman Anda selama menginap di {{ display_name }}?</p>
+  </div>
 </section>
 
 <section class="hi-form-stage">
   <div class="hi-review-card">
     <div class="hi-review-hotel-hdr">
-      <div class="hi-review-hotel-icon" aria-hidden="true">H</div>
+      <img
+        class="hi-logo hi-logo--review"
+        src="{% static 'images/logo-hotelins.jpg' %}"
+        alt="Logo HOTELINS"
+        width="38"
+        height="38"
+      >
       <div>
         <div style="font-weight:700;font-size:0.9rem;color:var(--hi-color-brand);line-height:1.25;">
           {{ display_name }}
         </div>
         <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);">
-          {% if hotel and hotel.address %}{{ hotel.address|truncatechars:80 }}{% else %}Alamat belum tersedia.{% endif %}
+          {% if hotel and hotel.address %}{{ hotel.address|truncatechars:80 }}{% else %}Alamat hotel belum diisi{% endif %}
         </div>
       </div>
     </div>

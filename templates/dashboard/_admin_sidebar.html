@@ -1,0 +1,89 @@
+{# Sidebar admin bersama (A4). Parameter: admin_nav = dashboard|hotel|reviews|sentiment|aspects|complaints|imports #}
+{% load static %}
+<aside class="hi-sidebar" aria-label="Navigasi admin">
+  <div>
+    <div class="hi-sidebar-brand">
+      <img
+        class="hi-logo hi-logo--sidebar"
+        src="{% static 'images/logo-hotelins.jpg' %}"
+        alt="Logo HOTELINS"
+        width="30"
+        height="30"
+      >
+      <div>
+        <div class="hi-brand-title">HOTELINS</div>
+        <div class="hi-brand-sub">Admin Panel</div>
+      </div>
+    </div>
+    <nav class="hi-nav-list" aria-label="Menu dashboard">
+      <a
+        class="hi-nav-item {% if admin_nav == 'dashboard' %}is-active{% endif %}"
+        href="{% url 'analytics:dashboard_home' %}"
+      >
+        <span class="hi-nav-left"><span aria-hidden="true">▦</span><span>Dashboard</span></span>
+        {% if admin_nav == 'dashboard' %}<span class="hi-nav-dot" aria-hidden="true"></span>{% endif %}
+      </a>
+      <a
+        class="hi-nav-item {% if admin_nav == 'hotel' %}is-active{% endif %}"
+        href="{% url 'hotels:dashboard_hotel' %}"
+      >
+        <span class="hi-nav-left"><span aria-hidden="true">▤</span><span>Informasi Hotel</span></span>
+        {% if admin_nav == 'hotel' %}<span class="hi-nav-dot" aria-hidden="true"></span>{% endif %}
+      </a>
+      <a
+        class="hi-nav-item {% if admin_nav == 'reviews' %}is-active{% endif %}"
+        href="{% url 'analytics:admin_review_list' %}"
+      >
+        <span class="hi-nav-left"><span aria-hidden="true">✉</span><span>Manajemen ulasan</span></span>
+        {% if admin_nav == 'reviews' %}<span class="hi-nav-dot" aria-hidden="true"></span>{% endif %}
+      </a>
+      <a
+        class="hi-nav-item {% if admin_nav == 'sentiment' %}is-active{% endif %}"
+        href="{% url 'analytics:sentiment' %}"
+      >
+        <span class="hi-nav-left"><span aria-hidden="true">◔</span><span>Analisis Sentimen</span></span>
+        {% if admin_nav == 'sentiment' %}<span class="hi-nav-dot" aria-hidden="true"></span>{% endif %}
+      </a>
+      <a
+        class="hi-nav-item {% if admin_nav == 'aspects' %}is-active{% endif %}"
+        href="{% url 'analytics:aspects' %}"
+      >
+        <span class="hi-nav-left"><span aria-hidden="true">❖</span><span>Analisis Aspek</span></span>
+        {% if admin_nav == 'aspects' %}<span class="hi-nav-dot" aria-hidden="true"></span>{% endif %}
+      </a>
+      <a
+        class="hi-nav-item {% if admin_nav == 'complaints' %}is-active{% endif %}"
+        href="{% url 'analytics:complaints' %}"
+      >
+        <span class="hi-nav-left"><span aria-hidden="true">△</span><span>Indikasi Keluhan</span></span>
+        {% if admin_nav == 'complaints' %}<span class="hi-nav-dot" aria-hidden="true"></span>{% endif %}
+      </a>
+      <a
+        class="hi-nav-item {% if admin_nav == 'imports' %}is-active{% endif %}"
+        href="{% url 'analytics:admin_imports' %}"
+      >
+        <span class="hi-nav-left"><span aria-hidden="true">⇪</span><span>Impor ulasan</span></span>
+        {% if admin_nav == 'imports' %}<span class="hi-nav-dot" aria-hidden="true"></span>{% endif %}
+      </a>
+    </nav>
+  </div>
+  <div class="hi-sidebar-footer">
+    <div class="hi-admin-user-card">
+      <span class="hi-avatar-circle" aria-hidden="true">
+        {% if user.get_username %}{{ user.get_username|make_list|first|upper }}{% else %}A{% endif %}
+      </span>
+      <div style="min-width:0;">
+        <div style="font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          {{ user.get_username|default:"Admin" }}
+        </div>
+        <div style="font-size:10.5px;color:#cbd5e1;">Operator hotel</div>
+      </div>
+    </div>
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="hi-logout-btn">
+        <span aria-hidden="true">↪</span><span>Keluar</span>
+      </button>
+    </form>
+  </div>
+</aside>

@@ -23,6 +23,7 @@ def dashboard_home(request):
         "dashboard/analytics/home.html",
         {
             "demo_banner": False,
+            "admin_nav": "dashboard",
             **_filter_context(),
         },
     )
@@ -37,6 +38,7 @@ def sentiment_page(request):
         {
             "page_title": "Analisis Sentimen",
             "page_kind": "sentiment",
+            "admin_nav": "sentiment",
             **_filter_context(),
         },
     )
@@ -48,7 +50,12 @@ def aspects_page(request):
     return render(
         request,
         "dashboard/analytics/aspects.html",
-        {"page_title": "Analisis Aspek", "page_kind": "aspects", **_filter_context()},
+        {
+            "page_title": "Analisis Aspek",
+            "page_kind": "aspects",
+            "admin_nav": "aspects",
+            **_filter_context(),
+        },
     )
 
 
@@ -61,6 +68,7 @@ def complaints_page(request):
         {
             "page_title": "Indikasi Keluhan",
             "page_kind": "complaints",
+            "admin_nav": "complaints",
             **_filter_context(),
         },
     )

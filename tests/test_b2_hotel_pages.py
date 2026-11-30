@@ -16,14 +16,18 @@ class HotelManagementTests(TestCase):
         self.staff = get_user_model().objects.create_user(
             username="hotel-staff", password="test-password", is_staff=True
         )
-        self.url = reverse("analytics:manage_hotel")
+        self.url = reverse("hotels:dashboard_hotel")
 
     def test_profile_edit_appears_on_public_hotel_page(self):
         self.assertEqual(self.client.get(self.url).status_code, 302)
         self.client.force_login(self.staff)
         response = self.client.post(
             self.url,
-            {"action": "profile", "name": "Hotel Sesuai Data", "address": "Denpasar"},
+            {
+                "intent": "save_profile",
+                "name": "Hotel Sesuai Data",
+                "address": "Denpasar",
+            },
         )
         self.assertEqual(response.status_code, 302)
         self.hotel.refresh_from_db()
@@ -37,10 +41,10 @@ class HotelManagementTests(TestCase):
         self.client.force_login(self.staff)
         response = self.client.post(
             self.url,
-            {"action": "profile", "name": "Nama baru", "star_level": "6"},
+            {"intent": "save_profile", "name": "Nama baru", "star_level": "6"},
         )
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Bintang harus antara 1 dan 5")
+        self.assertIn("star_level", response.context["profile_form"].errors)
         self.hotel.refresh_from_db()
         self.assertEqual(self.hotel.name, "Hotel sebelum edit")
 
@@ -49,13 +53,11 @@ class HotelManagementTests(TestCase):
         facility = self.client.post(
             self.url,
             {
-                "action": "facilities",
-                "facilities-TOTAL_FORMS": "1",
-                "facilities-INITIAL_FORMS": "0",
-                "facilities-0-name": "Wi-Fi terverifikasi",
-                "facilities-0-description": "Tersedia di lobi",
-                "facilities-0-active": "on",
-                "facilities-0-sort_order": "0",
+                "intent": "save_facility",
+                "name": "Wi-Fi terverifikasi",
+                "description": "Tersedia di lobi",
+                "active": "on",
+                "sort_order": "0",
             },
         )
         self.assertEqual(facility.status_code, 302)
@@ -64,14 +66,12 @@ class HotelManagementTests(TestCase):
         room = self.client.post(
             self.url,
             {
-                "action": "rooms",
-                "rooms-TOTAL_FORMS": "1",
-                "rooms-INITIAL_FORMS": "0",
-                "rooms-0-name": "Kamar Uji",
-                "rooms-0-description": "Kamar untuk pengujian",
-                "rooms-0-capacity": "2",
-                "rooms-0-sort_order": "0",
-                "rooms-0-amenities_text": "Wi-Fi\nMeja kerja",
+                "intent": "save_room",
+                "name": "Kamar Uji",
+                "description": "Kamar untuk pengujian",
+                "capacity": "2",
+                "sort_order": "0",
+                "amenities_text": "Wi-Fi\nMeja kerja",
             },
         )
         self.assertEqual(room.status_code, 302)
@@ -88,17 +88,15 @@ class HotelManagementTests(TestCase):
         self.client.force_login(self.staff)
         with patch.dict(
             HOTEL_IMAGE_ASSET_SOURCES,
-            {"hotel/gallery/lobby.jpg": "Foto berizin untuk fixture"},
+            {"images/hotel/gallery/lobby.jpg": "Foto berizin untuk fixture"},
         ):
             response = self.client.post(
                 self.url,
                 {
-                    "action": "images",
-                    "images-TOTAL_FORMS": "1",
-                    "images-INITIAL_FORMS": "0",
-                    "images-0-asset_key": "hotel/gallery/lobby.jpg",
-                    "images-0-alt_text": "Lobi Hotel Sesuai Data",
-                    "images-0-sort_order": "0",
+                    "intent": "save_image",
+                    "asset_key": "images/hotel/gallery/lobby.jpg",
+                    "alt_text": "Lobi Hotel Sesuai Data",
+                    "sort_order": "0",
                 },
             )
             self.assertEqual(response.status_code, 302)
@@ -108,36 +106,11 @@ class HotelManagementTests(TestCase):
             self.assertContains(page, "/static/images/hotel/gallery/lobby.jpg")
 
             image = HotelImage.objects.get()
-            changed = self.client.post(
-                self.url,
-                {
-                    "action": "images",
-                    "images-TOTAL_FORMS": "2",
-                    "images-INITIAL_FORMS": "1",
-                    "images-0-id": str(image.pk),
-                    "images-0-asset_key": "hotel/gallery/lobby.jpg",
-                    "images-0-alt_text": "Lobi setelah edit",
-                    "images-0-sort_order": "0",
-                    "images-1-sort_order": "0",
-                },
-            )
-            self.assertEqual(changed.status_code, 302)
-            self.assertContains(
-                self.client.get(reverse("hotels:hotel")), "Lobi setelah edit"
-            )
-
             deleted = self.client.post(
                 self.url,
                 {
-                    "action": "images",
-                    "images-TOTAL_FORMS": "2",
-                    "images-INITIAL_FORMS": "1",
-                    "images-0-id": str(image.pk),
-                    "images-0-asset_key": "hotel/gallery/lobby.jpg",
-                    "images-0-alt_text": "Lobi setelah edit",
-                    "images-0-sort_order": "0",
-                    "images-0-DELETE": "on",
-                    "images-1-sort_order": "0",
+                    "intent": "delete_image",
+                    "image_id": str(image.pk),
                 },
             )
             self.assertEqual(deleted.status_code, 302)
@@ -148,12 +121,10 @@ class HotelManagementTests(TestCase):
         response = self.client.post(
             self.url,
             {
-                "action": "images",
-                "images-TOTAL_FORMS": "1",
-                "images-INITIAL_FORMS": "0",
-                "images-0-asset_key": "hotel/gallery/unreviewed.jpg",
-                "images-0-alt_text": "Foto tidak terverifikasi",
-                "images-0-sort_order": "0",
+                "intent": "save_image",
+                "asset_key": "hotel/gallery/unreviewed.jpg",
+                "alt_text": "Foto tidak terverifikasi",
+                "sort_order": "0",
             },
         )
         self.assertEqual(response.status_code, 200)

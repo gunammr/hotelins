@@ -1,4 +1,16 @@
 # Local environments and credentials
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Virtual environments and local env
+.venv/
+venv/
 .env
 .env.*
 !.env.example
@@ -9,10 +21,12 @@ venv/
 __pycache__/
 *.py[cod]
 *.egg-info/
+# Test / coverage / tooling
 .coverage
 htmlcov/
 .mypy_cache/
 .pytest_cache/
+.mypy_cache/
 .ruff_cache/
 
 # Runtime/build output
@@ -24,10 +38,41 @@ htmlcov/
 /Datasets/
 **/.ipynb_checkpoints/
 
+
+
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Virtual environments and local env
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Test / coverage / tooling
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+**/.ipynb_checkpoints/
+
 # Local databases and editor files
 *.sqlite3
 .idea/
 .vscode/
 
+# Referensi Figma Make lokal (A4); stack React tidak masuk runtime Django.
+/docs/rtm/ui-design/
+
 # Private Gemini architecture-diagram input (keep RTM source documents tracked)
 /docs/rtm/gemini-architecture-input.md
+
+/docs/rtm/Artikel Ilmiah_Hotelins_Kelompok03.docx

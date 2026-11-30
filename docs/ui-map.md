@@ -105,6 +105,8 @@ Label polaritas: POSITIF / NEGATIF / NETRAL; `TIDAK_DISEBUT` terpisah, bukan net
 | Success | Perubahan terlihat di halaman publik Tentang/Kamar |
 | Empty gallery | Placeholder aset; tanpa upload publik di luar scope |
 
+Implementasi B2.2 (2026-11-30): route `hotels:dashboard_hotel` → `templates/dashboard/hotel.html`; form di `apps/hotels/forms.py`; sidebar bersama `templates/dashboard/_admin_sidebar.html`. Galeri hanya dari `HOTEL_IMAGE_ASSET_SOURCES` (A3).
+
 ## Navigasi
 
 **Publik:** Beranda · Tentang · Jenis Kamar · Ulasan · Berikan Ulasan · Masuk admin
@@ -125,7 +127,8 @@ Slot `{% block dashboard_nav %}` di `base.html` diisi pada U2/U3.
 | 360 px | Token + navbar collapse Bootstrap | Uji visual + keyboard: lihat `docs/a4-f3-keyboard-checklist.md` |
 | 1366 px | Container `container-xl` / max-width token | Uji visual + keyboard: lihat `docs/a4-f3-keyboard-checklist.md` |
 | Angka demo berlabel | Banner + teks DEMO | Wajib sampai data operasional |
-| Uji keyboard manual | Checklist siap; hasil manual belum diisi A4 | Jangan centang F3 sebelum bagian 2 checklist terisi |
+| Uji keyboard manual | Checklist F3 + bukti Q2.2 mesin | Lihat `docs/a4-f3-keyboard-checklist.md` dan `reports/testing/usability.md` |
+| Q2.2 usability (360/1366) | Progres `[~]` (belum DoD penuh) | `reports/testing/usability.md`; JSON publik+admin; screenshot `reports/testing/q22-screenshots/`; lanjut: `docs/a4-q22-next-steps.md` |
 
 ## Dependensi lintas anggota
 
@@ -143,7 +146,9 @@ Slot `{% block dashboard_nav %}` di `base.html` diisi pada U2/U3.
 - `charts.js` penuh dan endpoint analytics nyata (U3.2 / I2.2)
 - Mengubah models, API, Compose, atau `ml/`
 
-Catatan 2026-11-30: U1 form `reviews.js` + filter DB; U3.1 `charts.js` fixture; bukti keyboard/overflow 360/1366 di `reports/testing/a4-ui-evidence.json` (exit 0). Owner A4 siap review; DoD F3/U1/U3.1 belum dicentang sampai approval A3/A5.
+Catatan 2026-11-30: U1/U3.1/F3 masuk `main` (G1). B2.2: dashboard kelola hotel aktif di sidebar; uji `tests.test_b2_2_hotel_dashboard`.
+
+Selaras visual 2026-11-30: acuan `docs/rtm/ui-design` (Figma Make) → token/nav/footer/login/admin shell; rincian `docs/a4-figma-ui-align.md`. Folder React referensi tidak digabung ke runtime Django.
 
 ## Panduan membaca kode (presentasi A4)
 
