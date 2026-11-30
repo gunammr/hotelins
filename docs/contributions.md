@@ -50,3 +50,5 @@ Bukti command dan batas pengujian: `reports/testing/data-qa.md` (A1); F3 Django:
 2026-11-30 — A2 Agung menyiapkan trainer grid validation M2.3 dan panduan training GPU lokal di reports/experiments/indobert-local.md. Run penuh dan hasil validation menunggu eksekusi Agung.
 
 2026-11-30 — A2 Agung menjalankan grid M2.3 dan membandingkan hasil M3.3. Bukti: reports/experiments/validation-comparison.md. Reload offline dan pemeriksaan metrik validation lulus; benchmark CPU menunggu A5.
+
+2026-11-30 — A2 menambahkan adapter CPU indobert-m23 di PR #47. Smoke di container eksperimen via apps.analysis.worker.load_worker_predictor dengan MODEL_DIR menunjuk selected: dua ulasan, masing-masing tujuh hasil valid, exit 0. Pengukuran worker pada stack A5 masih diperlukan.
