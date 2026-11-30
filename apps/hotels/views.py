@@ -89,11 +89,11 @@ def home(request: HttpRequest) -> HttpResponse:
     context = _hotel_context()
     context["page_title"] = "Beranda"
     context["summary"] = _public_summary(context["hotel"])
-    # 3 ulasan terbaru untuk section "Cerita dari Tamu Kami" (Figma HomePage.tsx)
+    # 3 ulasan paling positif untuk section "Cerita dari Tamu Kami" (Beranda)
     hotel_obj = context.get("hotel")
     if hotel_obj:
         context["recent_reviews"] = Review.objects.filter(hotel=hotel_obj).order_by(
-            "-reviewed_at"
+            "-rating", "-reviewed_at", "-created_at"
         )[:3]
     else:
         context["recent_reviews"] = Review.objects.none()

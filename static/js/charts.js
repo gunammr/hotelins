@@ -29,7 +29,7 @@
       "kpi-rating":
         data.average_rating === null || data.average_rating === undefined
           ? "Belum ada data"
-          : String(data.average_rating).replace(".", ","),
+          : Number(data.average_rating).toFixed(1).replace(".", ","),
       "kpi-pos": formatPct(data.polarity_percentages.POSITIF),
       "kpi-neg": formatPct(data.polarity_percentages.NEGATIF),
       "kpi-neu": formatPct(data.polarity_percentages.NETRAL),

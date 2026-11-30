@@ -315,10 +315,10 @@
       {% for review in recent_reviews %}
       <article class="hi-rev-card-v2">
         <div class="hi-rev-card-top">
-          <div class="hi-rev-avatar" aria-hidden="true">{{ review.guest_name|slice:":2"|upper }}</div>
+          <div class="hi-rev-avatar" aria-hidden="true">{{ review.guest_name|default:"TA"|slice:":2"|upper }}</div>
           <div class="hi-rev-card-meta">
-            <div class="hi-rev-card-name">{{ review.guest_name }}</div>
-            <div class="hi-rev-card-date">{{ review.reviewed_at|date:"j M Y" }}</div>
+            <div class="hi-rev-card-name">{{ review.guest_name|default:"Tamu anonim" }}</div>
+            <div class="hi-rev-card-date">{% if review.reviewed_at %}{{ review.reviewed_at|date:"j M Y" }}{% else %}{{ review.created_at|date:"j M Y" }}{% endif %}</div>
           </div>
         </div>
         <div class="hi-rev-stars-row hi-rev-stars-row--sm" aria-label="{{ review.rating }} dari 5 bintang">
@@ -328,7 +328,7 @@
           </svg>
           {% endfor %}
         </div>
-        <p class="hi-rev-card-text">"{{ review.text|truncatechars:200 }}"</p>
+        <p class="hi-rev-card-text">"{{ review.review_text|truncatechars:200 }}"</p>
       </article>
       {% endfor %}
     </div>
