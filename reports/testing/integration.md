@@ -19,6 +19,7 @@ Tanggal: 30 November 2026 (Asia/Makassar). Branch lokal: `feature/S2-integration
 - Submit, edit versi, hapus, impor, retry, antrean worker, dan agregasi memiliki tes otomatis yang lulus pada PostgreSQL. Perubahan UI U2/U3.2/B2.2 sudah dirender dalam tes; pemeriksaan klik browser dan aset visual masih terbuka.
 - Alur tamu → worker dengan bundle nyata → tujuh aspek → dashboard masih **belum diuji** pada branch ini. Bundle tepercaya dari tim diperlukan; verifikasi checksum dan versi harus dilakukan sebelum memuatnya. Tidak ada klaim kualitas model atau NFR dari tes fixture.
 - Form galeri dapat menambah, mengubah, dan menghapus foto dari allowlist; foto terdaftar tampil di halaman publik. Tes memakai key aset fixture. Allowlist produksi masih kosong, sehingga foto operasional memerlukan file dan sumber yang disetujui tim.
+- Walkthrough browser lokal belum dijalankan. Host akses browser otomatis tidak tersedia; upaya memilih jendela Edge yang sedang terbuka ditolak auto-review karena jendela itu juga memuat WhatsApp dan banyak tab pribadi. Tidak ada interaksi pada jendela tersebut.
 - PR #50 di GitHub masih memiliki CI gagal pada head sebelum perbaikan lint lokal. Perubahan lintas pemilik memerlukan pemeriksaan pemilik terkait sebelum merge ke `sprint-2`.
 
 I3.3 tetap parsial sampai smoke Docker dengan bundle rilis, pemeriksaan UI, dan retest skenario gate G2 selesai. Tidak ada UAT atau pengukuran deployment dalam laporan ini.
