@@ -26,12 +26,7 @@ if str(ROOT) not in sys.path:
 DEFAULT_DATASET = ROOT / "Datasets" / "val_gold.jsonl"
 DEFAULT_IDS = ROOT / "benchmark_95_ids.txt"
 DEFAULT_INDOBERT = (
-    ROOT
-    / "artifacts"
-    / "models"
-    / "indobert-benchmark"
-    / "selected"
-    / "selected"
+    ROOT / "artifacts" / "models" / "indobert-benchmark" / "selected" / "selected"
 )
 DEFAULT_BASELINE_DIR = ROOT / "artifacts" / "models" / "baseline-v1"
 DEFAULT_OUTPUT_DIR = ROOT / "reports" / "testing" / "benchmarks"
@@ -313,10 +308,10 @@ def run_indobert_worker(args: argparse.Namespace) -> dict[str, Any]:
         import torch
         from safetensors.torch import load_model  # noqa: F401
         from transformers import (
-            BertConfig,
-            BertModel,
-            BertTokenizerFast,
-        )  # noqa: F401
+            BertConfig,  # noqa: F401
+            BertModel,  # noqa: F401
+            BertTokenizerFast,  # noqa: F401
+        )
     except ImportError as exc:
         raise BenchmarkError(
             "PyTorch, Safetensors, and Transformers are required "
@@ -662,12 +657,8 @@ def run_parent(args: argparse.Namespace) -> int:
     environment = configure_cpu_environment(args.cpu_threads)
     with tempfile.TemporaryDirectory(prefix="hotelins-benchmark-") as temp_dir:
         temp_path = Path(temp_dir)
-        indobert = run_model_process(
-            "indobert", args, temp_path / "indobert.json"
-        )
-        baseline = run_model_process(
-            "baseline", args, temp_path / "baseline.json"
-        )
+        indobert = run_model_process("indobert", args, temp_path / "indobert.json")
+        baseline = run_model_process("baseline", args, temp_path / "baseline.json")
 
     if indobert["review_count"] != EXPECTED_REVIEW_COUNT:
         raise BenchmarkError("IndoBERT did not benchmark exactly 95 reviews.")
