@@ -207,14 +207,16 @@ Tujuan: semua komponen terhubung. Alur: tamu mengirim ulasan → tersimpan → w
 | I2.2 | A5 | Endpoint summary, aspects, trends, by-rating, filter bersama | [ ] |
 | D1.2 | A5 | Init menjalankan `seed_hotel`, model mount read-only, quickstart README Docker | [ ] |
 | I3.2 | A5 | `tests/integration/test_worker_flow.py` + smoke dengan bundle nyata di Docker | [ ] |
-| B1.2 | A3 | Admin API list/detail/PATCH (version, 409)/DELETE/retry; field analisis dan status | [ ] |
-| B3 | A3 | Impor CSV/JSON/JSONL preview/commit, ImportBatch, ekspor, filter bersama | [ ] |
-| I3.1 | A3 | Test integrasi submit, edit, hapus, impor, status job, konsistensi agregasi | [ ] |
+| B1.2 | A3 | Admin API list/detail/PATCH (version, 409)/DELETE/retry; field analisis dan status | [~] |
+| B3 | A3 | Impor CSV/JSON/JSONL preview/commit, ImportBatch, ekspor, filter bersama | [~] |
+| I3.1 | A3 | Test integrasi submit, edit, hapus, impor, status job, konsistensi agregasi | [~] |
 | U2 | A4 | Login template, daftar/detail ulasan admin + retry, layar impor | [ ] |
 | U3.2 | A4 | Dashboard dan tiga halaman analisis terhubung endpoint nyata dengan filter | [ ] |
 | B2.2 | A4 | Form/view/template dashboard hotel; perubahan tampil di halaman publik | [ ] |
 | I3.3 | A1 | `reports/testing/integration.md`: skenario end-to-end di Docker, bug dicatat | [ ] |
 | Q1.2 | A1 | Eksekusi test case FR; lulus/gagal/belum diuji dicatat apa adanya | [ ] |
+
+**Progres A3 2026-11-30 (parsial):** Implementasi, delapan test integrasi DB, dan dua test parser murni untuk B1.2/B3/I3.1 tersedia; dua test parser lulus. `manage.py check`, Ruff, format, dan pemeriksaan diff lulus; `makemigrations --check --dry-run` tidak menemukan perubahan, tetapi tidak dapat memeriksa riwayat DB karena koneksi timeout. `python manage.py test tests.integration.test_review_flow.ReviewAdminAndImportFlowTests` belum mengeksekusi delapan test karena PostgreSQL timeout saat membuat test database; ketiga task tetap parsial sampai tes tersebut dijalankan. I3.1 end-to-end penuh masih menunggu M1.4, I1.3, I2.2, D1.2, U2, dan U3.2 milik anggota terkait. Perintah `purge_import_previews` tersedia, tetapi penjadwalan rutinnya belum dikonfigurasi.
 
 **Gate G2:** (1) alur end-to-end jalan di Docker dengan bundle nyata, bukan mock; (2) edit, retry, hapus memperbarui agregasi dan versi model terlihat admin; (3) halaman terhubung tanpa fixture aktif; (4) perbandingan validation kedua model selesai, atau blocker IndoBERT dicatat dengan keputusan tim; (5) bug yang menghalangi tercatat dan ada yang memperbaiki.
 
