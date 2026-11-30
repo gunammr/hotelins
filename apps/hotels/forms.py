@@ -1,13 +1,14 @@
-"""Staff forms for the single HOTELINS property."""
+"""Form UI hotel (A4 B2.2). Validasi bisnis mengikuti model/allowlist A3."""
+
+from __future__ import annotations
 
 from django import forms
-from django.forms import modelformset_factory
 
 from apps.hotels.assets import HOTEL_IMAGE_ASSET_SOURCES
 from apps.hotels.models import Facility, Hotel, HotelImage, RoomType
 
 
-class HotelForm(forms.ModelForm):
+class HotelProfileForm(forms.ModelForm):
     class Meta:
         model = Hotel
         fields = (
@@ -21,30 +22,68 @@ class HotelForm(forms.ModelForm):
             "established_year",
             "total_rooms",
         )
-        widgets = {
-            "description": forms.Textarea(attrs={"rows": 4}),
-            "address": forms.Textarea(attrs={"rows": 2}),
+        labels = {
+            "name": "Nama hotel",
+            "tagline": "Tagline",
+            "description": "Deskripsi",
+            "address": "Alamat",
+            "contact_email": "Email kontak",
+            "contact_phone": "Telepon kontak",
+            "star_level": "Bintang (1–5)",
+            "established_year": "Tahun berdiri",
+            "total_rooms": "Jumlah kamar",
         }
-
-    def clean_star_level(self):
-        value = self.cleaned_data["star_level"]
-        if value is not None and not 1 <= value <= 5:
-            raise forms.ValidationError("Bintang harus antara 1 dan 5.")
-        return value
+        widgets = {
+            "name": forms.TextInput(
+                attrs={"class": "form-control", "autocomplete": "organization"}
+            ),
+            "tagline": forms.TextInput(attrs={"class": "form-control"}),
+            "description": forms.Textarea(attrs={"class": "form-control", "rows": 4}),
+            "address": forms.Textarea(attrs={"class": "form-control", "rows": 2}),
+            "contact_email": forms.EmailInput(attrs={"class": "form-control"}),
+            "contact_phone": forms.TextInput(attrs={"class": "form-control"}),
+            "star_level": forms.NumberInput(
+                attrs={"class": "form-control", "min": 1, "max": 5}
+            ),
+            "established_year": forms.NumberInput(
+                attrs={"class": "form-control", "min": 1800, "max": 2100}
+            ),
+            "total_rooms": forms.NumberInput(attrs={"class": "form-control", "min": 0}),
+        }
 
 
 class FacilityForm(forms.ModelForm):
     class Meta:
         model = Facility
         fields = ("name", "description", "icon_key", "active", "sort_order")
-        widgets = {"description": forms.Textarea(attrs={"rows": 2})}
+        labels = {
+            "name": "Nama fasilitas",
+            "description": "Deskripsi",
+            "icon_key": "Kunci ikon (opsional)",
+            "active": "Aktif di halaman publik",
+            "sort_order": "Urutan",
+        }
+        widgets = {
+            "name": forms.TextInput(attrs={"class": "form-control"}),
+            "description": forms.Textarea(attrs={"class": "form-control", "rows": 2}),
+            "icon_key": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "contoh: wifi",
+                    "autocomplete": "off",
+                }
+            ),
+            "active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "sort_order": forms.NumberInput(attrs={"class": "form-control", "min": 0}),
+        }
 
 
 class RoomTypeForm(forms.ModelForm):
     amenities_text = forms.CharField(
-        label="Fasilitas kamar (satu per baris)",
         required=False,
-        widget=forms.Textarea(attrs={"rows": 3}),
+        label="Fasilitas kamar",
+        help_text="Satu fasilitas per baris.",
+        widget=forms.Textarea(attrs={"class": "form-control", "rows": 3}),
     )
 
     class Meta:
@@ -58,48 +97,88 @@ class RoomTypeForm(forms.ModelForm):
             "floor_info",
             "sort_order",
         )
-        widgets = {"description": forms.Textarea(attrs={"rows": 2})}
+        labels = {
+            "name": "Nama jenis kamar",
+            "description": "Deskripsi",
+            "capacity": "Kapasitas tamu",
+            "area_m2": "Luas (m²)",
+            "bed_info": "Informasi tempat tidur",
+            "floor_info": "Informasi lantai",
+            "sort_order": "Urutan",
+        }
+        widgets = {
+            "name": forms.TextInput(attrs={"class": "form-control"}),
+            "description": forms.Textarea(attrs={"class": "form-control", "rows": 2}),
+            "capacity": forms.NumberInput(attrs={"class": "form-control", "min": 1}),
+            "area_m2": forms.NumberInput(
+                attrs={"class": "form-control", "min": 0.01, "step": "0.01"}
+            ),
+            "bed_info": forms.TextInput(attrs={"class": "form-control"}),
+            "floor_info": forms.TextInput(attrs={"class": "form-control"}),
+            "sort_order": forms.NumberInput(attrs={"class": "form-control", "min": 0}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if self.instance.pk and not self.is_bound:
-            self.initial["amenities_text"] = "\n".join(self.instance.amenities)
+        if self.instance and self.instance.pk and not self.is_bound:
+            amenities = self.instance.amenities or []
+            self.fields["amenities_text"].initial = "\n".join(amenities)
 
-    def save(self, commit=True):
-        room = super().save(commit=False)
-        room.amenities = [
-            item.strip()
-            for item in self.cleaned_data["amenities_text"].splitlines()
-            if item.strip()
-        ]
+    def clean_amenities_text(self) -> list[str]:
+        raw = self.cleaned_data.get("amenities_text") or ""
+        items = [line.strip() for line in raw.splitlines() if line.strip()]
+        return items
+
+    def save(self, commit: bool = True) -> RoomType:
+        instance = super().save(commit=False)
+        instance.amenities = self.cleaned_data.get("amenities_text") or []
         if commit:
-            room.save()
-            self.save_m2m()
-        return room
+            instance.save()
+        return instance
+
+
+def asset_key_choices() -> list[tuple[str, str]]:
+    return [
+        (key, f"{key} — {source}")
+        for key, source in sorted(HOTEL_IMAGE_ASSET_SOURCES.items())
+        if source and source.strip()
+    ]
 
 
 class HotelImageForm(forms.ModelForm):
-    asset_key = forms.ChoiceField(label="Aset foto")
-
     class Meta:
         model = HotelImage
         fields = ("asset_key", "alt_text", "room_type", "sort_order")
+        labels = {
+            "asset_key": "Asset key (allowlist)",
+            "alt_text": "Teks alternatif",
+            "room_type": "Jenis kamar (opsional)",
+            "sort_order": "Urutan",
+        }
+        widgets = {
+            "alt_text": forms.TextInput(attrs={"class": "form-control"}),
+            "room_type": forms.Select(attrs={"class": "form-select"}),
+            "sort_order": forms.NumberInput(attrs={"class": "form-control", "min": 0}),
+        }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, hotel: Hotel | None = None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["asset_key"].choices = [
-            (key, key)
-            for key, source in sorted(HOTEL_IMAGE_ASSET_SOURCES.items())
-            if source.strip()
-        ]
-
-
-FacilityFormSet = modelformset_factory(
-    Facility, form=FacilityForm, extra=1, can_delete=True
-)
-RoomTypeFormSet = modelformset_factory(
-    RoomType, form=RoomTypeForm, extra=1, can_delete=True
-)
-HotelImageFormSet = modelformset_factory(
-    HotelImage, form=HotelImageForm, extra=1, can_delete=True
-)
+        choices = asset_key_choices()
+        self.fields["asset_key"] = forms.ChoiceField(
+            choices=[("", "— pilih aset terverifikasi —"), *choices],
+            label="Asset key (allowlist)",
+            widget=forms.Select(attrs={"class": "form-select"}),
+        )
+        if not choices:
+            self.fields["asset_key"].disabled = True
+            self.fields["asset_key"].help_text = (
+                "Allowlist kosong. Tambah aset berprovenance di "
+                "apps/hotels/assets.py setelah file ada di static/images/."
+            )
+        if hotel is not None:
+            self.fields["room_type"].queryset = RoomType.objects.filter(
+                hotel=hotel
+            ).order_by("sort_order", "name")
+            self.fields["room_type"].required = False
+        else:
+            self.fields["room_type"].queryset = RoomType.objects.none()

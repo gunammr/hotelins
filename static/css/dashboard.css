@@ -46,19 +46,8 @@ body.hi-page-admin {
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.hi-brand-badge {
-  width: 1.875rem;
-  height: 1.875rem;
-  border-radius: 0.45rem;
-  background: #f3cf8b;
-  color: var(--hi-color-brand);
-  font-family: var(--hi-font-display);
-  font-weight: 700;
-  font-size: var(--hi-fs-sm);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+.hi-sidebar-brand .hi-logo {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
 }
 
 .hi-brand-title {
@@ -101,8 +90,8 @@ a.hi-nav-item:hover {
 }
 
 .hi-nav-item.is-active {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  background: rgba(201, 169, 110, 0.15);
+  color: #c9a96e;
   font-weight: 600;
 }
 
@@ -122,7 +111,7 @@ a.hi-nav-item:hover {
   width: 0.3rem;
   height: 0.3rem;
   border-radius: 999px;
-  background: #e5b559;
+  background: #c9a96e;
   display: none;
 }
 
@@ -308,7 +297,7 @@ a.hi-nav-item:hover {
 
 .hi-bar-fill-gold {
   height: 100%;
-  background: #c8963e;
+  background: #c9a96e;
   border-radius: 999px;
 }
 
@@ -347,6 +336,93 @@ a.hi-nav-item:hover {
 
   .hi-grid-2,
   .hi-kpi-5 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* B2.2 — kelola hotel */
+.hi-flash-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.hi-flash {
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.875rem;
+  border: 1px solid var(--hi-color-border);
+  background: #fff;
+}
+
+.hi-flash--success {
+  border-color: #86efac;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.hi-flash--error {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.hi-admin-panel {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95), #fff 40%),
+    #fff;
+  border: 1px solid var(--hi-color-border);
+  border-radius: 0.85rem;
+  padding: 1.1rem 1.15rem 1.25rem;
+  margin-bottom: 1rem;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 12px 28px rgba(15, 32, 68, 0.07),
+    0 2px 6px rgba(15, 32, 68, 0.04);
+}
+
+.hi-content-wrap {
+  background:
+    radial-gradient(ellipse at top right, rgba(201, 169, 110, 0.08), transparent 35%),
+    transparent;
+}
+
+.hi-admin-form .hi-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1rem;
+}
+
+.hi-form-field--full {
+  grid-column: 1 / -1;
+}
+
+.hi-form-field--check {
+  display: flex;
+  align-items: flex-start;
+}
+
+.hi-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.hi-admin-table {
+  margin-bottom: 0;
+}
+
+.hi-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+@media (max-width: 860px) {
+  .hi-admin-form .hi-form-grid {
     grid-template-columns: 1fr;
   }
 }

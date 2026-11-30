@@ -3,15 +3,27 @@
 
 {% block title %}Ulasan | HOTELINS{% endblock %}
 
+{% block body_class %}hi-page-public{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/public.css' %}">
 {% endblock %}
 
 {% block content %}
-<section class="hi-rev-hero" aria-labelledby="reviews-heading">
-  <a class="hi-back-link" href="{% url 'hotels:home' %}">← Beranda</a>
-  <h1 id="reviews-heading">Ulasan Tamu</h1>
-  <p>Pengalaman nyata dari tamu yang telah menginap.</p>
+<section class="hi-figma-page-hero" aria-labelledby="reviews-heading">
+  <div class="hi-figma-hero-photo" aria-hidden="true">
+    <img src="{% static 'images/hotel/about/lobby.jpg' %}" alt="">
+  </div>
+  <div class="hi-figma-hero-atmosphere" aria-hidden="true">
+    <span class="hi-figma-orb hi-figma-orb--gold"></span>
+    <span class="hi-figma-grain"></span>
+    <span class="hi-figma-vignette"></span>
+  </div>
+  <div class="hi-figma-wrap">
+    <a class="hi-back-link hi-back-link--light" href="{% url 'hotels:home' %}">← Beranda</a>
+    <h1 id="reviews-heading">Ulasan Tamu</h1>
+    <p>Pengalaman nyata dari tamu yang telah menginap.</p>
+  </div>
 </section>
 
 <section class="hi-home-section">

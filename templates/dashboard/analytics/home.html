@@ -13,60 +13,7 @@
 
 {% block content %}
 <div class="hi-admin-shell">
-  <aside class="hi-sidebar" aria-label="Navigasi admin">
-    <div>
-      <div class="hi-sidebar-brand">
-        <span class="hi-brand-badge" aria-hidden="true">H</span>
-        <div>
-          <div class="hi-brand-title">HOTELINS</div>
-          <div class="hi-brand-sub">Admin Panel</div>
-        </div>
-      </div>
-      <nav class="hi-nav-list" aria-label="Menu dashboard">
-        <a class="hi-nav-item is-active" href="{% url 'analytics:dashboard_home' %}">
-          <span class="hi-nav-left"><span aria-hidden="true">▦</span><span>Dashboard</span></span>
-          <span class="hi-nav-dot" aria-hidden="true"></span>
-        </a>
-        <span class="hi-nav-item is-disabled" title="Menunggu B2.2" aria-disabled="true">
-          <span class="hi-nav-left"><span aria-hidden="true">▤</span><span>Kelola hotel</span></span>
-        </span>
-        <a class="hi-nav-item" href="{% url 'analytics:admin_review_list' %}">
-          <span class="hi-nav-left"><span aria-hidden="true">✉</span><span>Manajemen ulasan</span></span>
-        </a>
-        <a class="hi-nav-item" href="{% url 'analytics:sentiment' %}">
-          <span class="hi-nav-left"><span aria-hidden="true">◔</span><span>Analisis Sentimen</span></span>
-        </a>
-        <a class="hi-nav-item" href="{% url 'analytics:aspects' %}">
-          <span class="hi-nav-left"><span aria-hidden="true">❖</span><span>Analisis Aspek</span></span>
-        </a>
-        <a class="hi-nav-item" href="{% url 'analytics:complaints' %}">
-          <span class="hi-nav-left"><span aria-hidden="true">△</span><span>Indikasi Keluhan</span></span>
-        </a>
-        <a class="hi-nav-item" href="{% url 'analytics:admin_imports' %}">
-          <span class="hi-nav-left"><span aria-hidden="true">⇪</span><span>Impor ulasan</span></span>
-        </a>
-      </nav>
-    </div>
-    <div class="hi-sidebar-footer">
-      <div class="hi-admin-user-card">
-        <span class="hi-avatar-circle" aria-hidden="true">
-          {% if user.get_username %}{{ user.get_username|make_list|first|upper }}{% else %}A{% endif %}
-        </span>
-        <div style="min-width:0;">
-          <div style="font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-            {{ user.get_username|default:"Admin" }}
-          </div>
-          <div style="font-size:10.5px;color:#cbd5e1;">Operator hotel</div>
-        </div>
-      </div>
-      <form method="post" action="{% url 'accounts:logout' %}">
-        {% csrf_token %}
-        <button type="submit" class="hi-logout-btn">
-          <span aria-hidden="true">↪</span><span>Keluar</span>
-        </button>
-      </form>
-    </div>
-  </aside>
+  {% include "dashboard/_admin_sidebar.html" with admin_nav="dashboard" %}
 
   <div class="hi-main-col">
     <header class="hi-topbar">

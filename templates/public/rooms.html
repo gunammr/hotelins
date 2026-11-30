@@ -3,64 +3,126 @@
 
 {% block title %}Jenis Kamar | HOTELINS{% endblock %}
 
+{% block body_class %}hi-page-public{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/public.css' %}">
 {% endblock %}
 
 {% block content %}
-<section class="hi-room-hero" aria-labelledby="rooms-heading">
-  <a class="hi-back-link" href="{% url 'hotels:home' %}">← Beranda</a>
-  <h1 id="rooms-heading">Jenis Kamar</h1>
-  <p>Temukan kamar yang sesuai untuk pengalaman menginap Anda.</p>
+<section class="hi-figma-page-hero" aria-labelledby="rooms-heading">
+  <div class="hi-figma-hero-photo" aria-hidden="true">
+    <img src="{% static 'images/hotel/rooms/deluxe.jpg' %}" alt="">
+  </div>
+  <div class="hi-figma-hero-atmosphere" aria-hidden="true">
+    <span class="hi-figma-orb hi-figma-orb--gold"></span>
+    <span class="hi-figma-grain"></span>
+    <span class="hi-figma-vignette"></span>
+  </div>
+  <div class="hi-figma-wrap">
+    <a class="hi-back-link hi-back-link--light" href="{% url 'hotels:home' %}">← Beranda</a>
+    <h1 id="rooms-heading">Jenis Kamar</h1>
+    <p>Temukan kamar yang sesuai untuk pengalaman menginap Anda.</p>
+  </div>
 </section>
 
-<div class="hi-room-strip" aria-label="Ringkasan kamar">
-  <div class="hi-room-strip-inner">
+<section class="hi-figma-strip" aria-label="Ringkasan kamar">
+  <div class="hi-figma-wrap hi-figma-strip-inner">
     {% if room_types %}
     <div><strong>{{ room_types|length }} tipe kamar</strong><span>Dari katalog hotel</span></div>
     <div><strong>Kapasitas bervariasi</strong><span>Lihat detail tiap tipe</span></div>
-    <div><strong>Detail fasilitas</strong><span>Sesuai data tiap tipe</span></div>
+    <div><strong>Fasilitas kamar</strong><span>Sesuai tipe</span></div>
     {% else %}
-    <div><strong>Belum ada tipe kamar</strong><span>Katalog sedang disiapkan</span></div>
+    <div><strong>3 tipe kamar</strong><span>Standard, Deluxe &amp; Suite</span></div>
+    <div><strong>2–4 tamu</strong><span>Kapasitas per kamar</span></div>
+    <div><strong>Pilihan nyaman</strong><span>Untuk bisnis dan liburan</span></div>
     {% endif %}
   </div>
-</div>
+</section>
 
-<section class="hi-home-section">
-  <div class="hi-grid-3-home">
-    {% if room_types %}
-      {% for room in room_types %}
-      <article class="hi-home-card">
-        <div class="hi-room-thumb">{{ room.name|upper }}</div>
-        <strong>{{ room.name }}</strong>
-        <p>{{ room.description|default:"Deskripsi belum diisi." }}</p>
-        <div style="font-size:0.75rem;color:var(--hi-color-ink-muted);border-top:1px solid var(--hi-color-border);padding-top:0.5rem;">
-          {{ room.capacity }} tamu
-          {% if room.area_m2 %} · {{ room.area_m2 }} m²{% endif %}
-          {% if room.bed_info %} · {{ room.bed_info }}{% endif %}
-          {% if room.floor_info %} · {{ room.floor_info }}{% endif %}
-        </div>
-      </article>
-      {% endfor %}
-    {% else %}
-      <article class="hi-home-card"><strong>Jenis kamar belum tersedia</strong><p>Admin belum mengisi katalog kamar.</p></article>
-    {% endif %}
-  </div>
+<section class="hi-figma-section">
+  <div class="hi-figma-wrap">
+    <div class="hi-figma-room-grid hi-figma-room-grid--stack">
+      {% if room_types %}
+        {% for room in room_types %}
+        {% cycle "images/hotel/rooms/standard.jpg" "images/hotel/rooms/deluxe.jpg" "images/hotel/rooms/suite.jpg" as room_photo silent %}
+        <article class="hi-figma-room-card hi-figma-room-card--detail">
+          <div class="hi-figma-room-media">
+            <img src="{% static room_photo %}" alt="{{ room.name }}">
+          </div>
+          <div class="hi-figma-room-body">
+            <p class="hi-figma-kicker">{% if room.bed_info %}{{ room.bed_info }}{% else %}Katalog kamar{% endif %}</p>
+            <h2>{{ room.name }}</h2>
+            <p class="hi-figma-room-meta">
+              {{ room.capacity }} tamu
+              {% if room.area_m2 %} · {{ room.area_m2 }} m²{% endif %}
+              {% if room.floor_info %} · {{ room.floor_info }}{% endif %}
+            </p>
+            <p>{{ room.description|default:"Deskripsi belum diisi." }}</p>
+            {% if room.amenities %}
+            <ul class="hi-room-amenities" aria-label="Fasilitas {{ room.name }}">
+              {% for item in room.amenities %}
+              <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      {% else %}
+        <article class="hi-figma-room-card hi-figma-room-card--detail">
+          <div class="hi-figma-room-media">
+            <img src="{% static 'images/hotel/rooms/standard.jpg' %}" alt="Standard Room">
+          </div>
+          <div class="hi-figma-room-body">
+            <p class="hi-figma-kicker">Nyaman &amp; Fungsional</p>
+            <h2>Standard Room</h2>
+            <p class="hi-figma-room-meta">2 tamu · 28 m² · King / Twin</p>
+            <p>Kamar praktis dengan fasilitas dasar untuk perjalanan singkat.</p>
+          </div>
+        </article>
+        <article class="hi-figma-room-card hi-figma-room-card--detail">
+          <div class="hi-figma-room-media">
+            <img src="{% static 'images/hotel/rooms/deluxe.jpg' %}" alt="Deluxe Room">
+          </div>
+          <div class="hi-figma-room-body">
+            <p class="hi-figma-kicker">Elegan &amp; Luas</p>
+            <h2>Deluxe Room</h2>
+            <p class="hi-figma-room-meta">3 tamu · 40 m² · King Bed</p>
+            <p>Ruang lebih luas dengan pencahayaan hangat dan balkon.</p>
+          </div>
+        </article>
+        <article class="hi-figma-room-card hi-figma-room-card--detail">
+          <div class="hi-figma-room-media">
+            <img src="{% static 'images/hotel/rooms/suite.jpg' %}" alt="Suite Room">
+          </div>
+          <div class="hi-figma-room-body">
+            <p class="hi-figma-kicker">Premium</p>
+            <h2>Suite Room</h2>
+            <p class="hi-figma-room-meta">4 tamu · 65 m² · Ruang tamu</p>
+            <p>Kamar premium dengan ruang tamu terpisah.</p>
+          </div>
+        </article>
+      {% endif %}
+    </div>
 
-  <div class="hi-room-note">
-    Informasi kamar ditampilkan untuk katalog HOTELINS.
-    Untuk keterangan lebih lanjut, hubungi resepsionis hotel.
+    <div class="hi-room-note">
+      Informasi kamar ditampilkan dari data hotel operasional.
+      Untuk keterangan lebih lanjut, hubungi resepsionis hotel.
+    </div>
   </div>
 </section>
 
 <section class="hi-room-cta-band">
-  <h2 style="margin:0 0 0.4rem;font-family:var(--hi-font-display);font-size:1.75rem;">Sudah Pernah Menginap?</h2>
-  <p style="margin:0 auto 1.1rem;max-width:32rem;font-size:0.9rem;color:#cbd5e1;">
-    Bagikan pengalaman menginap Anda dan bantu tamu lain memilih kamar.
-  </p>
-  <div class="hi-public-actions" style="justify-content:center;margin-top:0;">
-    <a class="hi-btn-gold" href="{% url 'reviews:review_list' %}">Lihat Ulasan Tamu</a>
-    <a class="hi-btn-outline-light" href="{% url 'reviews:review_create' %}">Berikan Ulasan</a>
+  <div class="hi-figma-wrap" style="text-align:center;">
+    <h2 style="margin:0 0 0.4rem;font-family:var(--hi-font-display);font-size:1.75rem;">Sudah Pernah Menginap?</h2>
+    <p style="margin:0 auto 1.1rem;max-width:32rem;font-size:0.9rem;color:#cbd5e1;">
+      Bagikan pengalaman menginap Anda dan bantu tamu lain memilih kamar.
+    </p>
+    <div class="hi-public-actions" style="justify-content:center;margin-top:0;">
+      <a class="hi-btn-gold" href="{% url 'reviews:review_list' %}">Lihat Ulasan Tamu</a>
+      <a class="hi-btn-outline-light" href="{% url 'reviews:review_create' %}">Berikan Ulasan</a>
+    </div>
   </div>
 </section>
 {% endblock %}

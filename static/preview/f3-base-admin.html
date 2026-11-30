@@ -85,19 +85,20 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    .hi-brand-badge {
+    .hi-logo {
+      display: block;
       width: 30px;
       height: 30px;
+      object-fit: cover;
+      object-position: center;
       border-radius: 7px;
-      background: #f3cf8b;
-      color: var(--hi-navy);
-      font-family: var(--hi-font-serif);
-      font-weight: 700;
-      font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
       flex-shrink: 0;
+      background: #fff;
+    }
+
+    .hi-logo--sidebar {
+      width: 30px;
+      height: 30px;
     }
 
     .hi-brand-title {
@@ -723,7 +724,7 @@
     <aside class="hi-sidebar" aria-label="Navigasi Admin Panel">
       <div>
         <div class="hi-sidebar-brand">
-          <span class="hi-brand-badge" aria-hidden="true">H</span>
+          <img class="hi-logo hi-logo--sidebar" src="../images/logo-hotelins.jpg" alt="Logo HOTELINS" width="30" height="30">
           <div>
             <div class="hi-brand-title">HOTELINS</div>
             <div class="hi-brand-sub">Admin Panel</div>
