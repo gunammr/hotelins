@@ -1,0 +1,221 @@
+{
+  "protocol": "post-freeze hotel-disjoint StratifiedGroupKFold; no tuning/selection",
+  "interpretation_limit": "The frozen model configuration was selected using the original validation gold. Because these CV folds evaluate original validation plus test gold, this is a supplementary post-selection check, not an unbiased independent model-selection estimate.",
+  "model": "indobert",
+  "fold_count": 5,
+  "seed": 42,
+  "manifest_sha256": "9b5de8ef1d2f92d0d34f0b789743b3b8ee6732b6ec1ea29bb386f67ab6d21de2",
+  "source_strata": "silver/gold + rating",
+  "train_source": "silver only",
+  "eval_source": "gold only (original val + test)",
+  "folds": [
+    {
+      "fold": 1,
+      "identity": "3dd107a4e8c3c94e7963f1d1f6c9996e508d82231aff052ead8a93055371e60a",
+      "train_silver_rows": 1984,
+      "eval_gold_rows": 101,
+      "train_hotels": 1393,
+      "eval_hotels": 97,
+      "eval_validation_rows": 28,
+      "eval_test_rows": 73,
+      "train_silver_by_rating": {
+        "1": 594,
+        "2": 198,
+        "3": 393,
+        "4": 159,
+        "5": 640
+      },
+      "eval_gold_by_rating": {
+        "1": 33,
+        "2": 9,
+        "3": 21,
+        "4": 7,
+        "5": 31
+      },
+      "mean_macro_f1": 0.5775768073063803,
+      "per_aspect_macro_f1": {
+        "LOKASI": 0.4398550724637681,
+        "KEBERSIHAN": 0.5607229753215155,
+        "PELAYANAN": 0.6312909798237397,
+        "KAMAR_FASILITAS": 0.6233552631578947,
+        "HARGA": 0.5861561928004881,
+        "MAKANAN_MINUMAN": 0.6230907457322552,
+        "FASILITAS_PENDUKUNG": 0.5785664218450004
+      }
+    },
+    {
+      "fold": 2,
+      "identity": "e265c64ee7a2ebaff8ed3f4e301a291aa8d6a24dde7f5fc55a4285aaa503f4a5",
+      "train_silver_rows": 1982,
+      "eval_gold_rows": 99,
+      "train_hotels": 1390,
+      "eval_hotels": 93,
+      "eval_validation_rows": 14,
+      "eval_test_rows": 85,
+      "train_silver_by_rating": {
+        "1": 594,
+        "2": 197,
+        "3": 393,
+        "4": 158,
+        "5": 640
+      },
+      "eval_gold_by_rating": {
+        "1": 32,
+        "2": 9,
+        "3": 21,
+        "4": 7,
+        "5": 30
+      },
+      "mean_macro_f1": 0.5911383642798108,
+      "per_aspect_macro_f1": {
+        "LOKASI": 0.431850084222347,
+        "KEBERSIHAN": 0.5472285067873304,
+        "PELAYANAN": 0.6543392922703267,
+        "KAMAR_FASILITAS": 0.6693795259233128,
+        "HARGA": 0.5579254079254079,
+        "MAKANAN_MINUMAN": 0.6623208266972851,
+        "FASILITAS_PENDUKUNG": 0.6149249061326658
+      }
+    },
+    {
+      "fold": 3,
+      "identity": "ccba35869b2f974a4fc4c4756f898bffd11641745ba63c7875257b370c216ea7",
+      "train_silver_rows": 1982,
+      "eval_gold_rows": 100,
+      "train_hotels": 1390,
+      "eval_hotels": 96,
+      "eval_validation_rows": 21,
+      "eval_test_rows": 79,
+      "train_silver_by_rating": {
+        "1": 594,
+        "2": 198,
+        "3": 392,
+        "4": 158,
+        "5": 640
+      },
+      "eval_gold_by_rating": {
+        "1": 32,
+        "2": 9,
+        "3": 21,
+        "4": 8,
+        "5": 30
+      },
+      "mean_macro_f1": 0.5616762783422466,
+      "per_aspect_macro_f1": {
+        "LOKASI": 0.41116088092571856,
+        "KEBERSIHAN": 0.47143675123326284,
+        "PELAYANAN": 0.6243713033338485,
+        "KAMAR_FASILITAS": 0.6385247183979975,
+        "HARGA": 0.6450515690147026,
+        "MAKANAN_MINUMAN": 0.5870833333333334,
+        "FASILITAS_PENDUKUNG": 0.5541053921568627
+      }
+    },
+    {
+      "fold": 4,
+      "identity": "b01938935b843de39e26172f758fd03987e4e94e25196c420bd96879d153bc88",
+      "train_silver_rows": 1982,
+      "eval_gold_rows": 100,
+      "train_hotels": 1390,
+      "eval_hotels": 93,
+      "eval_validation_rows": 23,
+      "eval_test_rows": 77,
+      "train_silver_by_rating": {
+        "1": 593,
+        "2": 197,
+        "3": 393,
+        "4": 159,
+        "5": 640
+      },
+      "eval_gold_by_rating": {
+        "1": 32,
+        "2": 9,
+        "3": 21,
+        "4": 7,
+        "5": 31
+      },
+      "mean_macro_f1": 0.6070897835360463,
+      "per_aspect_macro_f1": {
+        "LOKASI": 0.5377551020408163,
+        "KEBERSIHAN": 0.49440753045404207,
+        "PELAYANAN": 0.6049667090681977,
+        "KAMAR_FASILITAS": 0.6387161084529506,
+        "HARGA": 0.7807042273883877,
+        "MAKANAN_MINUMAN": 0.6400721208023439,
+        "FASILITAS_PENDUKUNG": 0.553006686545586
+      }
+    },
+    {
+      "fold": 5,
+      "identity": "6c074f7bcfb0a4384e0a7481484dea1308ad200677533100402c77ce740fc05e",
+      "train_silver_rows": 1982,
+      "eval_gold_rows": 100,
+      "train_hotels": 1389,
+      "eval_hotels": 94,
+      "eval_validation_rows": 14,
+      "eval_test_rows": 86,
+      "train_silver_by_rating": {
+        "1": 593,
+        "2": 198,
+        "3": 393,
+        "4": 158,
+        "5": 640
+      },
+      "eval_gold_by_rating": {
+        "1": 33,
+        "2": 8,
+        "3": 21,
+        "4": 7,
+        "5": 31
+      },
+      "mean_macro_f1": 0.5910397617422192,
+      "per_aspect_macro_f1": {
+        "LOKASI": 0.4086629001883239,
+        "KEBERSIHAN": 0.5791238444138473,
+        "PELAYANAN": 0.6140085663895187,
+        "KAMAR_FASILITAS": 0.6611755952380952,
+        "HARGA": 0.6894405043341214,
+        "MAKANAN_MINUMAN": 0.6284566652213711,
+        "FASILITAS_PENDUKUNG": 0.5564102564102564
+      }
+    }
+  ],
+  "overall": {
+    "mean": 0.5857041990413406,
+    "std_sample": 0.01702011365186532
+  },
+  "per_aspect": {
+    "LOKASI": {
+      "mean": 0.44585680796819477,
+      "std_sample": 0.0530676448551516
+    },
+    "KEBERSIHAN": {
+      "mean": 0.5305839216419996,
+      "std_sample": 0.04568546793236917
+    },
+    "PELAYANAN": {
+      "mean": 0.6257953701771263,
+      "std_sample": 0.018839765440040138
+    },
+    "KAMAR_FASILITAS": {
+      "mean": 0.6462302422340501,
+      "std_sample": 0.018697291806196628
+    },
+    "HARGA": {
+      "mean": 0.6518555802926216,
+      "std_sample": 0.08831786588915719
+    },
+    "MAKANAN_MINUMAN": {
+      "mean": 0.6282047383573177,
+      "std_sample": 0.02748603549339901
+    },
+    "FASILITAS_PENDUKUNG": {
+      "mean": 0.5714027326180743,
+      "std_sample": 0.026494739438935565
+    }
+  },
+  "execution_devices": {
+    "folds_1_2": "CPU, PyTorch 2.7.1+cpu (team handoff)",
+    "folds_3_5": "NVIDIA GeForce RTX 4060 Laptop GPU, PyTorch 2.7.1+cu126, from epoch 1"
+  }
+}

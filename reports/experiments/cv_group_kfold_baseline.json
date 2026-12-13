@@ -1,0 +1,217 @@
+{
+  "protocol": "post-freeze hotel-disjoint StratifiedGroupKFold; no tuning/selection",
+  "interpretation_limit": "The frozen model configuration was selected using the original validation gold. Because these CV folds evaluate original validation plus test gold, this is a supplementary post-selection check, not an unbiased independent model-selection estimate.",
+  "model": "baseline",
+  "fold_count": 5,
+  "seed": 42,
+  "manifest_sha256": "9b5de8ef1d2f92d0d34f0b789743b3b8ee6732b6ec1ea29bb386f67ab6d21de2",
+  "source_strata": "silver/gold + rating",
+  "train_source": "silver only",
+  "eval_source": "gold only (original val + test)",
+  "folds": [
+    {
+      "fold": 1,
+      "identity": "89f4937932488d55417bf0d76a11cd8bb8dc8d3a7dde49067d8cfe78c702bd89",
+      "train_silver_rows": 1984,
+      "eval_gold_rows": 101,
+      "train_hotels": 1393,
+      "eval_hotels": 97,
+      "eval_validation_rows": 28,
+      "eval_test_rows": 73,
+      "train_silver_by_rating": {
+        "1": 594,
+        "2": 198,
+        "3": 393,
+        "4": 159,
+        "5": 640
+      },
+      "eval_gold_by_rating": {
+        "1": 33,
+        "2": 9,
+        "3": 21,
+        "4": 7,
+        "5": 31
+      },
+      "mean_macro_f1": 0.5492453687685052,
+      "per_aspect_macro_f1": {
+        "LOKASI": 0.59375,
+        "KEBERSIHAN": 0.4940716911764706,
+        "PELAYANAN": 0.5710139318885449,
+        "KAMAR_FASILITAS": 0.5909266486142083,
+        "HARGA": 0.5605170387779084,
+        "MAKANAN_MINUMAN": 0.5922697368421053,
+        "FASILITAS_PENDUKUNG": 0.44216853408029877
+      }
+    },
+    {
+      "fold": 2,
+      "identity": "189c3cd42d542b7743cfe19937620c9643a26fd6b647fc1f2245e52579c27821",
+      "train_silver_rows": 1982,
+      "eval_gold_rows": 99,
+      "train_hotels": 1390,
+      "eval_hotels": 93,
+      "eval_validation_rows": 14,
+      "eval_test_rows": 85,
+      "train_silver_by_rating": {
+        "1": 594,
+        "2": 197,
+        "3": 393,
+        "4": 158,
+        "5": 640
+      },
+      "eval_gold_by_rating": {
+        "1": 32,
+        "2": 9,
+        "3": 21,
+        "4": 7,
+        "5": 30
+      },
+      "mean_macro_f1": 0.5330072040756765,
+      "per_aspect_macro_f1": {
+        "LOKASI": 0.3923611111111111,
+        "KEBERSIHAN": 0.5744227281340516,
+        "PELAYANAN": 0.5542728714965627,
+        "KAMAR_FASILITAS": 0.6663264732343679,
+        "HARGA": 0.49317615935262993,
+        "MAKANAN_MINUMAN": 0.5871785628454698,
+        "FASILITAS_PENDUKUNG": 0.46331252235554254
+      }
+    },
+    {
+      "fold": 3,
+      "identity": "33615b7f6829b526ae0b3cd503cff854dd2bedd1793f46e308d86d9e16d71b15",
+      "train_silver_rows": 1982,
+      "eval_gold_rows": 100,
+      "train_hotels": 1390,
+      "eval_hotels": 96,
+      "eval_validation_rows": 21,
+      "eval_test_rows": 79,
+      "train_silver_by_rating": {
+        "1": 594,
+        "2": 198,
+        "3": 392,
+        "4": 158,
+        "5": 640
+      },
+      "eval_gold_by_rating": {
+        "1": 32,
+        "2": 9,
+        "3": 21,
+        "4": 8,
+        "5": 30
+      },
+      "mean_macro_f1": 0.5412364876276126,
+      "per_aspect_macro_f1": {
+        "LOKASI": 0.39467592592592593,
+        "KEBERSIHAN": 0.5391567553692137,
+        "PELAYANAN": 0.6221584884855167,
+        "KAMAR_FASILITAS": 0.5984064048799085,
+        "HARGA": 0.5923653235849435,
+        "MAKANAN_MINUMAN": 0.5577154694801754,
+        "FASILITAS_PENDUKUNG": 0.4841770456676041
+      }
+    },
+    {
+      "fold": 4,
+      "identity": "187d8f614ddb580bb26e5f201f9419e99c98a2648e2b1e39ab1bbf5bf7fb9934",
+      "train_silver_rows": 1982,
+      "eval_gold_rows": 100,
+      "train_hotels": 1390,
+      "eval_hotels": 93,
+      "eval_validation_rows": 23,
+      "eval_test_rows": 77,
+      "train_silver_by_rating": {
+        "1": 593,
+        "2": 197,
+        "3": 393,
+        "4": 159,
+        "5": 640
+      },
+      "eval_gold_by_rating": {
+        "1": 32,
+        "2": 9,
+        "3": 21,
+        "4": 7,
+        "5": 31
+      },
+      "mean_macro_f1": 0.5696028414807993,
+      "per_aspect_macro_f1": {
+        "LOKASI": 0.4396513558384062,
+        "KEBERSIHAN": 0.5942548110689704,
+        "PELAYANAN": 0.5887468434343435,
+        "KAMAR_FASILITAS": 0.5942928039702233,
+        "HARGA": 0.6121749265841179,
+        "MAKANAN_MINUMAN": 0.5819116757410768,
+        "FASILITAS_PENDUKUNG": 0.5761874737284574
+      }
+    },
+    {
+      "fold": 5,
+      "identity": "73271aea309398f3a3e24c2299f5448fc03b81703ff3df13ef65c7eb71bd0350",
+      "train_silver_rows": 1982,
+      "eval_gold_rows": 100,
+      "train_hotels": 1389,
+      "eval_hotels": 94,
+      "eval_validation_rows": 14,
+      "eval_test_rows": 86,
+      "train_silver_by_rating": {
+        "1": 593,
+        "2": 198,
+        "3": 393,
+        "4": 158,
+        "5": 640
+      },
+      "eval_gold_by_rating": {
+        "1": 33,
+        "2": 8,
+        "3": 21,
+        "4": 7,
+        "5": 31
+      },
+      "mean_macro_f1": 0.5730565798095112,
+      "per_aspect_macro_f1": {
+        "LOKASI": 0.39642857142857146,
+        "KEBERSIHAN": 0.5460317460317461,
+        "PELAYANAN": 0.5974509161673185,
+        "KAMAR_FASILITAS": 0.7804170761487834,
+        "HARGA": 0.5987179487179487,
+        "MAKANAN_MINUMAN": 0.5747747747747748,
+        "FASILITAS_PENDUKUNG": 0.5175750253974356
+      }
+    }
+  ],
+  "overall": {
+    "mean": 0.5532296963524209,
+    "std_sample": 0.01753458229265628
+  },
+  "per_aspect": {
+    "LOKASI": {
+      "mean": 0.44337339286080296,
+      "std_sample": 0.0863198846859459
+    },
+    "KEBERSIHAN": {
+      "mean": 0.5495875463560904,
+      "std_sample": 0.038129404938176986
+    },
+    "PELAYANAN": {
+      "mean": 0.5867286102944572,
+      "std_sample": 0.025858477696830136
+    },
+    "KAMAR_FASILITAS": {
+      "mean": 0.6460738813694983,
+      "std_sample": 0.08132180985570746
+    },
+    "HARGA": {
+      "mean": 0.5713902794035097,
+      "std_sample": 0.04765977699080951
+    },
+    "MAKANAN_MINUMAN": {
+      "mean": 0.5787700439367204,
+      "std_sample": 0.0134356989992634
+    },
+    "FASILITAS_PENDUKUNG": {
+      "mean": 0.49668412024586767,
+      "std_sample": 0.05243866113914614
+    }
+  }
+}
