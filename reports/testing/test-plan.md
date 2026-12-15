@@ -49,7 +49,7 @@ Status: rencana kasus Q1.1. Status historis di tabel fungsional disegarkan hanya
 
 ## Skenario UAT
 
-Skenario berikut direncanakan untuk Q2.1, bukan hasil UAT. Rekrutmen, persetujuan, profil responden, keterbatasan representativitas, dan jawaban aktual belum tersedia.
+Skenario berikut adalah rencana awal Q2.1, bukan hasil UAT. Pada 11 Desember 2026, pengguna menyampaikan arahan dosen untuk memprioritaskan inti sains data; Q2.1 dikeluarkan dari scope aktif dan bukan syarat Gate G3. Tidak ada sesi, persetujuan, profil responden, atau jawaban aktual yang diklaim. Tabel dipertahankan sebagai jejak rencana awal.
 
 | ID | Peran | Tugas yang dicoba | Kriteria penerimaan ringkas | Status |
 |---|---|---|---|---|
@@ -64,12 +64,12 @@ Skenario berikut direncanakan untuk Q2.1, bukan hasil UAT. Rekrutmen, persetujua
 | UAT-09 | Admin | Cari/filter ulasan. | Hasil sesuai kata kunci/filter yang dipilih. | Belum dilakukan |
 | UAT-10 | Admin | Logout dan coba kembali membuka halaman terlindungi. | Sesi berakhir dan autentikasi diminta kembali. | Belum dilakukan |
 
-### Cara melaksanakan UAT
+### Prosedur historis bila scope UAT diaktifkan kembali
 
 - Jalankan hanya setelah environment dan data aman untuk dicoba; sediakan akun admin uji dan data sintetis, bukan kredensial/data tamu produksi.
 - Minta persetujuan responden terlebih dahulu. Responden publik mencoba UAT-01–03; responden dengan peran admin mencoba UAT-04–10. Sampaikan tujuan dan batas prediksi, tetapi jangan memandu jawaban atau menyelesaikan tugas untuk responden.
 - Untuk setiap skenario catat tanggal, peran responden (anonim), persetujuan, berhasil/gagal/tidak dicoba, kendala yang diamati, dan umpan balik dengan kata-kata responden tanpa identitas sensitif. Catat jumlah responden yang benar-benar ikut; jangan menyebut sampel kecil representatif.
-- Simpan hasil aktual di `reports/testing/uat.md`. Jangan mengisi tabel dari test Selenium, tes otomatis, atau perkiraan anggota; jika belum ada responden, status tetap **belum dilakukan**.
+- Hanya jika UAT kembali masuk scope, simpan hasil aktual di `reports/testing/uat.md`. Jangan mengisi tabel dari test Selenium, tes otomatis, atau perkiraan anggota; jika belum ada responden, status tetap **belum dilakukan**.
 
 ## Oracle hitung manual untuk I2.1
 

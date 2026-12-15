@@ -13,6 +13,7 @@ import torch
 from safetensors.torch import load_model, save_model
 from transformers import BertConfig, BertModel, BertTokenizerFast, set_seed
 
+from ml.checkpointing import restore_epoch, save_epoch
 from ml.data import verify_manifest
 from ml.evaluate import evaluate_predictions, load_split
 from ml.preprocessing import normalize_text
@@ -92,6 +93,11 @@ def main():
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     parser.add_argument("--microbatch", type=int, default=2)
     parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Lanjut dari checkpoint epoch lokal terakhir.",
+    )
+    parser.add_argument(
         "--output", type=Path, default=Path("artifacts/models/m23-run1")
     )
     parser.add_argument(
@@ -123,14 +129,42 @@ def main():
     train, val = [load_split(args.manifest, args.data_dir, s) for s in ("train", "val")]
     x, v = [encode(tokenizer, rows, config["max_length"]) for rows in (train, val)]
     y, gold = [[r["targets"] for r in rows] for rows in (train, val)]
-    args.output.mkdir(parents=True, exist_ok=False)
+    resume_dir = Path("artifacts/cv/indobert_grid") / args.output.name
+    checkpoints = []
+    for path in resume_dir.glob("lr-*-epoch-*.pt"):
+        parts = path.stem.split("-")
+        if len(parts) == 4 and parts[1].isdecimal() and parts[3].isdecimal():
+            checkpoints.append((int(parts[1]), int(parts[3]), path))
+    latest = max(checkpoints, default=None)
+    if args.resume:
+        if latest is None or not args.output.is_dir():
+            parser.error(
+                "--resume membutuhkan output dan checkpoint epoch yang sudah ada."
+            )
+    elif latest is not None:
+        parser.error("Checkpoint lama tersedia; gunakan --resume atau output baru.")
+    else:
+        args.output.mkdir(parents=True, exist_ok=False)
     bundle = args.output / "selected"
-    bundle.mkdir()
-    tokenizer.save_pretrained(bundle)
-    (bundle / "experiment.json").write_text(json.dumps(config, indent=2))
+    if not args.resume:
+        bundle.mkdir()
+        tokenizer.save_pretrained(bundle)
+        (bundle / "experiment.json").write_text(json.dumps(config, indent=2))
     started = time.monotonic()
     best = -1
-    for lr in config["learning_rates"]:
+    elapsed_prior = 0.0
+    identity = {
+        "config_sha256": hashlib.sha256(
+            Path("ml/configs/indobert.json").read_bytes()
+        ).hexdigest(),
+        "manifest_sha256": hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
+        "checkpoint_weights_sha256": config["weights_sha256"],
+        "microbatch": args.microbatch,
+        "device": args.device,
+    }
+    for lr_index, lr in enumerate(config["learning_rates"]):
+        if latest is not None and lr_index < latest[0]:
+            continue
         set_seed(config["seed"])
         rng = random.Random(config["seed"])
         encoder = BertModel.from_pretrained(args.checkpoint_dir, local_files_only=True)
@@ -138,8 +172,26 @@ def main():
         optimizer = torch.optim.AdamW(
             model.parameters(), lr=lr, weight_decay=config["weight_decay"]
         )
+        # Faktor konstan mempertahankan learning rate eksperimen lama.
+        scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda _: 1.0)
         local_best, stale = -1, 0
-        for epoch in range(1, config["max_epochs"] + 1):
+        first_epoch = 1
+        if latest is not None and lr_index == latest[0]:
+            last_epoch, state = restore_epoch(
+                latest[2], model, optimizer, scheduler, identity, rng, args.device
+            )
+            first_epoch = last_epoch + 1
+            best = state["best"]
+            chosen = state["chosen"]
+            selected_metrics = state["selected_metrics"]
+            local_best = state["local_best"]
+            stale = state["stale"]
+            elapsed_prior = state["elapsed_seconds"]
+            if not (bundle / "classifier.safetensors").is_file():
+                raise ValueError("Bundle selected hilang saat resume.")
+        for epoch in range(first_epoch, config["max_epochs"] + 1):
+            if stale >= config["patience"]:
+                break
             loss = train_epoch(
                 model,
                 tokenizer,
@@ -151,6 +203,7 @@ def main():
                 args.device,
                 rng,
             )
+            scheduler.step()
             metrics = validate(model, tokenizer, v, gold, args.microbatch, args.device)
             score = metrics["mean_macro_f1"]
             entry = dict(lr=lr, epoch=epoch, loss=loss, mean_macro_f1=score)
@@ -167,9 +220,24 @@ def main():
                 local_best, stale = score, 0
             else:
                 stale += 1
-                if stale >= config["patience"]:
-                    break
-        del model, optimizer, encoder
+            save_epoch(
+                resume_dir / f"lr-{lr_index}-epoch-{epoch}.pt",
+                model,
+                optimizer,
+                scheduler,
+                epoch,
+                identity,
+                {
+                    "best": best,
+                    "chosen": chosen,
+                    "selected_metrics": selected_metrics,
+                    "local_best": local_best,
+                    "stale": stale,
+                    "elapsed_seconds": elapsed_prior + time.monotonic() - started,
+                },
+                rng,
+            )
+        del model, optimizer, scheduler, encoder
     restored, tokenizer = load_bundle(bundle)
     verified = validate(
         restored.to(args.device),
@@ -195,7 +263,7 @@ def main():
         peak_gpu_bytes=torch.cuda.max_memory_allocated()
         if args.device == "cuda"
         else None,
-        elapsed_seconds=time.monotonic() - started,
+        elapsed_seconds=elapsed_prior + time.monotonic() - started,
         python=platform.python_version(),
         torch=torch.__version__,
         transformers=transformers.__version__,

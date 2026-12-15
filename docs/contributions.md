@@ -1,6 +1,12 @@
 # Catatan kontribusi HOTELINS
 
+2026-12-14 — Visualisasi distribusi label / A1 Guna (coding agent atas instruksi pengguna): notebook, PNG, dan PDF di `reports/visualizations/` merangkum tujuh aspek memakai Seaborn dengan palet `magma`. Hitungan berasal dari tiga split yang lolos pemeriksaan hash terhadap manifest v1. Keempat pilihan tampilan diuji dengan total 2.978, 2.478, 100, dan 400 ulasan. Notebook diunggah ke Drive dan checksum salinan unggahan cocok. Belum ada review atau PR.
+
+2026-12-13 — Revisi dosen CV per hotel / A2 Agung (coding agent atas instruksi pengguna; review A2 belum tercatat): menambah `ml/cv_group_kfold.py`, `ml/checkpointing.py`, `ml/export_misclassifications.py`, dan `ml/tests/test_cv_group_kfold.py`; menambah `--resume` dan checkpoint epoch pada `ml/indobert_grid.py`; menulis protokol di `reports/experiments/cv-group-kfold-protocol.md`. Run baseline lima fold menghasilkan mean macro-F1 0,5532 ± 0,0175 di `reports/experiments/cv_group_kfold_baseline.{json,md}`. `python -m unittest discover -s ml/tests -p test_cv_group_kfold.py -v` 4/4 lulus; suite `ml/tests` 33/33 lulus; Ruff check dan format check lulus; run ulang `--resume` melewati 5/5 fold. CV IndoBERT belum dijalankan karena checkpoint awal dan GPU belum tersedia; CSV salah klasifikasi belum diekspor karena bundle baseline final belum tersedia. Artefak privat berada di `artifacts/cv/` dan diabaikan Git. Perubahan belum di-commit/PR.
+
 Catatan ini membedakan owner task dari pelaksana dan bukti review. Jangan mengklaim review atau pekerjaan manual anggota yang belum terjadi.
+
+2026-12-11 — Revisi scope Q2.1 / A1 Guna: coding agent atas instruksi pengguna mencatat bahwa arahan dosen yang disampaikan pengguna memprioritaskan inti sains data dan mengeluarkan UAT responden dari scope aktif. `PLANNING.md`, `reports/testing/test-plan.md`, `docs/kontribusi-anggota.md`, dan `docs/penjelasan-sistem.md` diperbarui; skenario historis dipertahankan tanpa hasil rekaan. Verifikasi: `git diff --check` lulus; tidak ada test aplikasi karena perubahan dokumentasi saja. Gate G3 tetap terbuka untuk bukti lain; belum ada review/PR untuk revisi ini.
 
 | Tanggal | Task / owner | Pelaksana | Output | Verifikasi | PR / reviewer | Status |
 |---|---|---|---|---|---|---|

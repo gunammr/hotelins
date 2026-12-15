@@ -4,6 +4,8 @@ Tanggal keputusan: 25 November 2026 (Asia/Makassar). Baseline awal mencatat kepu
 
 **Status: G0, G1, dan G2 tertutup (2026-12-01); Sprint 3 berjalan.**
 
+**Perubahan scope 11 Desember 2026 (arahan dosen disampaikan pengguna):** presentasi dan penyelesaian proyek memprioritaskan inti sains data. UAT responden Q2.1 dikeluarkan dari scope aktif dan bukan syarat Gate G3. Skenario UAT-01–10 tetap disimpan sebagai jejak rencana awal, berstatus belum dilakukan; tidak ada hasil atau persetujuan responden yang diklaim. Catatan historis sebelum keputusan ini dibaca menurut tanggalnya. Pengujian fungsional dan bukti evaluasi model yang sudah direncanakan tetap dicatat sesuai hasil nyata.
+
 ## 1. Tujuan, sumber, dan batas pekerjaan
 
 HOTELINS adalah aplikasi satu hotel untuk informasi properti, pengumpulan/manajemen ulasan berbahasa Indonesia, dan analitik tujuh aspek. Produk akhir mencakup aplikasi web Python yang berfungsi, perbandingan TF-IDF + Logistic Regression dengan IndoBERT, evaluasi perangkat lunak, deployment, bukti kontribusi lima anggota, dan artikel IEEE A4 DOCX/PDF yang ditulis anggota.
@@ -261,15 +263,15 @@ Urutan wajib model: M4.1 → M4.2 (freeze) → M5 (test dibuka hanya setelah fre
 | D2.4 | A1 | `reports/testing/nonfunctional.md`: NFR-01–08, hasil gagal ditulis gagal | [ ] |
 | Q1.3 | A1 | Black-box final, retest perbaikan | [ ] |
 | Q1.4 | A3 | Regresi backend: auth, CSRF, XSS, akses admin, constraint DB, impor edge case | [x] — 2026-12-01: `tests/integration/test_backend_regression.py` 39/39 lulus setelah fixture mengirim mapping dan assertion memakai field schema `accepted`/`invalid`; suite `apps tests` 154 ditemukan, satu real-model opt-in skip. Ruff check/format lulus. |
-| Q2.1 | A1 | `reports/testing/uat.md`: UAT-01–10 dengan persetujuan responden | [ ] |
+| Q2.1 | A1 | UAT-01–10 dengan responden (rencana awal) | [—] Dikeluarkan dari scope aktif pada 2026-12-11 sesuai arahan dosen yang disampaikan pengguna; tidak dilaksanakan dan tidak diklaim lulus. |
 | Q2.2 | A4 | Responsif 360/1366 px, keyboard, usability, bukti screenshot | [~] — 2026-12-01: bukti mesin publik+admin shell lulus (`reports/testing/usability.md`, `q22-*-evidence.json`, screenshot); sidebar U2/U3.2 diaktifkan. **Belum `[x]`**: review A1 dan verifikasi `model_version` hasil nyata pada detail admin; `check_worker` kini ready, tetapi bundle hanya dipasang di worker. |
 
-**Gate G3:** model dibekukan berdasarkan validation dan benchmark sebelum test dibuka, dengan metrik test dapat ditelusuri ke hash/config; hasil FR, UAT, dan usability terdokumentasi; deployment HTTPS terverifikasi dari luar host, backup/restore teruji, NFR terukur dan dilaporkan jujur.
+**Gate G3 (revisi scope 2026-12-11):** model dibekukan berdasarkan validation dan benchmark sebelum test dibuka, dengan metrik test dapat ditelusuri ke hash/config; hasil FR dan usability yang relevan terdokumentasi; deployment HTTPS terverifikasi dari luar host, backup/restore teruji, NFR terukur dan dilaporkan jujur. UAT responden bukan kriteria gate setelah perubahan scope.
 
 **Status 2026-12-01: G3 belum tertutup.** Bukti M4.1/M4.2/M5 dan D2.2 tersedia; Q1.4 lulus. Readiness lokal HTTP 200 dan `check_worker` ready tidak membuktikan deployment HTTPS eksternal atau kesiapan G3. Pekerjaan manual yang tersisa:
 
 - **A1 — Q1.3:** jalankan/retest FR black-box yang belum tercatat dan perbarui `reports/testing/fr-execution.md`; bedakan hasil otomatis dari UAT.
-- **A1 — Q2.1:** lakukan UAT-01–10 dengan responden sungguhan yang menyetujui; catat peran anonim, hasil, kendala, dan umpan balik di `reports/testing/uat.md`. Jangan mengisi hasil sebelum sesi benar-benar terjadi.
+- **A1 — Q2.1:** dikeluarkan dari scope aktif pada 2026-12-11. Jangan membuat `reports/testing/uat.md` atau mengisi hasil seolah UAT telah dijalankan.
 - **A4 + review A1 — Q2.2:** minta review usability; submit satu ulasan sintetis melalui aplikasi lokal, tunggu worker sampai selesai, lalu buka detail admin dan catat `model_version=indobert-m23` serta tujuh aspek. Ambil bukti screenshot. Bundle model hanya terpasang ke service worker, jadi jangan menjalankan smoke model dari service web.
 - **A5 — D2.1:** pilih host/domain yang disetujui, deploy dengan TLS, lalu verifikasi sertifikat dan `/health/ready/` dari perangkat/jaringan di luar host. Stack lokal yang hanya bind ke `127.0.0.1` bukan bukti HTTPS eksternal.
 - **A5 — D2.3:** jalankan workload 1.000 ulasan dan ukur submit/queue, inference, penyimpanan, render/dashboard, serta end-to-end; catat hardware, model, cold/warm, dan p95 terhadap target NFR-03 3 detik. Benchmark resource 95 job M4.1 tidak menggantikan pengukuran ini.
@@ -291,7 +293,7 @@ Jangan tutup G3 bila bukti tersebut belum tersedia; bila presentasi mendahului p
 | Bagian artikel | Penulis |
 |---|---|
 | Introduction, sintesis Literature Review dari matriks AC0.2 | A1 (setiap anggota menyumbang ringkasan dua artikel yang dibacanya) |
-| Methodology: dataset, kualitas data; Results: evaluasi perangkat lunak (FR/UAT/NFR) | A1 |
+| Methodology: dataset, kualitas data; Results: verifikasi metrik dan evaluasi perangkat lunak yang tersedia (FR/NFR; tanpa klaim UAT) | A1 |
 | Methodology: preprocessing, TF-IDF + LR, IndoBERT, eksperimen, metrik; Results: hasil dan error analysis model | A2 |
 | Methodology: arsitektur sistem, backend, database | A3 |
 | Methodology: mockup/UI dan alur pengguna; Results: usability; Conclusion and Further Works | A4 |
@@ -304,7 +306,7 @@ Jangan tutup G3 bila bukti tersebut belum tersedia; bila presentasi mendahului p
 
 | Anggota | Sprint 0 | Sprint 1 | Sprint 2 | Sprint 3 | Sprint 4 | Total teknis |
 |---|---|---|---|---|---|---|
-| A1 Guna | M1.1 (1,0); AC0.1 koord (0,5) | M1.2, Q1.1, M3.2 (2,25); AC0.2 koord | I3.3, Q1.2 (1,5) | Q1.3, Q2.1, D2.4 (1,75) | AC1.3, R1.2 koord; tulis artikel | 6,5 HO + 3,0 koordinasi |
+| A1 Guna | M1.1 (1,0); AC0.1 koord (0,5) | M1.2, Q1.1, M3.2 (2,25); AC0.2 koord | I3.3, Q1.2 (1,5) | Q1.3, D2.4; Q2.1 dikeluarkan dari scope aktif 2026-12-11 | AC1.3, R1.2 koord; tulis artikel | Estimasi awal 6,5 HO + 3,0 koordinasi; revisi beban belum dihitung |
 | A2 Agung | F2, M2.1 (1,25) | M1.3, M3.1, M2.2 (3,5) | M1.4, M2.3, M3.3 (2,25) | M4.2, M5 (2,0) | Tulis artikel | 9,0 HO + waktu tunggu GPU |
 | A3 Udhena | F1 (1,5) | B1.1, B2.1 (3,0) | B1.2, B3, I3.1 (3,5) | Q1.4, D2.2 (1,25) | R1.1 (0,5); tulis artikel | 9,75 HO |
 | A4 Gek | F3 (1,5) | U1, U3.1 (2,5) | U2, U3.2, B2.2 (3,5) | Q2.2 (1,5) | Tulis artikel | 9,0 HO |
@@ -339,7 +341,7 @@ Catatan: kolom reviewer di bagian ini adalah **saran** untuk pemeriksaan silang,
 | I2 | Agregasi dashboard | A5 | A3 (I2.2: A4) | S1–S2 | S | 2,0 | F2, B1.1, fixture Q1.1; I2.2: I1.2 |
 | I3 | Integrasi alur penuh | A1 (I3.1: A3; I3.2: A5) | A4 (I3.1: A1; I3.2: A3) | S2 | T | 2,0 | B1–B3, U1–U3, I1, I2, M1.4, D1.2 |
 | Q1 | Matriks kebutuhan dan regresi | A1 (Q1.4: A3) | A4 (Q1.4: A1) | S1–S3 | S | 3,0 | Q1.2: I3; Q1.3: Q1.2 dan perbaikan |
-| Q2 | UAT dan usability | A1 (Q2.2: A4) | A4 (Q2.2: A1) | S3 | S | 2,5 | I3 |
+| Q2 | Usability; UAT responden dikeluarkan dari scope aktif 2026-12-11 | A4 (review A1) | A1 | S3 | S | Estimasi awal 2,5; revisi beban belum dihitung | I3 |
 | D2 | NFR dan deployment | A5 (D2.2: A3; D2.4: A1) | A3 (D2.2: A5; D2.3: A2) | S3–S4 | T | 2,5 | D1, I3; rilis final: M4.2 |
 | AC0 | Referensi, template, kalender, repository | A1 | A4 | S0–S1 | R | 0,75 + 0,5/anggota | - |
 | AC1 | Artikel dan bukti kontribusi | A1 (penulis semua anggota) | Semua anggota | S0–S4 | S | 0,75 koord + 1,5/anggota | AC0, M5, Q1, Q2, D2 |
@@ -380,7 +382,7 @@ Catatan: kolom reviewer di bagian ini adalah **saran** untuk pemeriksaan silang,
 **Verifikasi, deployment, dan akademik**
 
 - **Q1.** File: `docs/rtm-matrix.md`, `reports/testing/test-plan.md`, `reports/testing/functional.md` (A1); test regresi backend (A3). Output: FR-01–13 ke route/modul ke T-01–19 ke hasil/bukti. DoD: semua kebutuhan memiliki uji positif/negatif relevan; status gagal/tidak diuji tidak ditulis lulus.
-- **Q2.** File: `reports/testing/uat.md` (A1), `reports/testing/usability.md` dan `docs/ui-map.md` (A4). Output: UAT-01–10, uji mobile/keyboard, catatan responden dan temuan. DoD: minimal satu pengguna per peran sasaran (asumsi proyek), persetujuan dan keterbatasan representativitas dicatat; masalah blocking diperbaiki dan diuji ulang; tidak mengarang jawaban.
+- **Q2 (revisi scope 2026-12-11).** File aktif: `reports/testing/usability.md` dan `docs/ui-map.md` (A4, review A1). Output: uji mobile/keyboard dan temuan yang benar-benar diperiksa. UAT-01–10 serta `reports/testing/uat.md` adalah rencana awal yang dikeluarkan dari scope aktif; tidak ada kewajiban merekrut responden atau membuat hasil UAT. Masalah blocking yang ditemukan tetap dicatat dan diuji ulang.
 - **D2.** File: `docs/deployment.md`, konfigurasi produksi, `reports/testing/benchmarks/` (A5), `docs/backup-restore.md` (A3), `reports/testing/nonfunctional.md` (A1). Output: URL HTTPS, bukti NFR-01–08, benchmark 1.000 ulasan, backup/restore dan uptime. DoD: DEBUG off, DB tidak publik, worker survive restart, restore diuji, missing model gagal jelas, hasil NFR-03 dilaporkan jujur; gagal target harus diselesaikan atau memperoleh revisi resmi.
 - **AC0.** File: `docs/literature-matrix.md`, `docs/submission-checklist.md`, `docs/contributions.md`, `.github/pull_request_template.md`. Output: repository dan papan kerja, template resmi, deadline kalender, minimal 10 artikel kredibel dengan DOI/link serta gap, koreksi lima referensi lama. DoD: setiap anggota membaca minimal dua artikel dan memeriksa metadata/klaim; izin penggunaan dataset dicatat; template sesuai dosen.
 - **AC1.** File: `Tugas Kelompok 2/`, `docs/contributions.md`, `reports/`. Output: artikel IEEE A4 DOCX/PDF berbahasa Indonesia sesuai PUEBI, peer-review anggota, evaluasi diri tim, catatan presentasi. DoD: enam bagian RTM lengkap, hasil dapat ditelusuri ke eksperimen, format/similarity/aturan AI dipenuhi sesuai pemeriksaan resmi, semua anggota dapat menjelaskan pekerjaannya.
@@ -398,7 +400,7 @@ Catatan: kolom reviewer di bagian ini adalah **saran** untuk pemeriksaan silang,
 | A4 Gek | 9,0 HO | - | 4 (F3, U1, U2, U3) | Sedang; 14 halaman, banyak state UI |
 | A5 Chokro | 10,0 HO | - | 4 (D1, D2, I1, I2) | Tinggi; konkurensi worker, deployment, NFR |
 
-Jumlah tugas induk tidak mencerminkan beban: enam tugas A1 sebagian besar berupa QA dan koordinasi, sedangkan empat tugas A5 memuat konkurensi dan operasi. Beban teknis A2–A5 berada pada rentang 9,0–10,0 HO (selisih sekitar 10%). A1 memiliki 6,5 HO teknis nyata (`ml/data.py` + tests, fixture metrik, test plan, eksekusi integrasi/black-box/UAT) ditambah 3,0 HO koordinasi (1,5 HO task terjadwal dan 1,5 HO cadangan monitoring), sesuai peran QA dan koordinator.
+Estimasi beban awal (sebelum perubahan scope 2026-12-11): enam tugas A1 sebagian besar berupa QA dan koordinasi, sedangkan empat tugas A5 memuat konkurensi dan operasi. Beban teknis A2–A5 berada pada rentang 9,0–10,0 HO (selisih sekitar 10%). A1 semula dialokasikan 6,5 HO teknis (`ml/data.py` + tests, fixture metrik, test plan, integrasi/black-box/UAT) dan 3,0 HO koordinasi. Q2.1/UAT kini dikeluarkan dari scope aktif; angka beban historis ini belum dihitung ulang.
 
 Pengalihan yang dilakukan untuk menyeimbangkan beban:
 
@@ -524,7 +526,7 @@ D2 mendokumentasikan backup `pg_dump`, restore pada database uji, penggantian ve
 | Aplikasi Python web dan seluruh fitur laporan progres | F1, B1–B3, U1–U3, I1–I3; Q1 memetakan FR-01–13 |
 | Preprocessing, feature engineering, skenario eksperimen/hyperparameter | M1–M3; manifest/config/log reproducible |
 | Evaluasi model dan pembahasan | M3/M4/M5; macro-F1 per aspek, confusion matrices, error analysis, resource benchmark |
-| Evaluasi perangkat lunak (IK7c) | Q1 T-01–19, Q2 UAT-01–10 dan usability, D2 NFR-01–08 |
+| Evaluasi perangkat lunak (IK7c; pemetaan RTM awal) | Q1 T-01–19, Q2 UAT-01–10 dan usability, D2 NFR-01–08. Perubahan scope 2026-12-11 mengecualikan pelaksanaan UAT; jangan laporkan sebagai hasil. |
 | Deployment | D2; URL dan smoke test dari luar host, backup/restore, uptime |
 | IEEE A4 DOCX/PDF, bahasa Indonesia PUEBI, minimal 10 artikel | AC0/AC1; Introduction, Literature Review, Methodology, Results and Discussion, Conclusion and Further Works, References |
 | Etika dataset dan akademik, AI/similarity <15% | AC0 (izin dataset), AC1.3 (pemeriksaan resmi), RULES bagian 8 dan 11 |

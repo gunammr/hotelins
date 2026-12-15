@@ -33,6 +33,8 @@ htmlcov/
 /staticfiles/
 /media/
 /artifacts/models/
+/artifacts/cv/
+/selected/
 /data/processed/
 /data/raw/
 /Datasets/
